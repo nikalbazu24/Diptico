@@ -109,6 +109,10 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   (Art Composer: B arte, C portada, D paisaje de papel + grulla; A personaje recortado pendiente), `ui/OrigamiInicio.kt`
   (OrigamiUnica/Arriba/Abajo), `ui/OrigamiEspacio.kt`. Raiz elige ORIGAMI en «inicio» y «origamiAbajo».
   Pruebas y fotos: `OrigamiTest` (fotos `origami_*.png`).
-- Pendiente (fase 5, diseñada en el prototipo y esperando aprobación): Universos (con sus juegos adentro en SHELF, GALLERY,
-  ARCHIVE, MOSAIC, CINEMA), Colecciones (se abren ahí mismo), Actividad, Estudio, Sistema y Ficha. Mientras, Universos muestra la pantalla
-  de siempre (lengüeta «Inicio ORIGAMI» y B para volver) y las demás abren los paneles de siempre.
+- Fase 5 HECHA (alfa 5, 14 dic 2026): `estado/OrigamiSecciones.kt` (`OrigamiSec`, vista propia: Universos con 5 vistas,
+  Colecciones, Actividad, Estudio, Sistema y ficha), `ui/OrigamiSecciones.kt`, `ui/OrigamiFicha.kt` (datos de origen con
+  `data/Origen.kt` → Wikidata, caché en `filesDir/origen`), `estado/OrigamiEstilo.kt` (Origami Studio, claves `origami*`),
+  introducción `estado/OrigamiIntro.kt` + `ui/OrigamiIntro.kt` (se ve una vez: `origamiIntroVista`). DIPPO fijo abajo a la
+  izquierda en todo espacio. Sin APK de celular en ORIGAMI. Pendiente: nivel A del Art Composer.
+- Nombres de marca: Origami Studio, Origami Dual, Origami Art Composer, Origami Fold; DIPPO es la mascota. `Idioma.marca`
+  cambia «Díptico» a «Origami» solo en lo que se muestra (rutas y carpetas quedan igual).
