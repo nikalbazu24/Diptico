@@ -458,7 +458,7 @@ fun Logo(tam: Float = 20f, color: Color = LocalPaleta.current.tinta) {
     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
         MarcaLogo(tam, color = color)
         Box(Modifier.width(esc.d(tam * 0.5f)))
-        Texto("Díptico", tam, color = color)
+        Texto(cl.nikalbazu.diptico.estado.Idioma.nombreApp, tam, color = color, traducir = false)
     }
 }
 
