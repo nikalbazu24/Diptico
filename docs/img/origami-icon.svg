@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Díptico ORIGAMI">
+  <rect width="108" height="108" rx="23" fill="#191b1d"/>
+  <g transform="translate(26 32)">
+    <path fill="#f1e7d8" d="M7,10 L24,4 Q27,3 27,7 L22,33 L5,40 Q2,41 3,37 Z"/>
+    <path fill="#e9dbc7" d="M34,10 L51,4 Q54,3 53,7 L48,33 L31,40 Q28,41 29,37 Z"/>
+    <path fill="#c9b7a1" d="M7,10 L13,8 L8,38 L5,40 Q2,41 3,37 Z"/>
+    <path fill="#c2ae96" d="M34,10 L40,8 L35,38 L31,40 Q28,41 29,37 Z"/>
+  </g>
+</svg>
