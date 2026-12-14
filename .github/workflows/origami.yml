@@ -1,4 +1,4 @@
-name: Díptico ORIGAMI (experimental)
+name: Origami (experimental)
 
 # La nueva generación visual de Díptico (ORIGAMI) se compila como OTRA app («Díptico ORIGAMI»,
 # cl.nikalbazu.diptico.origami) que se instala al lado de la oficial. Nunca publica en main ni toca las versiones
@@ -53,7 +53,7 @@ jobs:
           # Maven a veces responde «demasiadas descargas» (429) al bajar las piezas de Robolectric: se espera y se repite.
           pruebas || { grep -q "response code: 429" pruebas.log && sleep 90 && pruebas; }
 
-      - name: Compilar Díptico ORIGAMI
+      - name: Compilar Origami
         env:
           DIPTICO_ORIGAMI: "true"
           DIPTICO_VERSION_NAME: ${{ env.VERSION_ORIGAMI }}
@@ -111,5 +111,5 @@ jobs:
           done
           fotos=$(ls Fotos-ORIGAMI-*.zip 2>/dev/null || true)
           gh release create "$tag" Diptico-ORIGAMI-*.apk $fotos --prerelease --latest=false \
-            --title "Díptico ORIGAMI $VERSION_ORIGAMI (experimental)" --notes-file docs/origami/novedades.md \
+            --title "Origami $VERSION_ORIGAMI (experimental)" --notes-file docs/origami/novedades.md \
             --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY"
