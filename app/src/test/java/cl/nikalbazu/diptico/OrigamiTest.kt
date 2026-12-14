@@ -367,6 +367,15 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f33_thor_perfil_abajo() = foto("origami_33_thor_perfil_abajo", Rol.INFERIOR, vista = OrigamiVista(menu = "perfil"))
 
+    private fun enJuego(despierta: Boolean) = base().copy(sesion = Sesion("gba/1", System.currentTimeMillis() - 5_052_000L, 0, false), despierta = despierta,
+        datos = base().datos + ("gba/1" to DatosJuego(tiempo = 9 * 3600 + 10 * 60, ultimo = ahora - 3_600_000L, sesiones = 6, favorito = true, paso = "Antes del sexto gimnasio: me falta la MO Surf.")))
+
+    @Config(qualifiers = ABAJO)
+    @Test fun f34_thor_en_partida() = foto("origami_34_thor_en_partida", Rol.INFERIOR, enJuego(true))
+
+    @Config(qualifiers = ABAJO)
+    @Test fun f35_thor_en_partida_reposo() = foto("origami_35_thor_en_partida_reposo", Rol.INFERIOR, enJuego(false))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

@@ -243,6 +243,11 @@ private fun EnJuego(e: Estado) {
         cl.nikalbazu.diptico.lupa.PanelLupa(e, s.clave)
         return
     }
+    // Origami: la pantalla «En partida» con su propio diseño (logo que se ajusta, hojas, DIPPO y rápidas en reposo).
+    if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI || OrigamiPrueba.activo) {
+        EnJuegoOrigami(e)
+        return
+    }
     val juego = e.juegos.firstOrNull { it.clave == s.clave }
     val c = juego?.let { Consolas.porId(it.consolaId) }
     // Minutos de sesión (actualiza cada 30 s; el cronómetro 1 s vive en su propio composable para no recomponer toda la pantalla).
