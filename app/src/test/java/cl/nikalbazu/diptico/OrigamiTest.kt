@@ -152,6 +152,10 @@ class OrigamiTest {
         assertEquals("dippo", v.menu)
         tecla(KeyEvent.KEYCODE_DPAD_DOWN)
         assertEquals(1, v.menuIndice)
+        // La ventana es una grilla: a la derecha pasa al grupo «Descubrir» en la misma fila.
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(Origami.gruposDippo()[0].opciones.size + 1, v.menuIndice)
+        assertEquals(4, Origami.gruposDippo().size)
         tecla(KeyEvent.KEYCODE_BUTTON_B)
         assertNull(v.menu)
     }
@@ -332,6 +336,11 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f24_thor_sistema_abajo() = fotoSec("origami_24_thor_sistema_abajo", Rol.INFERIOR, base(), 5, OrigamiSecVista(sis = 0))
     @Test fun f25_thor_estudio_arriba() = fotoSec("origami_25_thor_estudio_arriba", Rol.SUPERIOR, base(), 4, OrigamiSecVista(est = 0))
+
+    @Config(qualifiers = ABAJO)
+    @Test fun f29_thor_menu_dippo_abajo() = foto("origami_29_thor_menu_dippo_abajo", Rol.INFERIOR, vista = OrigamiVista(menu = "dippo", menuIndice = 4))
+
+    @Test fun f30_thor_menu_dippo_arriba() = foto("origami_30_thor_menu_dippo_arriba", Rol.SUPERIOR, vista = OrigamiVista(menu = "dippo"))
 
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()

@@ -90,8 +90,9 @@ fun OrigamiUnica(e: Estado) {
     LienzoBoceto(1920f, 1080f, Modifier.testTag("origami-una"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
         val alto = LocalAltoLienzo.current
-        FondoOrigami(Modifier.fillMaxSize())
         val sv by OrigamiSec.vista.collectAsState()
+        Box(Modifier.fillMaxSize().desenfoqueDippo(v)) {
+        FondoOrigami(Modifier.fillMaxSize())
         val enSeccion = v.seccion != 0
         // Las pestañas por dentro (Universos, Colecciones, Actividad, Estudio y Sistema).
         if (enSeccion) SeccionUnica(e, v)
@@ -120,7 +121,11 @@ fun OrigamiUnica(e: Estado) {
         // La ficha del juego tapa el escenario; las pestañas siguen a la vista.
         if (sv.ficha != null) FichaUnica(e)
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
-        EstadoSistemaOrigami(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(26)))
+        Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
+            EstadoSistemaOrigami()
+            PerfilOrigami(e)
+        }
         FoldOrigami(v, paso = 118f, Modifier.offset(y = esc.d(122)))
         // DIPPO vive siempre en el mismo lugar: la esquina de abajo, bajo las pestañas (en todas las pestañas y en la ficha).
         if (!v.dippoOculto) {
@@ -128,8 +133,10 @@ fun OrigamiUnica(e: Estado) {
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_UNA.x + 172f), esc.d(alto - DIPPO_UNA.y + 30f)))
         }
         if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(880), esc.d(alto - 68f)))
-        GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
+        if (v.menu != "dippo") GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(46), y = -esc.d(40)))
+        }
+        VentanaDippo(e, v, doble = false)
         MenusOrigami(v, dippoEn = Offset(DIPPO_UNA.x + 180f, alto - 130f), juegoDerecha = true)
         IntroOrigamiUnica(e)
     }
@@ -152,6 +159,7 @@ fun OrigamiArriba(e: Estado) {
         val alto = LocalAltoLienzo.current
         val sv by OrigamiSec.vista.collectAsState()
         val enSeccion = v.seccion != 0
+        Box(Modifier.fillMaxSize().desenfoqueDippo(v)) {
         if (sv.ficha != null) FichaArriba(e)
         else if (enSeccion) SeccionArriba(e, v)
         else if (prog < 1f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = -prog * 900f * esc.factor * density; alpha = 1f - prog }) {
@@ -173,7 +181,13 @@ fun OrigamiArriba(e: Estado) {
             EspacioOrigami(e, v, Modifier.offset(esc.d(190), esc.d(120)))
         }
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
-        EstadoSistemaOrigami(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(26)))
+        Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
+            EstadoSistemaOrigami()
+            PerfilOrigami(e)
+        }
+        }
+        VeloDippo(v)
         IntroOrigamiArriba(e)
     }
 }
@@ -187,9 +201,10 @@ fun OrigamiAbajo(e: Estado) {
     LienzoBoceto(1240f, 1080f, Modifier.testTag("origami-abajo"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
         val alto = LocalAltoLienzo.current
+        val sv by OrigamiSec.vista.collectAsState()
+        Box(Modifier.fillMaxSize().desenfoqueDippo(v)) {
         FondoOrigami(Modifier.fillMaxSize(), abajo = true)
         MarcasAbajo(Modifier.fillMaxSize())
-        val sv by OrigamiSec.vista.collectAsState()
         val enSeccion = v.seccion != 0
         if (sv.ficha != null) FichaAbajo(e)
         else if (enSeccion) SeccionAbajo(e, v)
@@ -214,8 +229,10 @@ fun OrigamiAbajo(e: Estado) {
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_ABAJO.x + 156f), esc.d(alto - DIPPO_ABAJO.y + 20f)), maxAncho = 400f)
         }
         if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(370), esc.d(alto - 68f)))
-        GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
+        if (v.menu != "dippo") GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
+        }
+        VentanaDippo(e, v, doble = true)
         MenusOrigami(v, dippoEn = Offset(DIPPO_ABAJO.x + 170f, alto - 240f), juegoDerecha = false)
         IntroOrigamiAbajo(e)
     }
@@ -642,6 +659,7 @@ private fun NotaDippo(v: OrigamiVista, modifier: Modifier, maxAncho: Float = 340
 @Composable
 private fun BoxScope.MenusOrigami(v: OrigamiVista, dippoEn: Offset, juegoDerecha: Boolean) {
     val m = v.menu ?: return
+    if (m == "dippo") return
     val esc = LocalEscala.current
     Box(Modifier.matchParentSize().background(Color(0x8C0A0B0C)).clickable { Origami.cerrarMenu() })
     val ops = Origami.opciones(m)

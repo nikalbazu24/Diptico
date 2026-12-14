@@ -54,7 +54,10 @@ data class OrigamiVista(
 data class SeccionOrigami(val id: String, val nombre: String, val ayuda: String)
 
 /** Una opción de un menú de papel. */
-data class OpcionOrigami(val titulo: String, val valor: String = "", val accion: () -> Unit)
+data class OpcionOrigami(val titulo: String, val valor: String = "", val icono: String = "", val accion: () -> Unit)
+
+/** Un grupo del menú de DIPPO (una columna de su ventana). */
+data class GrupoDippo(val nombre: String, val icono: String, val opciones: List<OpcionOrigami>)
 
 /** ¿Se dibuja ORIGAMI? Solo en la app experimental, en el inicio de siempre y sin partida. */
 fun origamiActivo(e: Estado, v: OrigamiVista = Origami.vista.value): Boolean =
@@ -252,26 +255,72 @@ object Origami {
     }
     private var saludado = false
 
-    fun opcionesDippo(): List<OpcionOrigami> {
+    /**
+     * Todo lo que DIPPO sabe hacer, en cuatro grupos (las cuatro columnas de su ventana).
+     * El mando recorre la ventana como una grilla: arriba/abajo dentro del grupo, izquierda/derecha entre grupos.
+     */
+    fun gruposDippo(): List<GrupoDippo> {
         val e = Diptico.estado.value
         val j = destacado(e)
         return listOf(
-            OpcionOrigami("Hablar con DIPPO") { cerrarMenu(); Diptico.abrirAsistente() },
-            OpcionOrigami("Recomiéndame un juego") { cerrarMenu(); recomendar() },
-            OpcionOrigami("Ayuda con este juego", j?.let { Consolas.porId(it.consolaId)?.nombre } ?: "") { cerrarMenu(); Diptico.abrirAsistente() },
-            OpcionOrigami("Ordenar mis colecciones") { cerrarMenu(); irASeccion(2); cambiar { it.copy(zona = "sec") } },
-            OpcionOrigami("Ver la introducción") { cerrarMenu(); OrigamiIntro.abrir() },
-            OpcionOrigami("Silencio por una hora", if (callado()) "sí" else "no") {
-                val ahora = SystemClock.elapsedRealtime()
-                cambiar { it.copy(calladoHasta = if (callado()) 0L else ahora + 3_600_000L, nota = null) }
-            },
-            OpcionOrigami("Ocultar a DIPPO") {
-                cerrarMenu()
-                runCatching { Diptico.almacen.guardarTexto("origamiDippoOculto", "1") }
-                cambiar { it.copy(dippoOculto = true, nota = null) }
-            },
-            OpcionOrigami("Ajustes de DIPPO", "Sistema") { cerrarMenu(); OrigamiSec.abrirSistemaEn(Seccion.G_DIPPO); cambiar { it.copy(zona = "sec") } },
+            GrupoDippo("Conversar", "M6 8h24v15H16l-7 6v-6H6z", listOf(
+                OpcionOrigami("Hablar con DIPPO", icono = "M6 8h24v15H16l-7 6v-6H6z") { cerrarMenu(); Diptico.abrirAsistente() },
+                OpcionOrigami("Ayuda con este juego", j?.let { Consolas.porId(it.consolaId)?.nombre } ?: "", "M18 31a13 13 0 1 0 0-26 13 13 0 0 0 0 26zM14 14a4 4 0 1 1 5 4c-1 .5-1 1.5-1 3M18 25v.5") {
+                    cerrarMenu(); Diptico.abrirAsistente()
+                    j?.let { Diptico.preguntar("Estoy jugando ${it.titulo}. ¿Me das una ayuda corta, sin spoilers?") }
+                },
+                OpcionOrigami("¿Dónde quedé?", "notas", "M8 30V8l10 6 10-6v22l-10-6z") { cerrarMenu(); Diptico.abrirQuedaste() },
+            )),
+            GrupoDippo("Descubrir", "M18 4l4 10 10 4-10 4-4 10-4-10-10-4 10-4z", listOf(
+                OpcionOrigami("Recomiéndame un juego", icono = "M18 4l4 10 10 4-10 4-4 10-4-10-10-4 10-4z") { cerrarMenu(); recomendar() },
+                OpcionOrigami("Mi actividad", icono = "M8 28V18M15 28V10M22 28V15M29 28V7") { cerrarMenu(); irASeccion(3); cambiar { it.copy(zona = "sec") } },
+                OpcionOrigami("Tu año", icono = "M6 10h24v20H6zM6 16h24M12 6v7M24 6v7") { cerrarMenu(); Diptico.abrirTuAno() },
+            )),
+            GrupoDippo("Organizar", "M5 11h10l3 4h13v15H5z", listOf(
+                OpcionOrigami("Ordenar mis colecciones", icono = "M5 11h10l3 4h13v15H5z") { cerrarMenu(); irASeccion(2); cambiar { it.copy(zona = "sec") } },
+                OpcionOrigami("Buscar un juego", icono = "M15 24a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM22 22l9 9") { cerrarMenu(); Diptico.abrirBuscar() },
+                OpcionOrigami("Juegos ocultos", icono = "M4 18s5-9 14-9 14 9 14 9-5 9-14 9S4 18 4 18zM8 30 28 6") { cerrarMenu(); Diptico.abrirJuegosOcultos() },
+            )),
+            GrupoDippo("DIPPO", "M18 6a10 10 0 0 1 10 10v4H8v-4A10 10 0 0 1 18 6zM10 20l-3 9M15 20l-1 10M21 20l1 10M26 20l3 9", listOf(
+                OpcionOrigami("Silencio por una hora", if (callado()) "sí" else "no", "M6 14h6l8-6v20l-8-6H6zM25 14l6 8M31 14l-6 8") {
+                    val ahora = SystemClock.elapsedRealtime()
+                    cambiar { it.copy(calladoHasta = if (callado()) 0L else ahora + 3_600_000L, nota = null) }
+                },
+                OpcionOrigami("Ocultar a DIPPO", icono = "M4 18s5-9 14-9 14 9 14 9-5 9-14 9S4 18 4 18zM8 30 28 6") {
+                    cerrarMenu()
+                    runCatching { Diptico.almacen.guardarTexto("origamiDippoOculto", "1") }
+                    cambiar { it.copy(dippoOculto = true, nota = null) }
+                },
+                OpcionOrigami("Ver la introducción", icono = "M9 6v24l20-12z") { cerrarMenu(); OrigamiIntro.abrir() },
+                OpcionOrigami("Guía de botones", icono = "M8 12h20a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5zM10 16v6M7 19h6M24 17v.5M27 20v.5") { cerrarMenu(); Diptico.mostrarGuiaBotones() },
+                OpcionOrigami("Ajustes de DIPPO", "Sistema", "M18 23a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM18 4v5M18 27v5M4 18h5M27 18h5M8 8l3.5 3.5M24.5 24.5 28 28M8 28l3.5-3.5M24.5 11.5 28 8") {
+                    cerrarMenu(); OrigamiSec.abrirSistemaEn(Seccion.G_DIPPO); cambiar { it.copy(zona = "sec") }
+                },
+            )),
         )
+    }
+
+    fun opcionesDippo(): List<OpcionOrigami> = gruposDippo().flatMap { it.opciones }
+
+    /** Mover el foco en la ventana de DIPPO: [dx] cambia de grupo (misma fila o la última), [dy] baja o sube dentro del grupo. */
+    fun moverDippo(dx: Int, dy: Int) {
+        val g = gruposDippo()
+        var k = _vista.value.menuIndice
+        var col = 0
+        while (col < g.size - 1 && k >= g[col].opciones.size) { k -= g[col].opciones.size; col++ }
+        var fila = k
+        if (dx != 0) {
+            val nc = (col + dx).coerceIn(0, g.size - 1)
+            if (nc == col) return
+            col = nc; fila = fila.coerceAtMost(g[col].opciones.size - 1)
+        } else {
+            val nf = (fila + dy).coerceIn(0, g[col].opciones.size - 1)
+            if (nf == fila) return
+            fila = nf
+        }
+        Sonidos.mover()
+        val i = g.take(col).sumOf { it.opciones.size } + fila
+        cambiar { it.copy(menuIndice = i) }
     }
 
     fun opcionesJuego(): List<OpcionOrigami> {
@@ -307,6 +356,8 @@ object Origami {
     }
 
     fun cerrarMenu() { if (_vista.value.menu != null) { Sonidos.atras(); cambiar { it.copy(menu = null) } } }
+
+    private val DIRECCIONES = setOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN)
 
     // ———————————————————————————— mando ————————————————————————————
 
@@ -435,6 +486,10 @@ object Origami {
         v.menu?.let { m ->
             val ops = opciones(m)
             when {
+                m == "dippo" && abajo && code in DIRECCIONES -> when (code) {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> moverDippo(-1, 0); KeyEvent.KEYCODE_DPAD_RIGHT -> moverDippo(1, 0)
+                    KeyEvent.KEYCODE_DPAD_UP -> moverDippo(0, -1); else -> moverDippo(0, 1)
+                }
                 code == KeyEvent.KEYCODE_DPAD_UP && abajo -> { Sonidos.mover(); cambiar { it.copy(menuIndice = (it.menuIndice - 1).coerceAtLeast(0)) } }
                 code == KeyEvent.KEYCODE_DPAD_DOWN && abajo -> { Sonidos.mover(); cambiar { it.copy(menuIndice = (it.menuIndice + 1).coerceAtMost(ops.size - 1)) } }
                 esA(code) && arriba -> ops.getOrNull(v.menuIndice)?.let { Sonidos.aceptar(); it.accion() }
