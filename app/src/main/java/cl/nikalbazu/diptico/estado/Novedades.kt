@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0.1-92"
-    const val NOMBRE = "3.0.1 · Tu perfil y En partida"
+    const val ID = "origami-3.0.2-93"
+    const val NOMBRE = "3.0.2 · Actividad en la Thor"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -666,9 +666,12 @@ object Novedades {
         Version("origami-3.0-91", "3.0 · Origami", listOf(
             Pagina("Bienvenido a Origami", "Díptico ahora es Origami: una interfaz nueva de papel plegado, con Universos, Colecciones, Actividad, Estudio y Sistema. Tus juegos, ajustes y partidas siguen tal cual.", Icono.CHISPA, 0xFFFF5722, "Origami"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0.1-92", "3.0.1 · Tu perfil y En partida", listOf(
             Pagina("Tu perfil, en grande", "Toca tu foto arriba a la derecha: tu imagen, tus datos, tus logros de DIPPO y tus cuentas, en una ventana con el fondo desenfocado.", Icono.PERFIL, 0xFFFF7A59, "Tu perfil"),
             Pagina("En partida", "Mientras juegas arriba, abajo ves el logo del juego, el tiempo, tu paso, tus logros y a DIPPO. Al atenuarse, las cuatro rápidas siguen ahí.", Icono.MANDO, 0xFFFF5722, "En partida"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Actividad en la Thor", "Abajo, las cinco vistas en una fila pareja y tres widgets nuevos: lo que jugaste hoy, tu racha y tu próximo logro, más tu semana en barras.", Icono.ESTRELLA, 0xFFFF5722, "Actividad"),
         )),
     )
 
