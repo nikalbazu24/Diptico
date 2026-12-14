@@ -232,7 +232,7 @@ object Actualizador {
         val abrir = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.putExtra("actualizar", true) ?: return false
         val pend = PendingIntent.getActivity(ctx, AVISO, abrir, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = android.app.Notification.Builder(ctx, CANAL)
-            .setSmallIcon(cl.nikalbazu.diptico.R.mipmap.ic_launcher)
+            .setSmallIcon(cl.nikalbazu.diptico.R.drawable.ic_notificacion_diptico)
             .setContentTitle("Díptico ${v.nombre} ya está disponible")
             .setContentText("Tócala para descargarla e instalarla desde Díptico.")
             .setContentIntent(pend)
