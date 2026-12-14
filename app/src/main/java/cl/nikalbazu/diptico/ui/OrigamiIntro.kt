@@ -102,7 +102,8 @@ private fun HojaIntroI(e: Estado, v: IntroVista, modifier: Modifier) {
             }
             OT("PASO ${v.paso + 1} DE ${pasos.size} · ${OrigamiIntro.NOMBRE[p]?.uppercase()}", 14f, color = Color(0xFF6F6458), fam = "mono", espaciado = 3f,
                 modifier = Modifier.padding(top = esc.d(18)))
-            AnimatedContent(p, transitionSpec = { fadeIn(tween(duracionMovimiento(220))) togetherWith fadeOut(tween(duracionMovimiento(120))) }, label = "paso") { paso ->
+            val dEntra = duracionMovimiento(220); val dSale = duracionMovimiento(120)
+            AnimatedContent(p, transitionSpec = { fadeIn(tween(dEntra)) togetherWith fadeOut(tween(dSale)) }, label = "paso") { paso ->
                 Column(Modifier.padding(top = esc.d(18))) { CuerpoPasoI(e, v, paso) }
             }
         }
@@ -290,7 +291,8 @@ private fun CuerpoPasoI(e: Estado, v: IntroVista, p: String) {
 private fun BoxScope.DibujoPasoI(e: Estado, v: IntroVista, doble: Boolean) {
     val esc = LocalEscala.current
     val p = OrigamiIntro.pasos(e, v).getOrElse(v.paso) { "listo" }
-    AnimatedContent(p, Modifier.matchParentSize(), transitionSpec = { fadeIn(tween(duracionMovimiento(320))) togetherWith fadeOut(tween(duracionMovimiento(160))) }, label = "dibujo") { paso ->
+    val dEntra = duracionMovimiento(320); val dSale = duracionMovimiento(160)
+    AnimatedContent(p, Modifier.matchParentSize(), transitionSpec = { fadeIn(tween(dEntra)) togetherWith fadeOut(tween(dSale)) }, label = "dibujo") { paso ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when (paso) {
                 "hola" -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
