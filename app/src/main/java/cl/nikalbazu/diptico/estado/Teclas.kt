@@ -134,6 +134,13 @@ object Teclas {
             }
             return true
         }
+        // ORIGAMI (Díptico ORIGAMI, rama experimental): su propio foco (pestañas, juego destacado, carrusel, Tu espacio y
+        // menús de papel). A en el carrusel, Start, mantener Select y el volumen siguen por el camino de siempre.
+        if (!modalVisible(e) && !e.editandoWidgets && e.extra.perfilEn < 0 && e.extra.anioEn < 0 && e.extra.amigosEn < 0 &&
+            e.novedades < 0 && !e.recorrido) {
+            if (origamiActivo(e) && Origami.tecla(ev, e)) return true
+            if (origamiEnPantallaDeSiempre(e) && Origami.teclaDeSiempre(ev, e)) return true
+        }
         // Tu espacio tiene prioridad absoluta: L1/R1 recorren sus páginas (no las carpetas ocultas).
         // En Tu espacio L1/R1 nunca deben llegar a cambiarConsola() del Home.
         // Capturar también con foco en widgets y en la galería; el recorrido tiene su propio controlador.

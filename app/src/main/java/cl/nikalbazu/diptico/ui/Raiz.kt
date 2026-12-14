@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.AnimatedVisibility
@@ -46,6 +47,9 @@ fun pantallaActual(): Int {
 fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("Raiz ${rol}") }
     val cv = coleccionVivaActiva(e)
+    // ORIGAMI (app experimental): su foco y pestañas viven aparte del Estado; se observan aquí para redibujar al cambiar.
+    val ov by cl.nikalbazu.diptico.estado.Origami.vista.collectAsState()
+    val origami = origamiActivo(e, ov)
     androidx.compose.runtime.SideEffect { if (Estilo.decorEnFondo != cv) Estilo.decorEnFondo = cv }
     val barra = e.configurado && rol != Rol.INFERIOR && !coleccionVivaActiva(e) && !nuevoDisenoDosPantallas(e) && !(rol == Rol.UNICA && disenoUnicoNuevo(e))
     val esc = LocalEscala.current
@@ -98,6 +102,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         rol == Rol.SUPERIOR && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && e.fichaFijada == null && !e.editandoWidgets -> "inicio"
                         rol == Rol.SUPERIOR && e.fichaFijada != null && e.panel == Panel.NINGUNO && e.sesion == null -> "ficha"
                         rol == Rol.SUPERIOR -> "superior"
+                        // ORIGAMI: la pantalla de abajo (CONTROL) mientras no haya nada abierto encima.
+                        rol == Rol.INFERIOR && origami && e.panel == Panel.NINGUNO && !e.editandoWidgets -> "origamiAbajo"
                         else -> "inferior"
                     }
                     val entra = duracionMovimiento(Transiciones.VISTA_MS)
@@ -111,7 +117,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         "tienda" -> PanelGaleria(e, conPrevia = rol == Rol.UNICA)
                         "tiendaControles" -> ControlesTiendaTemas(e)
                         // Colección viva: la portada y los widgets son dos páginas que se deslizan con el dedo.
-                        "inicio" -> if (rol == Rol.UNICA) InicioDeslizable(
+                        "inicio" -> if (origami) { if (rol == Rol.UNICA) OrigamiUnica(e) else OrigamiArriba(e) }
+                        else if (rol == Rol.UNICA) InicioDeslizable(
                             e, portada = { if (e.enSistemas) CarpetasUnicaCV(e) else ColeccionUnica(e) }, widgets = { PantallaInicio(e) },
                         ) else InicioDeslizable(
                             e, portada = { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }, widgets = { PantallaInicio(e) },
@@ -119,11 +126,14 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         "unica" -> PantallaUnica(e)
                         "ficha" -> PantallaSuperior(e.copy(juegoSel = e.fichaFijada, consolaSel = "todo"))
                         "superior" -> PantallaSuperior(e)
+                        "origamiAbajo" -> OrigamiAbajo(e)
                         else -> PantallaInferior(e, miPantalla)
                     }
                     }
                     }
                 }
+                // ORIGAMI en Universos o Archivo (pantallas de siempre mientras se rediseñan): la lengüeta para volver.
+                if (origamiEnPantallaDeSiempre(e, ov) && e.panel == Panel.NINGUNO && (rol == Rol.UNICA || rol == Rol.INFERIOR)) OrigamiVolver()
                 AnimatedVisibility(visible = centroAqui, enter = fadeIn(tween(160)), exit = fadeOut(tween(200))) { PanelCentro(e) }
                 // Mientras juegas: DIPPO se abre en la pantalla libre (la que no tiene el juego).
                 val s = e.sesion
@@ -175,7 +185,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
             // Abriendo un juego: la pantalla de carga tapa todo (también la barra) en las dos pantallas.
             if (e.extra.carga != null && !(rol == Rol.INFERIOR && e.unaPantalla)) PantallaCarga(e, miPantalla, rol == Rol.UNICA)
             // La ventana de amigos de Discord, desde el costado de la pantalla donde se abrió.
-            BurbujaDippoCapa(miPantalla, oculta = e.panel != Panel.NINGUNO || encima || ventanaEncima(e) || e.extra.carga != null || e.carpetaEnVentana, tapado = e.carpetaEnVentana)
+            BurbujaDippoCapa(miPantalla, oculta = origami || e.panel != Panel.NINGUNO || encima || ventanaEncima(e) || e.extra.carga != null || e.carpetaEnVentana, tapado = e.carpetaEnVentana)
             PanelAmigos(e, miPantalla)
             // Tu perfil: una tarjeta que crece desde tu foto, sobre el fondo difuminado.
             PanelPerfil(e, miPantalla, rol)

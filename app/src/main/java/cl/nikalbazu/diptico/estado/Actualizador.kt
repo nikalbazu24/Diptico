@@ -41,6 +41,8 @@ object Actualizador {
     // Aceptar las betas firmadas 1.1 y las siguientes del canal 2.0.
     // La v2.0.0 se publica además como puente v1.1-beta.N para llegar a instalaciones antiguas.
     private val patronBeta = Regex("""(?:1[.]1|2[.]0[.]\d+)-beta[.](\d+)""")
+    /** Díptico ORIGAMI (experimental) solo busca sus propias versiones: «origami-v3.1.0-alfa.N». La oficial no las ve. */
+    private val patronOrigami = Regex("""origami-v3[.]1[.]0-alfa[.](\d+)""")
 
     /** Android reúne estas comprobaciones con otros trabajos cuando Díptico está cerrado. */
     fun programar(ctx: Context, activo: Boolean) {
@@ -65,7 +67,7 @@ object Actualizador {
 
     /** Busca en GitHub la versión más nueva. null si no hay una más nueva que esta (o no hay internet). */
     fun buscar(ctx: Context): VersionNueva? {
-        val c = URL("https://api.github.com/repos/$REPO/releases?per_page=6").openConnection() as HttpURLConnection
+        val c = URL("https://api.github.com/repos/$REPO/releases?per_page=${if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) 20 else 6}").openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
         c.setRequestProperty("Accept", "application/vnd.github+json")
@@ -79,7 +81,8 @@ object Actualizador {
             val r = lista.getJSONObject(k)
             if (r.optBoolean("draft")) continue
             val tag = r.optString("tag_name")
-            val n = patronBeta.matchEntire(tag.removePrefix("v"))?.groupValues?.get(1)?.toIntOrNull() ?: continue
+            val n = (if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) patronOrigami.matchEntire(tag) else patronBeta.matchEntire(tag.removePrefix("v")))
+                ?.groupValues?.get(1)?.toIntOrNull() ?: continue
             if (n <= actual || (mejor != null && n <= mejor.numero)) continue
             val assets = r.optJSONArray("assets") ?: continue
             for (a in 0 until assets.length()) {

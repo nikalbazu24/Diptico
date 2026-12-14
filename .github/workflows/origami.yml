@@ -1,0 +1,115 @@
+name: Díptico ORIGAMI (experimental)
+
+# La nueva generación visual de Díptico (ORIGAMI) se compila como OTRA app («Díptico ORIGAMI»,
+# cl.nikalbazu.diptico.origami) que se instala al lado de la oficial. Nunca publica en main ni toca las versiones
+# oficiales: deja una sola prerelease «origami-v3.1.0-alfa.N» (borra la anterior), que solo ve el actualizador de ORIGAMI.
+on:
+  push:
+    branches: ['experimental/origami']
+    paths-ignore:
+      - "**.md"
+      - "recursos/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: diptico-origami
+  cancel-in-progress: true
+
+jobs:
+  origami:
+    runs-on: ubuntu-latest
+    env:
+      DIPTICO_REPORTES_URL: ${{ vars.DIPTICO_REPORTES_URL }}
+      VERSION_ORIGAMI: 3.1.0-alfa.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Traer el kit de Discord
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.tag_name == "kit-discord") | .assets[] | select(.name == "discord_partner_sdk.aar") | .id][0] // empty' || true)
+          if [ -z "$id" ]; then echo "::warning::Sin el borrador kit-discord: se compila sin el kit de Discord."; exit 0; fi
+          mkdir -p app/discord
+          gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > app/discord/discord_partner_sdk.aar
+
+      # Primero las pruebas con la compilación oficial: así se comprueba que la capa nueva no cambia nada de la oficial.
+      - name: Probar ORIGAMI, navegación y estabilidad
+        run: |
+          set -o pipefail
+          pruebas() { gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.OrigamiTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --no-daemon 2>&1 | tee pruebas.log; }
+          # Maven a veces responde «demasiadas descargas» (429) al bajar las piezas de Robolectric: se espera y se repite.
+          pruebas || { grep -q "response code: 429" pruebas.log && sleep 90 && pruebas; }
+
+      - name: Compilar Díptico ORIGAMI
+        env:
+          DIPTICO_ORIGAMI: "true"
+          DIPTICO_VERSION_NAME: ${{ env.VERSION_ORIGAMI }}
+          FIRMA_BASE64: ${{ secrets.DIPTICO_KEYSTORE_BASE64 }}
+          DIPTICO_STORE_PASSWORD: ${{ secrets.DIPTICO_STORE_PASSWORD }}
+          DIPTICO_KEY_ALIAS: ${{ secrets.DIPTICO_KEY_ALIAS }}
+          DIPTICO_KEY_PASSWORD: ${{ secrets.DIPTICO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # Con la firma de Díptico (si están los secretos): así cada versión se instala encima de la anterior.
+          if [[ -n "$FIRMA_BASE64" ]]; then
+            umask 077
+            DIPTICO_KEYSTORE="$(mktemp)"; export DIPTICO_KEYSTORE
+            printf '%s' "$FIRMA_BASE64" | base64 --decode > "$DIPTICO_KEYSTORE"
+          else
+            echo "::warning::Sin secretos de firma: el APK sale con firma de prueba."
+          fi
+          unset FIRMA_BASE64
+          gradle :app:assembleRelease --no-daemon 2>&1 | tee compilar.log
+
+      - name: Mostrar errores
+        if: failure()
+        run: |
+          cat compilar.log pruebas.log 2>/dev/null | grep -E "^e: |What went wrong|FAILED|Exception|expected:" -A2 | head -80 | while IFS= read -r l; do echo "::error::${l}"; done
+
+      - name: Nombrar los APK
+        run: |
+          cp app/build/outputs/apk/completa/release/app-completa-release.apk "Diptico-ORIGAMI-v$VERSION_ORIGAMI.apk"
+          cp app/build/outputs/apk/movil/release/app-movil-release.apk "Diptico-ORIGAMI-v$VERSION_ORIGAMI-movil.apk"
+
+      - name: Juntar las fotos de ORIGAMI
+        if: always()
+        run: |
+          if ls app/capturas/origami_*.png >/dev/null 2>&1; then cd app && zip -qr "../Fotos-ORIGAMI-v$VERSION_ORIGAMI.zip" capturas/origami_*.png; fi
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Diptico-ORIGAMI
+          path: |
+            Diptico-ORIGAMI-*.apk
+            Fotos-ORIGAMI-*.zip
+            app/build/reports/tests/
+
+      - name: Publicar la versión experimental
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="origami-v$VERSION_ORIGAMI"
+          # Solo queda la última experimental: así no llena la lista de versiones que revisa el Díptico oficial.
+          for viejo in $(gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[] | select(.tagName | startswith("origami-")) | .tagName'); do
+            gh release delete "$viejo" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          done
+          fotos=$(ls Fotos-ORIGAMI-*.zip 2>/dev/null || true)
+          gh release create "$tag" Diptico-ORIGAMI-*.apk $fotos --prerelease --latest=false \
+            --title "Díptico ORIGAMI $VERSION_ORIGAMI (experimental)" --notes-file docs/origami/novedades.md \
+            --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY"

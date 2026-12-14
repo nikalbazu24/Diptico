@@ -216,7 +216,7 @@
         android:banner="@drawable/banner_tv"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/app_name"
+        android:label="${etiqueta}"
         android:resizeableActivity="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.Diptico">
@@ -247,7 +247,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
-            android:taskAffinity="cl.nikalbazu.diptico.inferior"
+            android:taskAffinity="${applicationId}.inferior"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Inicio de la segunda pantalla: Android lo abre en la pantalla de abajo y trae a Díptico. -->

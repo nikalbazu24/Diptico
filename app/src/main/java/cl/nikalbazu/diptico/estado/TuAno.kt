@@ -71,6 +71,13 @@ object TuAno {
         return (n - 1 downTo 0).map { d -> hoy.minusDays(d.toLong()).let { it to (por[it.toString()] ?: 0L) } }
     }
 
+    /** Segundos de cada juego en los últimos [dias] días, contando hoy (para «Tu espacio» de ORIGAMI). */
+    fun porJuegoUltimosDias(dias: Int, hoy: LocalDate = LocalDate.now()): Map<String, Long> {
+        val desde = hoy.minusDays((dias - 1).toLong()).toString()
+        return (pruebaFilas ?: cargar()).filter { it.fecha >= desde && it.fecha <= hoy.toString() }
+            .groupBy { it.clave }.mapValues { (_, l) -> l.sumOf { it.segundos } }
+    }
+
     /**
      * Un recuerdo: lo que jugaste hace un año, un mes o una semana (en ese orden); si no hay de esos días,
      * uno de hace más de una semana que cambia cada día. Devuelve la fila y hace cuántos días fue.

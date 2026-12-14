@@ -36,6 +36,9 @@ val motorIA = rootProject.file("recursos/motor-ia/libllm_inference_engine_jni-$v
 require(motorIA.isFile) { "Falta recursos/motor-ia/${motorIA.name}: el motor de la IA local debe ser de la misma versión que tasks-genai." }
 val motorIASha = MessageDigest.getInstance("SHA-256").digest(motorIA.readBytes()).joinToString("") { "%02x".format(it) }
 val puenteIA = file("src/main/ia-puente/libllm_inference_engine_jni.so")
+// Díptico ORIGAMI (rama experimental/origami): la nueva generación visual como OTRA app, que se instala al lado de la
+// oficial sin reemplazarla (otro identificador y otro nombre). Se activa con -Porigami=true o DIPTICO_ORIGAMI=true.
+val origami = providers.gradleProperty("origami").orNull == "true" || providers.environmentVariable("DIPTICO_ORIGAMI").orNull == "true"
 require(reportesUrl.isEmpty() || Regex("""https://script[.]google[.]com/macros/s/[A-Za-z0-9_-]+/exec""").matches(reportesUrl)) {
     "DIPTICO_REPORTES_URL debe ser el enlace /exec de la aplicación web de Apps Script."
 }
@@ -45,12 +48,14 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "cl.nikalbazu.diptico"
+        applicationId = if (origami) "cl.nikalbazu.diptico.origami" else "cl.nikalbazu.diptico"
         minSdk = 29
         targetSdk = 35
         versionCode = numero
         versionName = nombrePublicacion.ifEmpty { "$versionBase-beta.$numero" }
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
+        buildConfigField("boolean", "ORIGAMI", "$origami")
+        manifestPlaceholders["etiqueta"] = if (origami) "Díptico ORIGAMI" else "@string/app_name"
         buildConfigField("String", "DISCORD_APP", "\"$discordApp\"")
         buildConfigField("boolean", "DISCORD_KIT", "$conKitDiscord")
         buildConfigField("String", "MOTOR_IA_VERSION", "\"$versionMediapipe\"")
