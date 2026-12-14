@@ -1,3 +1,20 @@
+# Díptico 2.2.3 beta — GBADuo, Asterwake y Alpine
+
+- **Agregado · GBADuo y GBADuo ES para Game Boy, Game Boy Color y Game Boy Advance:** aparecen como emuladores de esas tres consolas en Ajustes › Juegos y emuladores (y al elegir emulador para un juego). Díptico les pasa el juego con permiso de lectura, así abren directo sin preguntar. GBADuo ES es tu edición en español (github.com/nikalbazu24/gba-duo-ES) y GBADuo la original (github.com/khumam/gba-duo); se pueden tener las dos.
+- **Agregado · Asterwake (github.com/Link-248/asterwake):** juegos de Switch 2 y Switch como app nativa (.nup). Aparece en Switch y Switch 2; Díptico le pasa la ruta del .nup, igual que a Peanuts y Banana.
+- **Agregado · Alpine (github.com/AlpineBuilds/alpine-releases):** el mismo motor nativo afinado para la AYN Thor. También en Switch y Switch 2, por ruta.
+- **Cambiado · Elección automática de los .nup:** si nadie eligió emulador a mano, los .nup siguen yendo primero a Banana Native (juegos de su lista) y Peanuts Native (Switch 1). Si ninguno de esos aplica, van a **Asterwake** y, si no está, a **Alpine**.
+- **Agregado · Emuladores al día:** GBADuo ES, GBADuo, Asterwake y Alpine se instalan y actualizan desde ahí (Alpine se instala encima, sin borrar partidas).
+- **Agregado · Centro de Switch 2 y ports:** filas nuevas para Asterwake y Alpine, con qué son, consejos y botón para instalarlos o abrirlos.
+- **Mejorado · Avisos cuando un .nup no abre:** si es con Asterwake o Alpine, Díptico explica que necesitan «Acceso a todos los archivos» y que el juego tiene que estar preparado.
+- **Qué probar en la Thor:**
+  1. Con GBADuo ES instalada, elígela para Game Boy Advance en Ajustes › Juegos y emuladores y abre un juego: debe empezar directo en GBADuo, sin pedir el archivo.
+  2. Haz lo mismo con un juego de Game Boy o Color.
+  3. Con Asterwake (o Alpine) instalado, abre un .nup ya preparado desde Díptico: debe arrancar el juego directo. Si no está preparado, debe abrirse la pantalla de Asterwake para hacerlo.
+  4. Mira Ajustes › Emuladores al día: deben aparecer los que tengas instalados, con su versión.
+
+---
+
 # Díptico 2.2.2 beta — actualizar sin sorpresas
 
 - **Corregido · Errores de actualización que no decían nada:** si la descarga o la instalación fallaban, Díptico a veces se quedaba callada o mostraba el mensaje técnico de Android. Ahora explica en simple qué pasó (cancelada, sin espacio, archivo dañado, bloqueada por Android) y lo anota en el reporte de fallas.
