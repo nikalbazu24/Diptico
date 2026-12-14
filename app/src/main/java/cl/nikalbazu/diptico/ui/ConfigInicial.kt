@@ -121,7 +121,7 @@ fun ConfigArribaCV(e: Estado, modifier: Modifier = Modifier, logoChico: Boolean 
                         Spacer(Modifier.weight(1f))
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
                             LogoAnimado(30f)
-                            TB("Díptico", 32f, titulo = true, traducir = false)
+                            TB(cl.nikalbazu.diptico.estado.Idioma.nombreApp, 32f, titulo = true, traducir = false)
                         }
                     }
                 }
@@ -215,7 +215,7 @@ fun ConfigAbajoCV(e: Estado, modifier: Modifier = Modifier) {
             .background(Brush.radialGradient(listOf(col.acento.copy(alpha = .32f), Color.Transparent), radius = 620f)))
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(40))) {
             LogoAnimado(110f)
-            TB("Díptico", 84f, titulo = true, traducir = false)
+            TB(cl.nikalbazu.diptico.estado.Idioma.nombreApp, 84f, titulo = true, traducir = false)
         }
     }
 }
