@@ -409,33 +409,45 @@ fun DrawScope.dibujarMedio(medio: Medio, color: Color, fondo: Color) {
     }
 }
 
-/** Marca ORIGAMI: dos hojas de papel inclinadas, con pliegues y contraste según el tema. */
+/** Marca ORIGAMI: dos hojas facetadas, con reverso bermellón y contraste según el tema. */
 @Composable
 fun MarcaLogo(tam: Float, modifier: Modifier = Modifier, color: Color = LocalPaleta.current.tinta, separacion: Float = 0f) {
     val esc = LocalEscala.current
     Canvas(modifier.size(esc.d(tam * 1.25f), esc.d(tam))) {
-        val k = min(size.width / 56f, size.height / 44f)
-        val ox = (size.width - 56f * k) / 2f
-        val oy = (size.height - 44f * k) / 2f
+        val k = min(size.width / 62f, size.height / 48f)
+        val ox = (size.width - 58f * k) / 2f
+        val oy = (size.height - 45f * k) / 2f
+        val claro = color.red + color.green + color.blue > 1.5f
         fun hoja(dx: Float, dy: Float, segundo: Boolean) {
-            fun x(v: Float) = ox + (v + dx) * k
-            fun y(v: Float) = oy + (v + dy) * k
-            val papel = Path().apply {
-                moveTo(x(7f), y(10f)); lineTo(x(24f), y(4f))
-                quadraticBezierTo(x(27f), y(3f), x(27f), y(7f))
-                lineTo(x(22f), y(33f)); lineTo(x(5f), y(40f))
-                quadraticBezierTo(x(2f), y(41f), x(3f), y(37f)); close()
+            fun poligono(vararg puntos: Float, sombra: Boolean = false): Path = Path().apply {
+                val sx = if (sombra) 1f else 0f
+                val sy = if (sombra) 2f else 0f
+                moveTo(ox + (puntos[0] + dx + sx) * k, oy + (puntos[1] + dy + sy) * k)
+                for (i in 2 until puntos.size step 2) {
+                    lineTo(ox + (puntos[i] + dx + sx) * k, oy + (puntos[i + 1] + dy + sy) * k)
+                }
+                close()
             }
-            val pliegue = Path().apply {
-                moveTo(x(7f), y(10f)); lineTo(x(13f), y(8f)); lineTo(x(8f), y(38f))
-                lineTo(x(5f), y(40f)); quadraticBezierTo(x(2f), y(41f), x(3f), y(37f)); close()
+            val colores = if (claro) {
+                if (segundo) listOf(Color(0xFFFFF5E5), Color(0xFFD1B99A), Color(0xFFE9DBC7), Color(0xFFFF642E))
+                else listOf(Color(0xFFFFF8ED), Color(0xFFBFA98D), Color(0xFFF0E3D0), Color(0xFFD9C5AB))
+            } else {
+                listOf(
+                    androidx.compose.ui.graphics.lerp(color, Color.White, .15f),
+                    androidx.compose.ui.graphics.lerp(color, Color.Black, .24f),
+                    color,
+                    if (segundo) Color(0xFFD94B20) else androidx.compose.ui.graphics.lerp(color, Color.White, .32f),
+                )
             }
-            drawPath(papel, if (segundo) color.copy(alpha = color.alpha * .92f) else color)
-            drawPath(pliegue, Color.Black.copy(alpha = .17f))
+            drawPath(poligono(8f, 8f, 25f, 2f, 29f, 9f, 23f, 34f, 5f, 43f, 1f, 36f, sombra = true), Color.Black.copy(alpha = .25f))
+            drawPath(poligono(8f, 8f, 25f, 2f, 29f, 9f, 13f, 15f), colores[0])
+            drawPath(poligono(8f, 8f, 13f, 15f, 5f, 43f, 1f, 36f), colores[1])
+            drawPath(poligono(13f, 15f, 29f, 9f, 23f, 34f), colores[2])
+            drawPath(poligono(13f, 15f, 23f, 34f, 5f, 43f), colores[3])
         }
-        val s = separacion.coerceIn(-1f, 1f) * 1.6f
+        val s = separacion.coerceIn(-1f, 1f) * 1.2f
         hoja(-s, -s, false)
-        hoja(27f + s, s, true)
+        hoja(28f + s, 1f + s, true)
     }
 }
 
