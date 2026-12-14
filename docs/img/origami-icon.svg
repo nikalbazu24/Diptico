@@ -1,9 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Díptico ORIGAMI">
   <rect width="108" height="108" rx="23" fill="#191b1d"/>
-  <g transform="translate(26 32)">
-    <path fill="#f1e7d8" d="M7,10 L24,4 Q27,3 27,7 L22,33 L5,40 Q2,41 3,37 Z"/>
-    <path fill="#e9dbc7" d="M34,10 L51,4 Q54,3 53,7 L48,33 L31,40 Q28,41 29,37 Z"/>
-    <path fill="#c9b7a1" d="M7,10 L13,8 L8,38 L5,40 Q2,41 3,37 Z"/>
-    <path fill="#c2ae96" d="M34,10 L40,8 L35,38 L31,40 Q28,41 29,37 Z"/>
+  <g transform="translate(25 31)">
+    <g transform="translate(1 2)" fill="#000" opacity=".4">
+      <path d="M8,8 L25,2 L29,9 L23,34 L5,43 L1,36 Z"/>
+      <path transform="translate(28 1)" d="M8,8 L25,2 L29,9 L23,34 L5,43 L1,36 Z"/>
+    </g>
+    <g>
+      <path fill="#FFF8ED" d="M8,8 L25,2 L29,9 L13,15 Z"/>
+      <path fill="#BFA98D" d="M8,8 L13,15 L5,43 L1,36 Z"/>
+      <path fill="#F0E3D0" d="M13,15 L29,9 L23,34 Z"/>
+      <path fill="#D9C5AB" d="M13,15 L23,34 L5,43 Z"/>
+    </g>
+    <g transform="translate(28 1)">
+      <path fill="#FFF5E5" d="M8,8 L25,2 L29,9 L13,15 Z"/>
+      <path fill="#D1B99A" d="M8,8 L13,15 L5,43 L1,36 Z"/>
+      <path fill="#E9DBC7" d="M13,15 L29,9 L23,34 Z"/>
+      <path fill="#FF642E" d="M13,15 L23,34 L5,43 Z"/>
+    </g>
   </g>
 </svg>
