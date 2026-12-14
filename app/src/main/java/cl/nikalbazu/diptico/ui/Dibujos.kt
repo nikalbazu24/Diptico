@@ -409,17 +409,33 @@ fun DrawScope.dibujarMedio(medio: Medio, color: Color, fondo: Color) {
     }
 }
 
-/** La marca de Díptico: dos paneles como la Thor, el de arriba más ancho que el de abajo. */
+/** Marca ORIGAMI: dos hojas de papel inclinadas, con pliegues y contraste según el tema. */
 @Composable
-fun MarcaLogo(tam: Float, modifier: Modifier = Modifier) {
+fun MarcaLogo(tam: Float, modifier: Modifier = Modifier, color: Color = LocalPaleta.current.tinta, separacion: Float = 0f) {
     val esc = LocalEscala.current
-    androidx.compose.foundation.layout.Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(esc.d(tam * 0.14f)),
-    ) {
-        Box(Modifier.size(esc.d(tam * 1.25f), esc.d(tam * 0.5f)).clip(RoundedCornerShape(esc.d(tam * 0.2f))).background(Uva))
-        Box(Modifier.size(esc.d(tam * 0.95f), esc.d(tam * 0.5f)).clip(RoundedCornerShape(esc.d(tam * 0.2f))).background(Coral))
+    Canvas(modifier.size(esc.d(tam * 1.25f), esc.d(tam))) {
+        val k = min(size.width / 56f, size.height / 44f)
+        val ox = (size.width - 56f * k) / 2f
+        val oy = (size.height - 44f * k) / 2f
+        fun hoja(dx: Float, dy: Float, segundo: Boolean) {
+            fun x(v: Float) = ox + (v + dx) * k
+            fun y(v: Float) = oy + (v + dy) * k
+            val papel = Path().apply {
+                moveTo(x(7f), y(10f)); lineTo(x(24f), y(4f))
+                quadraticBezierTo(x(27f), y(3f), x(27f), y(7f))
+                lineTo(x(22f), y(33f)); lineTo(x(5f), y(40f))
+                quadraticBezierTo(x(2f), y(41f), x(3f), y(37f)); close()
+            }
+            val pliegue = Path().apply {
+                moveTo(x(7f), y(10f)); lineTo(x(13f), y(8f)); lineTo(x(8f), y(38f))
+                lineTo(x(5f), y(40f)); quadraticBezierTo(x(2f), y(41f), x(3f), y(37f)); close()
+            }
+            drawPath(papel, if (segundo) color.copy(alpha = color.alpha * .92f) else color)
+            drawPath(pliegue, Color.Black.copy(alpha = .17f))
+        }
+        val s = separacion.coerceIn(-1f, 1f) * 1.6f
+        hoja(-s, -s, false)
+        hoja(27f + s, s, true)
     }
 }
 
@@ -428,7 +444,7 @@ fun MarcaLogo(tam: Float, modifier: Modifier = Modifier) {
 fun Logo(tam: Float = 20f, color: Color = LocalPaleta.current.tinta) {
     val esc = LocalEscala.current
     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-        MarcaLogo(tam)
+        MarcaLogo(tam, color = color)
         Box(Modifier.width(esc.d(tam * 0.5f)))
         Texto("Díptico", tam, color = color)
     }
