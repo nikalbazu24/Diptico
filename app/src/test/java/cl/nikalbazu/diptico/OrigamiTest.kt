@@ -89,6 +89,15 @@ class OrigamiTest {
     private val e get() = Diptico.estado.value
     private val v get() = Origami.vista.value
 
+    @Test fun marcaVisibleSinCambiarRutasNiIdentidadOficial() {
+        assertEquals("Origami", Idioma.marca("Díptico ORIGAMI", origami = true))
+        assertEquals("Acerca de Origami", Idioma.marca("Acerca de Díptico", origami = true))
+        assertEquals("Use Origami in English.", Idioma.marca("Use Díptico in English.", origami = true))
+        assertEquals("Descargas › Díptico", Idioma.marca("Descargas › Díptico", origami = true))
+        assertEquals("Download/Díptico", Idioma.marca("Download/Díptico", origami = true))
+        assertEquals("Díptico", Idioma.marca("Díptico", origami = false))
+    }
+
     @Test fun estaActivoSoloSinPartida() {
         assertTrue(origamiActivo(e))
         assertFalse("Mientras juegas no se dibuja", origamiActivo(e.copy(sesion = Sesion("gba/1", 0L, 0, false))))
