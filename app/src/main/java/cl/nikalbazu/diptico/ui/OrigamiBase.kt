@@ -252,7 +252,7 @@ fun MarcaOrigami(modifier: Modifier = Modifier) {
     val esc = LocalEscala.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
         MarcaLogo(50f, color = Color(0xFFF1E7D8))
-        OTItalica("Díptico", 38f, peso = FontWeight.SemiBold)
+        OTItalica("Origami", 38f, peso = FontWeight.SemiBold)
     }
 }
 
