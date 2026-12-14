@@ -138,7 +138,7 @@ object Origami {
             OrigamiEstilo.cargar()
             // En la app Origami, el recorrido de la primera vez de la interfaz de siempre se cambia por la introducción.
             if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) {
-                if (ahora.recorrido) Diptico.actualizar { it.copy(recorrido = false, novedades = -1) }
+                if (ahora.recorrido || ahora.novedades >= 0) Diptico.actualizar { it.copy(recorrido = false, novedades = -1) }
                 if (runCatching { Diptico.almacen.texto("origamiIntroVista") != "1" }.getOrDefault(false)) OrigamiIntro.abrir()
             }
             val oculto = runCatching { Diptico.almacen.texto("origamiDippoOculto") == "1" }.getOrDefault(false)

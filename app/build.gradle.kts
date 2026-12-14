@@ -54,10 +54,14 @@ android {
         versionCode = numero
         versionName = nombrePublicacion.ifEmpty { "$versionBase-beta.$numero" }
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
+        // Desde el 14 dic 2026 la app oficial ES Origami: la versión publicada (release) siempre dibuja Origami.
+        // La de depuración sigue con la interfaz de siempre solo para que las pruebas viejas sigan valiendo.
         buildConfigField("boolean", "ORIGAMI", "$origami")
-        manifestPlaceholders["etiqueta"] = if (origami) "Origami" else "@string/app_name"
-        manifestPlaceholders["etiquetaActualizaciones"] = if (origami) "Revisión de actualizaciones de Origami" else "Revisión de actualizaciones de Díptico"
-        manifestPlaceholders["etiquetaMusica"] = if (origami) "Origami · widget de música" else "Díptico · widget de música"
+        // APARTE = la app experimental que se instala al lado (otro identificador y sus propias versiones alfa).
+        buildConfigField("boolean", "APARTE", "$origami")
+        manifestPlaceholders["etiqueta"] = "Origami"
+        manifestPlaceholders["etiquetaActualizaciones"] = "Revisión de actualizaciones de Origami"
+        manifestPlaceholders["etiquetaMusica"] = "Origami · widget de música"
         buildConfigField("String", "DISCORD_APP", "\"$discordApp\"")
         buildConfigField("boolean", "DISCORD_KIT", "$conKitDiscord")
         buildConfigField("String", "MOTOR_IA_VERSION", "\"$versionMediapipe\"")
@@ -86,6 +90,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("publica") ?: signingConfigs.getByName("debug")
+            buildConfigField("boolean", "ORIGAMI", "true")
         }
     }
 

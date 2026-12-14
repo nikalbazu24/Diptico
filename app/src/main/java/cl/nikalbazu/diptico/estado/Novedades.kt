@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "nativos-gbaduo-2.2.3-90"
-    const val NOMBRE = "2.2.3 · GBADuo, Asterwake y Alpine"
+    const val ID = "origami-3.0-91"
+    const val NOMBRE = "3.0 · Origami"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -659,9 +659,12 @@ object Novedades {
         Version("actualizar-claro-2.2.2-89", "2.2.2 · Actualizar sin sorpresas", listOf(
             Pagina("Actualizar sin sorpresas", "Si una actualización no se puede instalar, Díptico ahora te dice por qué y qué hacer. En Ajustes › Acerca de ves si tu copia es la oficial (se actualiza sola) o una copia de prueba.", Icono.DESCARGA, 0xFF2EC4A6, "Acerca de"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("nativos-gbaduo-2.2.3-90", "2.2.3 · GBADuo, Asterwake y Alpine", listOf(
             Pagina("GBADuo para tus Game Boy", "Tus juegos de Game Boy, Color y Advance ahora se pueden abrir con GBADuo, a dos pantallas, o con tu edición en español GBADuo ES. Elígelo en Ajustes › Juegos y emuladores.", Icono.EMULADOR, 0xFF6B4EFF, "Emuladores"),
             Pagina("Asterwake y Alpine", "Dos motores nativos más para tus .nup de Switch y Switch 2, hechos para la AYN Thor. Si los tienes, Díptico los usa solo. También se instalan y actualizan desde Emuladores al día.", Icono.CHISPA, 0xFFE0452B, "Switch 2"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Bienvenido a Origami", "Díptico ahora es Origami: una interfaz nueva de papel plegado, con Universos, Colecciones, Actividad, Estudio y Sistema. Tus juegos, ajustes y partidas siguen tal cual.", Icono.CHISPA, 0xFFFF5722, "Origami"),
         )),
     )
 

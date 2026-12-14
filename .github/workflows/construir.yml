@@ -123,7 +123,7 @@ jobs:
             echo "::error::No se encontró apksigner en el SDK de Android."
             exit 1
           fi
-          for variante in completa movil; do
+          for variante in completa; do
             apk="app/build/outputs/apk/$variante/release/app-$variante-release.apk"
             if ! informe="$("$apksigner" verify --print-certs "$apk")"; then
               echo "::error::Android no pudo verificar la firma del APK $variante."
@@ -156,8 +156,7 @@ jobs:
         id: paquete
         run: |
           numero="$DIPTICO_VERSION_NAME"
-          cp app/build/outputs/apk/completa/release/app-completa-release.apk "Diptico-v$numero.apk"
-          cp app/build/outputs/apk/movil/release/app-movil-release.apk "Diptico-v$numero-movil.apk"
+          cp app/build/outputs/apk/completa/release/app-completa-release.apk "Origami-v$numero.apk"
           printf 'numero=%s\n' "$numero" >> "$GITHUB_OUTPUT"
 
       # Las fotos tardan varios minutos: solo se sacan cuando se piden (rama de revisión, a mano o con [capturas] en el commit).
@@ -176,7 +175,7 @@ jobs:
         with:
           name: Diptico-APK
           path: |
-            Diptico-*.apk
+            Origami-*.apk
             Capturas-*.zip
             app/build/reports/tests/
 
@@ -215,7 +214,7 @@ jobs:
         run: |
           zip=$(find distribucion -name 'Capturas-*.zip' | head -1)
           test -n "$zip"
-          apks=$(find distribucion -name 'Diptico-*.apk' | tr '\n' ' ')
+          apks=$(find distribucion -name 'Origami-*.apk' | tr '\n' ' ')
           gh release delete revision-capturas --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
           gh release create revision-capturas "$zip" $apks --draft --title "Revisión de capturas" --notes "Borrador temporal para revisar las pantallas." --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY"
 
@@ -260,10 +259,10 @@ jobs:
           test -s notas-beta.md
           cat >> notas-beta.md <<'EOF'
 
-          **Español.** APK normal para consolas Android y APK «-movil» para teléfonos.
+          **Español.** APK para consolas Android (arm64, Android 10+).
           [Guía de migración y firma](https://github.com/nikalbazu24/Diptico-frontend/blob/main/docs/distribucion.md).
 
-          **English.** Use the regular APK for Android handhelds and the «-movil» APK for phones.
+          **English.** APK for Android handhelds (arm64, Android 10+).
           EOF
 
       - name: Publicar beta o guardar borrador manual
@@ -271,13 +270,12 @@ jobs:
         with:
           tag_name: v${{ needs.apk.outputs.numero }}
           target_commitish: ${{ github.sha }}
-          name: Díptico v${{ needs.apk.outputs.numero }}
+          name: Origami v${{ needs.apk.outputs.numero }}
           prerelease: ${{ needs.apk.outputs.numero != '2.0.0' }}
           draft: ${{ github.event_name != 'push' }}
           fail_on_unmatched_files: true
           files: |
-            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}.apk
-            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}-movil.apk
+            distribucion/**/Origami-v${{ needs.apk.outputs.numero }}.apk
           body_path: notas-beta.md
 
       # Las versiones 1.1 ya instaladas solo reconocen etiquetas v1.1-beta.N.

@@ -92,7 +92,15 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   `app/src/main/ia-puente/` que Gradle pone en su lugar tras `merge*NativeLibs`, y `estado/MotorIA.kt` lo baja y hace
   `System.load` antes de crear la IA. Si se sube `tasks-genai`, poner el motor nuevo en `recursos/motor-ia/`.
 
-## Origami (antes Díptico ORIGAMI; rama `experimental/origami`)
+## Origami ES la app oficial (desde el 14 dic 2026, pedido de Nicolás: «súbelo a main, reemplaza todo»)
+
+- `main` publica Origami: la compilación release tiene `BuildConfig.ORIGAMI = true` siempre; la debug (pruebas) sigue con
+  la interfaz de siempre para que las pruebas viejas valgan (las de Origami usan `OrigamiPrueba.activo`).
+- Mismo identificador `cl.nikalbazu.diptico`, misma firma, mismas etiquetas `v2.0.x-beta.N`: se instala ENCIMA de
+  Díptico y conserva todo. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
+- Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
+
+## Origami (historia: antes Díptico ORIGAMI; rama `experimental/origami`)
 
 - Nueva generación visual aprobada por Nicolás: prototipo «Díptico ORIGAMI · Prototipo del Home»
   (https://claude.ai/artifact/S2JVHfwBmEGsMSrqnHZiqz). Pestañas de papel plegado (6: sin DIPPO —su menú se abre

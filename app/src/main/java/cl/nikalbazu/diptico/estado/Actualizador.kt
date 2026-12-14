@@ -67,7 +67,7 @@ object Actualizador {
 
     /** Busca en GitHub la versión más nueva. null si no hay una más nueva que esta (o no hay internet). */
     fun buscar(ctx: Context): VersionNueva? {
-        val c = URL("https://api.github.com/repos/$REPO/releases?per_page=${if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) 20 else 6}").openConnection() as HttpURLConnection
+        val c = URL("https://api.github.com/repos/$REPO/releases?per_page=${if (cl.nikalbazu.diptico.BuildConfig.APARTE) 20 else 6}").openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
         c.setRequestProperty("Accept", "application/vnd.github+json")
@@ -81,7 +81,7 @@ object Actualizador {
             val r = lista.getJSONObject(k)
             if (r.optBoolean("draft")) continue
             val tag = r.optString("tag_name")
-            val n = (if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) patronOrigami.matchEntire(tag) else patronBeta.matchEntire(tag.removePrefix("v")))
+            val n = (if (cl.nikalbazu.diptico.BuildConfig.APARTE) patronOrigami.matchEntire(tag) else patronBeta.matchEntire(tag.removePrefix("v")))
                 ?.groupValues?.get(1)?.toIntOrNull() ?: continue
             if (n <= actual || (mejor != null && n <= mejor.numero)) continue
             val assets = r.optJSONArray("assets") ?: continue
