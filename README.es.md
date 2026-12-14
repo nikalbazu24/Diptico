@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/img/origami-icon.svg" alt="Icono de Díptico ORIGAMI" width="112">
+
 # Díptico
 
 **Launcher de juegos para Android, con una o dos pantallas.**
