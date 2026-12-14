@@ -77,11 +77,21 @@ fun paletaDe(base: Color): PaletaOrigami {
     )
 }
 
-/** La paleta del juego: el color más vivo de su arte o portada (muestra local), o el de su consola. Se anima al cambiar. */
+/**
+ * El color propio de un juego sin imágenes: el de su consola mezclado con un tono que sale de su nombre, para que cada
+ * juego tenga su ambiente (y no todos los de una consola iguales).
+ */
+fun colorJuego(j: Juego): Color {
+    val c = Consolas.porId(j.consolaId)?.color ?: OrigamiColor.petroleo
+    val h = ((j.clave.hashCode() and 0x7fffffff) % 360).toFloat()
+    return lerp(c, Color.hsv(h, .5f, .62f), .6f)
+}
+
+/** La paleta del juego: el color más vivo de su arte o portada (muestra local), o su color propio. Se anima al cambiar. */
 @Composable
 fun paletaOrigami(j: Juego?): PaletaOrigami {
     val ctx = LocalContext.current
-    val consola = j?.let { Consolas.porId(it.consolaId)?.color } ?: OrigamiColor.petroleo
+    val consola = j?.let { colorJuego(it) } ?: OrigamiColor.petroleo
     val leido by produceState(0L, j?.clave) {
         value = withContext(Dispatchers.IO) { j?.let { ColorUniverso.leer(ctx, it.arte ?: it.portada) } ?: 0L }
     }
@@ -324,7 +334,7 @@ fun GranoOrigami(modifier: Modifier = Modifier) {
 /** Una carátula del carrusel: la portada (o el paisaje de papel si no hay) y el nombre abajo. */
 @Composable
 fun CaratulaOrigami(j: Juego, modifier: Modifier = Modifier) {
-    val p = remember(j.consolaId) { paletaDe(Consolas.porId(j.consolaId)?.color ?: OrigamiColor.petroleo) }
+    val p = remember(j.clave) { paletaDe(colorJuego(j)) }
     Box(modifier) {
         if (j.portada != null || j.arte != null) ArteJuego(j, preferirArte = j.portada == null, maxLado = 420, modifier = Modifier.fillMaxSize())
         else {

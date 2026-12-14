@@ -86,7 +86,6 @@ val LetraOrigami = FontFamily(
     Font(R.font.space_grotesk_medium, FontWeight.Medium),
     Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
     Font(R.font.space_grotesk_bold, FontWeight.Bold),
-    Font(R.font.space_grotesk_bold, FontWeight.Bold, FontStyle.Italic),
 )
 val LetraTextoOrigami = FontFamily(
     Font(R.font.manrope_medium, FontWeight.Medium),
@@ -123,7 +122,8 @@ fun OTItalica(
         letterSpacing = esc.s(px * espaciado), lineHeight = esc.s(px * 0.92f), maxLines = lineas,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         style = androidx.compose.ui.text.TextStyle(
-            shadow = sombra?.let { androidx.compose.ui.graphics.Shadow(it, Offset(d4, d4), 0f) },
+            fontSynthesis = androidx.compose.ui.text.font.FontSynthesis.All,
+            shadow = sombra?.let { androidx.compose.ui.graphics.Shadow(it, Offset(d4, d4), 1f) },
         ),
     )
 }

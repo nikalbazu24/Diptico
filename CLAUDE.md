@@ -91,3 +91,23 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Motor de MediaPipe fuera del APK: `recursos/motor-ia/` (+ huella en BuildConfig), puente vacío
   `app/src/main/ia-puente/` que Gradle pone en su lugar tras `merge*NativeLibs`, y `estado/MotorIA.kt` lo baja y hace
   `System.load` antes de crear la IA. Si se sube `tasks-genai`, poner el motor nuevo en `recursos/motor-ia/`.
+
+## Díptico ORIGAMI (14 dic 2026, Opus, rama `experimental/origami`)
+
+- Nueva generación visual aprobada por Nicolás: prototipo «Díptico ORIGAMI · Prototipo del Home»
+  (https://claude.ai/artifact/S2JVHfwBmEGsMSrqnHZiqz). Pestañas de papel plegado (sin DIPPO: su menú se abre
+  manteniéndolo o manteniendo Y), escenario editorial con Art Composer, carrusel de recientes y «Tu espacio» como
+  segundo pliego del Inicio. Thor: arriba CANVAS (escenario o Tu espacio), abajo CONTROL.
+- Es OTRA app («Díptico ORIGAMI», `cl.nikalbazu.diptico.origami`): `-Porigami=true` o `DIPTICO_ORIGAMI=true` →
+  `BuildConfig.ORIGAMI`. Nunca se fusiona sola con main. CI `origami.yml` (rama `experimental/origami`): pruebas con la
+  compilación oficial, compila y deja UNA prerelease `origami-v3.1.0-alfa.N` con APK y `Fotos-ORIGAMI-*.zip`.
+  Notas: `docs/origami/novedades.md`. El actualizador de ORIGAMI solo ve sus tags.
+- Código: `estado/Origami.kt` (foco, pestañas, Tu espacio, menús de papel, DIPPO y el mando `Origami.tecla`; el estado
+  vive en `Origami.vista`, NO en Estado), `ui/OrigamiBase.kt` (colores, letras Space Grotesk/Manrope/IBM Plex Mono con
+  licencias en `assets/licencias/fuentes-origami.txt`, papel, íconos, DIPPO, notas y menús), `ui/OrigamiArte.kt`
+  (Art Composer: B arte, C portada, D paisaje de papel + grulla; A personaje recortado pendiente), `ui/OrigamiInicio.kt`
+  (OrigamiUnica/Arriba/Abajo), `ui/OrigamiEspacio.kt`. Raiz elige ORIGAMI en «inicio» y «origamiAbajo».
+  Pruebas y fotos: `OrigamiTest` (fotos `origami_*.png`).
+- Pendiente (fase 5, diseñada en el prototipo y esperando aprobación): Universos, Archivo (SHELF, GALLERY, ARCHIVE,
+  MOSAIC, CINEMA), Colecciones, Actividad, Estudio, Sistema y Ficha. Mientras, Universos/Archivo muestran las pantallas
+  de siempre (lengüeta «Inicio ORIGAMI» y B para volver) y las demás abren los paneles de siempre.

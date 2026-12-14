@@ -120,7 +120,7 @@ object Origami {
         val c = Consolas.porId(j.consolaId) ?: return null
         if (c.sinEmulador) return null
         val cache = cacheEmu?.takeIf { it.first === e.emuladores }?.second ?: HashMap<String, String?>().also { cacheEmu = e.emuladores to it }
-        return cache.getOrPut(c.id) { runCatching { Diptico.nombreEmulador(c) }.getOrNull() }
+        return cache.getOrPut(c.id) { runCatching { Diptico.nombreEmulador(c) }.getOrNull()?.takeIf { it != "Elegir al abrir" } }
     }
 
     /** ¿Ya lo jugaste? (para decir «Continuar» solo cuando hay con qué). */
