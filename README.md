@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/img/origami-icon.svg" alt="Díptico ORIGAMI icon" width="112">
+
 # Díptico
 
 **An Android game launcher for one or two screens.**
