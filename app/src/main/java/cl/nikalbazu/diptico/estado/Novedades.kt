@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0-91"
-    const val NOMBRE = "3.0 · Origami"
+    const val ID = "origami-3.0.1-92"
+    const val NOMBRE = "3.0.1 · Tu perfil y En partida"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -663,8 +663,12 @@ object Novedades {
             Pagina("GBADuo para tus Game Boy", "Tus juegos de Game Boy, Color y Advance ahora se pueden abrir con GBADuo, a dos pantallas, o con tu edición en español GBADuo ES. Elígelo en Ajustes › Juegos y emuladores.", Icono.EMULADOR, 0xFF6B4EFF, "Emuladores"),
             Pagina("Asterwake y Alpine", "Dos motores nativos más para tus .nup de Switch y Switch 2, hechos para la AYN Thor. Si los tienes, Díptico los usa solo. También se instalan y actualizan desde Emuladores al día.", Icono.CHISPA, 0xFFE0452B, "Switch 2"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0-91", "3.0 · Origami", listOf(
             Pagina("Bienvenido a Origami", "Díptico ahora es Origami: una interfaz nueva de papel plegado, con Universos, Colecciones, Actividad, Estudio y Sistema. Tus juegos, ajustes y partidas siguen tal cual.", Icono.CHISPA, 0xFFFF5722, "Origami"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Tu perfil, en grande", "Toca tu foto arriba a la derecha: tu imagen, tus datos, tus logros de DIPPO y tus cuentas, en una ventana con el fondo desenfocado.", Icono.PERFIL, 0xFFFF7A59, "Tu perfil"),
+            Pagina("En partida", "Mientras juegas arriba, abajo ves el logo del juego, el tiempo, tu paso, tus logros y a DIPPO. Al atenuarse, las cuatro rápidas siguen ahí.", Icono.MANDO, 0xFFFF5722, "En partida"),
         )),
     )
 
