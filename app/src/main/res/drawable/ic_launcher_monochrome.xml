@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ORIGAMI: dos hojas inclinadas, centradas en la zona segura adaptativa. -->
+<!-- ORIGAMI: dos hojas facetadas y el reverso naranja, dentro de la zona segura. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="26" android:translateY="32">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M7,10 L24,4 Q27,3 27,7 L22,33 L5,40 Q2,41 3,37 Z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M34,10 L51,4 Q54,3 53,7 L48,33 L31,40 Q28,41 29,37 Z" />
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="25" android:translateY="31">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M8,8 L25,2 L29,9 L23,34 L5,43 L1,36 Z" />
+        <group android:translateX="28" android:translateY="1">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M8,8 L25,2 L29,9 L23,34 L5,43 L1,36 Z" />
+        </group>
     </group>
 </vector>
