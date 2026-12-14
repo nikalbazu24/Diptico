@@ -954,7 +954,7 @@ object Diptico {
     }
 
     fun avisar(texto: String) {
-        actualizar { it.copy(aviso = texto) }
+        actualizar { it.copy(aviso = Idioma.marca(texto)) }
         avisoJob?.cancel()
         avisoJob = scope.launch {
             delay(3800)

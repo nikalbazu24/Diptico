@@ -1,4 +1,4 @@
-**Origami · alfa 5**
+**Origami · alfa 6**
 
 *A new way to unfold your games.* Origami es la nueva generación visual de Díptico, armada como **otra app**: se instala al lado de la oficial y no la reemplaza ni toca sus datos.
 
@@ -13,6 +13,7 @@
 - Compatibilidades de la versión oficial: GBADuo y GBADuo ES para GB/GBC/GBA; Asterwake y Alpine para Switch y Switch 2.
 
 **Corregido**
+- Fuera toda mención de Díptico en lo que se ve: textos, avisos, carpetas de colección, cajas 3D, música y la carpeta donde se guarda la colección compartida (ahora Descargas › Origami).
 - Ya no aparece un borde cuadrado detrás de las carpetas y tarjetas (Universos, Colecciones y Estudio).
 - En una pantalla, los colores del Estudio ya no quedan encima del texto.
 - Las pestañas plegadas salen completas desde el borde, también al elegirlas.

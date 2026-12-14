@@ -81,7 +81,7 @@ object CompartirColeccion {
         val valores = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, "mi-coleccion-diptico.html")
             put(MediaStore.Downloads.MIME_TYPE, "text/html")
-            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Díptico")
+            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + Idioma.nombreApp)
         }
         val uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, valores) ?: return null
         r.openOutputStream(uri)?.use { it.write(html.toByteArray()) } ?: return null
@@ -98,7 +98,7 @@ fun Diptico.compartirColeccion() {
             try { CompartirColeccion.guardar(app, CompartirColeccion.html(e.juegos, e.datos, fecha)) } catch (ex: Exception) { Fallas.anotar(ex); null }
         }
         if (uri == null) { avisar("No pude armar la página de tu colección"); return@launch }
-        avisar("Tu colección quedó en Descargas › Díptico")
+        avisar("Tu colección quedó en Descargas › ${Idioma.nombreApp}")
         try {
             val enviar = Intent(Intent.ACTION_SEND).setType("text/html").putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

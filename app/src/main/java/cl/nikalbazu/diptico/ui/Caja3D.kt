@@ -304,7 +304,7 @@ internal object FabricaCaras {
         c.drawRect(0f, h - banda, w.toFloat(), h.toFloat(), p)
         val tb = texto(banda * 0.26f, tinta, negrita = true)
         c.drawText(i.consola, pad, h - banda * 0.55f, tb)
-        c.drawText("Díptico", pad, h - banda * 0.22f, texto(banda * 0.2f, tenue))
+        c.drawText(cl.nikalbazu.diptico.estado.Idioma.nombreApp, pad, h - banda * 0.22f, texto(banda * 0.2f, tenue))
         // El código de barras: rayas al azar pero siempre las mismas para el mismo juego.
         val r = kotlin.random.Random(i.titulo.hashCode())
         val bw = w * 0.26f
