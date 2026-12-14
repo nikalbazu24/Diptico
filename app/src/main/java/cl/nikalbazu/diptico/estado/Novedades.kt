@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "actualizar-claro-2.2.2-89"
-    const val NOMBRE = "2.2.2 · Actualizar sin sorpresas"
+    const val ID = "nativos-gbaduo-2.2.3-90"
+    const val NOMBRE = "2.2.3 · GBADuo, Asterwake y Alpine"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -656,8 +656,12 @@ object Novedades {
         Version("bordes-widgets-2.2.1-88", "2.2.1 · Bordes limpios", listOf(
             Pagina("Bordes limpios en tus widgets", "Al marcar un widget en Tu espacio ya no asoman esquinas negras detrás del borde: el fondo sigue la misma forma redondeada.", Icono.APPS, 0xFF7C6CF2, "Tu espacio"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("actualizar-claro-2.2.2-89", "2.2.2 · Actualizar sin sorpresas", listOf(
             Pagina("Actualizar sin sorpresas", "Si una actualización no se puede instalar, Díptico ahora te dice por qué y qué hacer. En Ajustes › Acerca de ves si tu copia es la oficial (se actualiza sola) o una copia de prueba.", Icono.DESCARGA, 0xFF2EC4A6, "Acerca de"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("GBADuo para tus Game Boy", "Tus juegos de Game Boy, Color y Advance ahora se pueden abrir con GBADuo, a dos pantallas, o con tu edición en español GBADuo ES. Elígelo en Ajustes › Juegos y emuladores.", Icono.EMULADOR, 0xFF6B4EFF, "Emuladores"),
+            Pagina("Asterwake y Alpine", "Dos motores nativos más para tus .nup de Switch y Switch 2, hechos para la AYN Thor. Si los tienes, Díptico los usa solo. También se instalan y actualizan desde Emuladores al día.", Icono.CHISPA, 0xFFE0452B, "Switch 2"),
         )),
     )
 

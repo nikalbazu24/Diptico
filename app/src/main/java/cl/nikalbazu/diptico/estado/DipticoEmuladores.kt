@@ -31,7 +31,7 @@ private fun Diptico.eleccionesEmulador(c: Consola, tipo: String?, conConsola: Bo
 /** Apps que parecen emuladores (para no contaminar el desplegable con apps del sistema o redes sociales). */
 private fun pareceEmulador(nombre: String, paquete: String): Boolean {
     val t = (nombre + " " + paquete).lowercase()
-    return listOf("emu", "sx2", "ps2", "psx", "retro", "dolphin", "citra", "azahar", "yuzu", "eden", "lemon", "ppsspp", "drastic", "melon", "duck", "mupen", "snes", "nes", "vita", "flycast", "redream", "aethersx", "nether", "arms", "lime", "sudachi", "citron", "winlator", "gamehub", "cemu", "novas", "banana", "peanuts", "pokedaisy", "naviaxp", "mkxp", "scumm", "ruffle", "j2me", "bachata")
+    return listOf("emu", "sx2", "ps2", "psx", "retro", "dolphin", "citra", "azahar", "yuzu", "eden", "lemon", "ppsspp", "drastic", "melon", "duck", "mupen", "snes", "nes", "vita", "flycast", "redream", "aethersx", "nether", "arms", "lime", "sudachi", "citron", "winlator", "gamehub", "cemu", "novas", "banana", "peanuts", "pokedaisy", "gbaduo", "asterwake", "nxnative", "alpine", "naviaxp", "mkxp", "scumm", "ruffle", "j2me", "bachata")
         .any { it in t }
 }
 

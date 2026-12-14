@@ -250,6 +250,27 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
                 "La primera vez prepara los sombreados: déjalo terminar, después carga rápido.",
             ),
         )
+        lista += entradaMotorNativo("asterwake", "Asterwake", Integraciones.ASTERWAKE,
+            "Juegos de Switch 2 y Switch como app nativa",
+            "No emula: corre el código del juego directo en el procesador y traduce sus gráficos a Vulkan. Cada juego se prepara una vez " +
+                "(«Prepare»: arma su paquete y sus sombreados) y después se juega como una app. Está hecho y probado en la AYN Thor; " +
+                "en la pantalla de abajo puede mostrar cuadros por segundo, temperatura o el compañero del juego.",
+            listOf(
+                "Dale «Acceso a todos los archivos»: Asterwake lo pide en su pantalla de inicio.",
+                "Abre archivos .nup (en minúsculas), en la memoria interna o la SD. Si el juego no está preparado, se abre su pantalla para hacerlo.",
+                "Prepara el juego con el equipo cargando: la primera vez toma su rato.",
+                "Se baja de github.com/Link-248/asterwake (APK solo para ARM64).",
+            ))
+        lista += entradaMotorNativo("alpine", "Alpine", Integraciones.ALPINE,
+            "Motor nativo afinado para la AYN Thor",
+            "El mismo motor nativo que Asterwake, afinado para la AYN Thor (Snapdragon 8 Gen 2) con su propio driver Turnip. " +
+                "Cada juego se prepara una vez y después se juega como una app. Díptico lo usa para tus .nup si no tienes Asterwake.",
+            listOf(
+                "Nunca lo desinstales para actualizar: perderías tus partidas y el paquete preparado. Las versiones nuevas se instalan encima.",
+                "Deja activado «RAM saver» en los ajustes del juego y cierra otras apps antes de jugar.",
+                "Abre archivos .nup en la memoria interna o la SD; si falta preparar el juego, se abre su pantalla para hacerlo.",
+                "Se baja de github.com/AlpineBuilds/alpine-releases (versiones de prueba).",
+            ))
         for ((id, nombre) in Nativos.JUEGOS_BANANA) {
             val tuyo = propios.firstOrNull { Nativos.juegoBanana(it.titulo) == nombre }
             lista += EntradaNativa(
@@ -290,6 +311,16 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
 /** Tus .nup de Switch 1 (los que se abren con Peanuts Native). */
 internal fun juegosPeanuts(e: Estado): List<Juego> =
     (e.juegosPorConsola["switch"].orEmpty() + e.juegosPorConsola["switch2"].orEmpty()).filter { Integraciones.paraPeanuts(it) }
+
+/** Una fila para un motor nativo de .nup (Asterwake, Alpine): instalarlo desde GitHub o abrirlo. */
+private fun Diptico.entradaMotorNativo(id: String, nombre: String, paquete: String, queEs: String, ayuda: String, consejos: List<String>): EntradaNativa {
+    val si = Lanzador.instalado(app, paquete)
+    return EntradaNativa(
+        id, nombre, if (si) "Instalado · abre tus .nup de Switch y Switch 2" else "$queEs · A: instalar",
+        "Motores nativos", paquete, si, accion = if (si) "Abrir $nombre" else "Instalar", lista = si,
+        ayuda = ayuda, consejos = consejos,
+    )
+}
 
 /** La fila de Peanuts Native en «Ports nativos»: convierte juegos de Switch 1 en apps nativas. */
 private fun Diptico.entradaPeanuts(e: Estado): EntradaNativa {
@@ -348,6 +379,11 @@ fun Diptico.usarNativo(i: Int = estado.value.extra.nativosSel) {
         }
         f.id == "peanuts" -> if (f.instalada) abrirPaqueteAqui(Integraciones.PEANUTS, e.extra.nativosEn)
             else instalarDesdeGitHub("Peanuts Native", Integraciones.PEANUTS, Integraciones.WEB_PEANUTS)
+        f.id == "asterwake" || f.id == "alpine" -> {
+            val (nombre, paquete, web) = if (f.id == "asterwake") Triple("Asterwake", Integraciones.ASTERWAKE, "https://github.com/Link-248/asterwake/releases")
+                else Triple("Alpine", Integraciones.ALPINE, "https://github.com/AlpineBuilds/alpine-releases/releases")
+            if (f.instalada) abrirPaqueteAqui(paquete, e.extra.nativosEn) else instalarDesdeGitHub(nombre, paquete, web)
+        }
         f.id.startsWith("port:") -> {
             val p = Nativos.PORTS.firstOrNull { it.paquete == f.paquete } ?: return
             if (f.instalada) abrirPaqueteAqui(p.paquete, e.extra.nativosEn) else instalarPort(p)

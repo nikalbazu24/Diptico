@@ -38,6 +38,33 @@ class IntegracionesTest {
     }
 
     @Test
+    fun gbaDuoAsterwakeYAlpineEnElCatalogo() {
+        Consolas.cargar(ctx)
+        assertEquals("com.nikalbazu24.gbaduo.es/com.khumam.gbaduo.library.LaunchActivity", Consolas.reglas["GBADUO-ES"]!!.first())
+        assertEquals("com.khumam.gbaduo/com.khumam.gbaduo.library.LaunchActivity", Consolas.reglas["GBADUO"]!!.first())
+        assertEquals("dev.asterwake.android/dev.asterwake.android.Launch", Consolas.reglas["ASTERWAKE"]!!.first())
+        assertEquals("dev.nxnative.android.thormesh/dev.nxnative.android.thormesh.Launch", Consolas.reglas["ALPINE"]!!.first())
+        for (id in listOf("gb", "gbc", "gba")) {
+            val c = Consolas.porId(id)!!.comandos
+            for (n in listOf("GBADuo ES (Standalone)", "GBADuo (Standalone)")) {
+                val cmd = c.firstOrNull { it.etiqueta == n }
+                assertNotNull("$id con $n", cmd)
+                assertTrue("$n recibe el juego por VIEW con permiso", "%DATA%=%ROMSAF%" in cmd!!.linea && "android.intent.action.VIEW" in cmd.linea)
+            }
+        }
+        for (id in listOf("switch", "switch2")) {
+            val c = Consolas.porId(id)!!.comandos
+            for (n in listOf(Integraciones.ORDEN_ASTERWAKE, Integraciones.ORDEN_ALPINE)) {
+                val cmd = c.firstOrNull { it.etiqueta == n }
+                assertNotNull("$id con $n", cmd)
+                assertTrue("$n recibe la ruta del .nup", "%EXTRA_game%=%ROM%" in cmd!!.linea)
+            }
+        }
+        for (paq in listOf(Integraciones.GBADUO_ES, Integraciones.GBADUO, Integraciones.ASTERWAKE, Integraciones.ALPINE))
+            assertTrue("$paq en Emuladores al día", EmuladoresAlDia.fuenteDe(paq)?.repo?.isNotBlank() == true)
+    }
+
+    @Test
     fun biomeriaSeReconoceConSuNombreNuevoYElAntiguo() {
         Consolas.cargar(ctx)
         assertTrue(Integraciones.esBiomeria("com.biomeria.launcher"))
@@ -83,7 +110,9 @@ class IntegracionesTest {
         val etiquetas = Consolas.porId("switch2")!!.comandos.map { it.etiqueta }
         assertEquals(Nativos.ORDEN_NOVAS, etiquetas[0])
         assertEquals(Nativos.ORDEN_BANANA, etiquetas[1])
-        assertEquals(Integraciones.ORDEN_PEANUTS, etiquetas.last())
+        assertTrue(Integraciones.ORDEN_PEANUTS in etiquetas)
+        // Los motores nativos nuevos van al final, después de los de siempre.
+        assertEquals(listOf(Integraciones.ORDEN_ASTERWAKE, Integraciones.ORDEN_ALPINE), etiquetas.takeLast(2))
         val peanuts = Consolas.porId("switch")!!.comandos.first { it.etiqueta == Integraciones.ORDEN_PEANUTS }
         assertEquals(Integraciones.REGLA_PEANUTS, peanuts.emulador)
         assertTrue("Peanuts recibe la ruta del .nup", "%EXTRA_game%=%ROM%" in peanuts.linea)
