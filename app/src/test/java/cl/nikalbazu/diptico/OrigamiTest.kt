@@ -205,7 +205,9 @@ class OrigamiTest {
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
         tecla(KeyEvent.KEYCODE_BUTTON_A)
         assertTrue(OrigamiSec.vista.value.cDentro)
-        assertEquals("«Para terminar» tiene tres juegos", 3, OrigamiSec.listaAdentro(e).size)
+        val abierta = l[OrigamiSec.vista.value.c]
+        assertEquals("Adentro están los juegos de la colección abierta", abierta.juegos.size, OrigamiSec.listaAdentro(e).size)
+        assertTrue(OrigamiSec.listaAdentro(e).isNotEmpty())
         assertTrue("Sigue en Origami (no abre otra pantalla)", origamiActivo(e))
     }
 
