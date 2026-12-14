@@ -65,13 +65,18 @@ object Diagnostico {
                     l += "Peanuts Native necesita «Acceso a todos los archivos»: Ajustes de Android › Apps › Peanuts Native › Permisos."
                     l += "Si Peanuts abrió su propia pantalla, al juego le falta prepararse (armar el paquete o los sombreados): termínalo ahí y vuelve a abrirlo desde Díptico. Si no está en su lista de juegos, prueba con NovaS."
                 }
+                tipo == "nup" && (emulador?.contains("Asterwake") == true || emulador?.contains("Alpine") == true) -> {
+                    val app = if (emulador?.contains("Asterwake") == true) "Asterwake" else "Alpine"
+                    l += "$app necesita «Acceso a todos los archivos»: Ajustes de Android › Apps › $app › Permisos."
+                    l += "Si $app abrió su propia pantalla, al juego le falta prepararse (Prepare: el paquete y los sombreados). Termínalo ahí, con el equipo cargando, y vuelve a abrirlo desde Díptico."
+                }
                 tipo == "nup" && emulador?.contains("Banana") == true ->
                     l += "Banana Native necesita «Acceso a todos los archivos» y que el juego sea uno de los que convierte."
                 tipo == "nup" && emulador?.contains("NovaS") != true -> l += when {
                     Integraciones.paraPeanuts(juego) && !peanutsInstalada ->
                         "Este .nup es de Switch 1: instala Peanuts Native (github.com/igawa6/peanuts-native) para jugarlo como app nativa, o ábrelo con NovaS."
                     consola.id == "switch" -> "Los .nup de Switch se abren con Peanuts Native o NovaS: elige uno de esos para este juego."
-                    else -> "Los .nup se abren con NovaS o Banana Native: elige uno de esos para este juego."
+                    else -> "Los .nup se abren con NovaS, Banana Native, Asterwake o Alpine: elige uno de esos para este juego."
                 }
                 tipo == "nup" -> Unit
                 else -> l += "Switch: faltan las llaves (prod.keys) o el firmware dentro del emulador, o el juego necesita una actualización."

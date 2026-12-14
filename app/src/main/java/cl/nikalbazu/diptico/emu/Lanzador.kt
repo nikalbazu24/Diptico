@@ -210,10 +210,10 @@ object Lanzador {
     }
 
     /**
-     * Apps hechas con el motor nxnative (Banana Native y Peanuts Native): reciben la RUTA del .nup y lo abren ellas mismas
-     * con «Acceso a todos los archivos», sin el permiso de carpeta que Díptico comparte con los emuladores.
+     * Apps hechas con el motor nxnative (Banana Native, Peanuts Native, Asterwake y Alpine): reciben la RUTA del .nup y lo
+     * abren ellas mismas con «Acceso a todos los archivos», sin el permiso de carpeta que Díptico comparte con los emuladores.
      */
-    private val REGLAS_POR_RUTA = setOf("BANANA-NATIVE", Integraciones.REGLA_PEANUTS)
+    private val REGLAS_POR_RUTA = setOf("BANANA-NATIVE", Integraciones.REGLA_PEANUTS, Integraciones.REGLA_ASTERWAKE, Integraciones.REGLA_ALPINE)
 
     /** Lo que impide que una app nxnative abra [juego] (o null si se puede intentar), dicho para la persona. */
     fun avisoPorRuta(juego: Juego, app: String): String? {
@@ -356,7 +356,7 @@ object Lanzador {
                 clave.startsWith("%EXTRA_") -> intent.putExtra(clave.removePrefix("%EXTRA_").removeSuffix("%"), v)
             }
         }
-        // Peanuts Native y Banana Native aceptan la ruta real del .nup o de la carpeta en extra "game" y/o el URI en intent.data.
+        // Peanuts Native, Banana Native, Asterwake y Alpine aceptan la ruta real del .nup o de la carpeta en extra "game" y/o el URI en intent.data.
         if (op.comando.emulador in REGLAS_POR_RUTA) {
             if (intent.action == null) intent.action = Intent.ACTION_VIEW
             if (data == null) data = rom

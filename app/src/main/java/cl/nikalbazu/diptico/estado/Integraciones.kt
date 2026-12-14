@@ -32,6 +32,12 @@ object Integraciones {
     const val POKEDAISY = "com.pokedaisy.app"
     const val PEANUTS = "dev.nxnative.android.peanuts"
     const val PEANUTS_ALT = "dev.nxnative.android"
+    /** Asterwake (Link-248/asterwake) y Alpine (AlpineBuilds/alpine-releases): el mismo motor nxnative, afinados para la Thor. */
+    const val ASTERWAKE = "dev.asterwake.android"
+    const val ALPINE = "dev.nxnative.android.thormesh"
+    /** GBADuo (khumam/gba-duo) y la edición en español de Nicolás (nikalbazu24/gba-duo-ES): GB, GBC y GBA a dos pantallas. */
+    const val GBADUO = "com.khumam.gbaduo"
+    const val GBADUO_ES = "com.nikalbazu24.gbaduo.es"
     const val BIOMERIA = "com.biomeria.launcher"
     /** Nombre anterior de Biomeria (Prissma): quien todavía la tenga instalada sigue funcionando. */
     const val BIOMERIA_ANTIGUA = "com.prissma.launcher"
@@ -39,6 +45,10 @@ object Integraciones {
     /** Nombres de las órdenes en sistemas.json (son también lo que se guarda como emulador elegido). */
     const val ORDEN_POKEDAISY = "PokeDaisy (Standalone)"
     const val ORDEN_PEANUTS = "Peanuts Native (Port nativo)"
+    const val ORDEN_ASTERWAKE = "Asterwake (Port nativo)"
+    const val ORDEN_ALPINE = "Alpine (Port nativo)"
+    const val REGLA_ASTERWAKE = "ASTERWAKE"
+    const val REGLA_ALPINE = "ALPINE"
     /** Nombre de la regla de sistemas.json (la de Banana Native es BANANA-NATIVE: las dos son el mismo motor nxnative). */
     const val REGLA_PEANUTS = "PEANUTS-NATIVE"
     const val WEB_PEANUTS = "https://github.com/igawa6/peanuts-native/releases"
@@ -180,6 +190,9 @@ object Integraciones {
     fun recomendado(ctx: Context, juego: Juego): String? = when {
         juego.consolaId in CONSOLAS_POKEDAISY && esPokemon(juego.titulo) && Lanzador.instalado(ctx, POKEDAISY) -> ORDEN_POKEDAISY
         paraPeanuts(juego) && peanutsInstalada(ctx) -> ORDEN_PEANUTS
+        // Un .nup de Switch o Switch 2 sin Peanuts (o que no es para Peanuts): Asterwake y, si no está, Alpine.
+        juego.tipo == "nup" && juego.consolaId in setOf("switch", "switch2") && Lanzador.instalado(ctx, ASTERWAKE) -> ORDEN_ASTERWAKE
+        juego.tipo == "nup" && juego.consolaId in setOf("switch", "switch2") && Lanzador.instalado(ctx, ALPINE) -> ORDEN_ALPINE
         else -> null
     }
 
