@@ -19,8 +19,8 @@ object Idioma {
         get() = if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) "Origami" else "Díptico"
 
     private val marcaAnterior = Regex("(?<!Descargas › )(?<!/)Díptico(?: ORIGAMI)?")
-    fun marca(texto: String): String =
-        if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) marcaAnterior.replace(texto, "Origami") else texto
+    fun marca(texto: String, origami: Boolean = cl.nikalbazu.diptico.BuildConfig.ORIGAMI): String =
+        if (origami) marcaAnterior.replace(texto, "Origami") else texto
 
     val IDIOMAS = listOf(
         "es" to "Español",
