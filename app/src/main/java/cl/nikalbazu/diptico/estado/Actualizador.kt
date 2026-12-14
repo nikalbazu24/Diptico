@@ -40,7 +40,7 @@ object Actualizador {
     private const val REVISION = 4472
     // Aceptar las betas firmadas 1.1 y las siguientes del canal 2.0.
     // La v2.0.0 se publica además como puente v1.1-beta.N para llegar a instalaciones antiguas.
-    private val patronBeta = Regex("""(?:1[.]1|2[.]0[.]\d+)-beta[.](\d+)""")
+    private val patronBeta = Regex("""(?:1[.]1|2[.]0[.]\d+|3[.]0[.]\d+)-beta[.](\d+)""")
     /** Díptico ORIGAMI (experimental) solo busca sus propias versiones: «origami-v3.1.0-alfa.N». La oficial no las ve. */
     private val patronOrigami = Regex("""origami-v3[.]1[.]0-alfa[.](\d+)""")
 

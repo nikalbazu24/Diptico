@@ -63,10 +63,11 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
-            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v2.0.0" >/dev/null 2>&1; then
-              nombre="2.0.1-beta.$GITHUB_RUN_NUMBER"
+            # Origami 3: la primera publicación en main es la 3.0.0; las siguientes, 3.0.1-beta.N.
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v3.0.0" >/dev/null 2>&1; then
+              nombre="3.0.1-beta.$GITHUB_RUN_NUMBER"
             else
-              nombre="2.0.0"
+              nombre="3.0.0"
             fi
           elif [[ "$GITHUB_REF" == "refs/heads/release/2.0.0" ]]; then
             nombre="2.0.0-rc.$GITHUB_RUN_NUMBER"
@@ -248,7 +249,7 @@ jobs:
           test -n "$actual"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             anterior=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" |
-              jq -r --arg tag "$TAG_BETA" 'map(select(.draft == false and ((.tag_name | startswith("v1.1-beta.")) or (.tag_name | startswith("v2."))) and .tag_name != $tag))[0].tag_name // empty')
+              jq -r --arg tag "$TAG_BETA" 'map(select(.draft == false and ((.tag_name | startswith("v1.1-beta.")) or (.tag_name | startswith("v2.")) or (.tag_name | startswith("v3."))) and .tag_name != $tag))[0].tag_name // empty')
             if [[ -n "$anterior" && "$actual" == "$(leer_archivo "$ruta" "$anterior" | id_tour)" ]]; then
               echo "::error::Actualiza el ID y las páginas de Novedades antes de publicar otra beta."
               exit 1
@@ -270,13 +271,31 @@ jobs:
         with:
           tag_name: v${{ needs.apk.outputs.numero }}
           target_commitish: ${{ github.sha }}
-          name: Origami v${{ needs.apk.outputs.numero }}
-          prerelease: ${{ needs.apk.outputs.numero != '2.0.0' }}
+          name: Origami ${{ needs.apk.outputs.numero }}
+          prerelease: ${{ needs.apk.outputs.numero != '3.0.0' }}
           draft: ${{ github.event_name != 'push' }}
           fail_on_unmatched_files: true
           files: |
             distribucion/**/Origami-v${{ needs.apk.outputs.numero }}.apk
           body_path: notas-beta.md
+
+      # Las copias de Díptico 2.x ya instaladas solo reconocen etiquetas v2.0.N-beta.N: este puente les entrega
+      # el MISMO APK firmado de Origami 3.0.0 para que se actualicen solas (sin cambiar su versión interna).
+      - name: Publicar puente de actualización a Origami 3.0.0
+        if: needs.apk.outputs.numero == '3.0.0'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.1-beta.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Actualización a Origami 3.0.0
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            distribucion/**/Origami-v3.0.0.apk
+          body: |
+            Puente de actualización para las copias de Díptico 2.x: contiene el mismo APK firmado de Origami 3.0.0.
+            No es una versión distinta de la app.
 
       # Las versiones 1.1 ya instaladas solo reconocen etiquetas v1.1-beta.N.
       # Este puente expone los MISMOS APK firmados de la 2.0.0 sin cambiar su versión interna.

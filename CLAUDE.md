@@ -16,7 +16,7 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 ## Repositorio, CI y publicación
 
 - `Nikalbazu24/diptico-frontend` (público). Ramas `fix/**` compilan y prueban; `main` publica `v2.0.x-beta.<run>` firmada
-  (APK consolas + APK `-movil`). Las notas de la beta salen de `docs/novedades-beta.md`.
+  (solo APK de consolas, `Origami-v<n>.apk`). Las notas de la beta salen de `docs/novedades-beta.md`.
 - El `ID` de `estado/Novedades.kt` debe cambiar en cada publicación (si no, el CI falla a propósito).
 - Sin Android SDK ni Maven en la sesión: se compila SOLO en GitHub Actions (~4 min compilar+probar, ~10 con fotos).
   Errores: `gh run view <id> --log-failed | grep " e: "`.
@@ -96,8 +96,9 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 
 - `main` publica Origami: la compilación release tiene `BuildConfig.ORIGAMI = true` siempre; la debug (pruebas) sigue con
   la interfaz de siempre para que las pruebas viejas valgan (las de Origami usan `OrigamiPrueba.activo`).
-- Mismo identificador `cl.nikalbazu.diptico`, misma firma, mismas etiquetas `v2.0.x-beta.N`: se instala ENCIMA de
-  Díptico y conserva todo. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
+- Mismo identificador `cl.nikalbazu.diptico` y misma firma: se instala ENCIMA de Díptico y conserva todo. Numeración: la
+  primera en main fue **Origami 3.0.0** (etiqueta `v3.0.0`, más un puente `v2.0.1-beta.N` con el mismo APK para las copias
+  2.x); luego `3.0.1-beta.N`. El actualizador acepta `2.0.N-beta.N` y `3.0.N-beta.N`. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
 - Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
 
 ## Origami (historia: antes Díptico ORIGAMI; rama `experimental/origami`)
