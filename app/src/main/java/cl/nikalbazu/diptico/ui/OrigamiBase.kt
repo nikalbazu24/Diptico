@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
@@ -66,14 +67,16 @@ import cl.nikalbazu.diptico.estado.*
  */
 
 object OrigamiColor {
-    val grafito = Color(0xFF191B1D)
+    /** El fondo estructural (Origami Studio › Fondo). Leerlo dentro de un dibujo lo vuelve a pintar al cambiarlo. */
+    val grafito: Color get() = Color(cl.nikalbazu.diptico.estado.OrigamiEstilo.colorFondo)
     val carbon = Color(0xFF252729)
     val mineral = Color(0xFF111416)
     val porcelana = Color(0xFFF1E7D8)
     val papel = Color(0xFFD9C9B3)
     val piedra = Color(0xFFA39A8C)
-    val naranja = Color(0xFFFF5722)
-    val naranja2 = Color(0xFFFF6B35)
+    /** El acento (Origami Studio › Color de acento): marca la selección y las acciones. */
+    val naranja: Color get() = Color(cl.nikalbazu.diptico.estado.OrigamiEstilo.colorAcento)
+    val naranja2: Color get() = androidx.compose.ui.graphics.lerp(naranja, Color.White, .1f)
     val blanco = Color(0xFFF7F1E8)
     val petroleo = Color(0xFF153B37)
     val tinta = Color(0xFF221F1C)
@@ -97,6 +100,9 @@ val LetraMonoOrigami = FontFamily(
     Font(R.font.plex_mono_medium, FontWeight.Medium),
 )
 
+/** Origami Studio › Letras: «Clásica» usa Manrope derecha en títulos (más fácil de leer). */
+fun letraClasica(): Boolean = cl.nikalbazu.diptico.estado.OrigamiEstilo.letra == "clasica"
+
 /** Un texto de ORIGAMI. [fam]: "titulo" (Space Grotesk), "texto" (Manrope) o "mono" (Plex Mono). */
 @Composable
 fun OT(
@@ -105,7 +111,7 @@ fun OT(
     espaciado: Float? = null, interlineado: Float? = null, traducir: Boolean = true,
 ) = Texto(
     texto, px, modifier, color, peso,
-    when (fam) { "mono" -> LetraMonoOrigami; "texto" -> LetraTextoOrigami; else -> LetraOrigami },
+    when (fam) { "mono" -> LetraMonoOrigami; "texto" -> LetraTextoOrigami; else -> if (letraClasica()) LetraTextoOrigami else LetraOrigami },
     lineas, interlineado = interlineado ?: px * 1.3f, espaciado = espaciado, traducir = traducir,
 )
 
@@ -117,8 +123,10 @@ fun OTItalica(
 ) {
     val esc = LocalEscala.current
     val d4 = with(androidx.compose.ui.platform.LocalDensity.current) { esc.d(4f).toPx() }
+    val clasica = letraClasica()
     androidx.compose.material3.Text(
-        texto, modifier, color = color, fontSize = esc.s(px), fontFamily = LetraOrigami, fontWeight = peso, fontStyle = FontStyle.Italic,
+        cl.nikalbazu.diptico.estado.Idioma.marca(texto), modifier, color = color, fontSize = esc.s(px), fontFamily = if (clasica) LetraTextoOrigami else LetraOrigami,
+        fontWeight = peso, fontStyle = if (clasica) FontStyle.Normal else FontStyle.Italic,
         letterSpacing = esc.s(px * espaciado), lineHeight = esc.s(px * 0.92f), maxLines = lineas,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         style = androidx.compose.ui.text.TextStyle(
@@ -142,27 +150,37 @@ fun RotuloOrigami(texto: String, modifier: Modifier = Modifier, px: Float = 19f,
 
 object TexturaOrigami {
     /** Papel apenas envejecido con fibras: se usa en multiplicar sobre pestañas, hojas y figuras. */
-    val papel: ImageBitmap by lazy { crearPapel() }
+    val papel: ImageBitmap by lazy { crearPapel(1f) }
+    private val papelSuave: ImageBitmap by lazy { crearPapel(.5f) }
+    private val papelIntenso: ImageBitmap by lazy { crearPapel(1.5f) }
+
+    /** El papel según Origami Studio › Texturas. */
+    fun papelAhora(): ImageBitmap = when (cl.nikalbazu.diptico.estado.OrigamiEstilo.textura) {
+        "suaves" -> papelSuave; "intensas" -> papelIntenso; else -> papel
+    }
     /** Grano fino para el escenario (en superposición, muy suave). */
     val grano: ImageBitmap by lazy { crearGrano() }
 
-    private fun crearPapel(): ImageBitmap {
+    private fun crearPapel(fuerza: Float): ImageBitmap {
         val n = 256
         val r = java.util.Random(7)
-        val px = IntArray(n * n) { val v = 200 + r.nextInt(56); android.graphics.Color.rgb(v, v - 4, v - 12) }
+        val base = (255 - 55 * fuerza).toInt().coerceIn(150, 240)
+        val px = IntArray(n * n) { val v = base + r.nextInt(256 - base); android.graphics.Color.rgb(v, (v - 4 * fuerza).toInt().coerceAtLeast(0), (v - 12 * fuerza).toInt().coerceAtLeast(0)) }
         val bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
         bmp.setPixels(px, 0, n, 0, 0, n, n)
         val c = android.graphics.Canvas(bmp)
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE }
         repeat(160) {
-            p.color = if (r.nextBoolean()) android.graphics.Color.argb(26, 107, 90, 68) else android.graphics.Color.argb(26, 255, 255, 255)
+            val al = (26 * fuerza).toInt().coerceIn(0, 255)
+            p.color = if (r.nextBoolean()) android.graphics.Color.argb(al, 107, 90, 68) else android.graphics.Color.argb(al, 255, 255, 255)
             p.strokeWidth = 0.6f + r.nextFloat()
             val x = r.nextFloat() * n; val y = r.nextFloat() * n; val a = r.nextFloat() * Math.PI.toFloat()
             c.drawLine(x, y, x + kotlin.math.cos(a) * 30f, y + kotlin.math.sin(a) * 30f, p)
         }
         p.style = android.graphics.Paint.Style.FILL
         repeat(40) {
-            p.color = if (r.nextFloat() < .6f) android.graphics.Color.argb(15, 90, 70, 50) else android.graphics.Color.argb(15, 255, 255, 255)
+            val al = (15 * fuerza).toInt().coerceIn(0, 255)
+            p.color = if (r.nextFloat() < .6f) android.graphics.Color.argb(al, 90, 70, 50) else android.graphics.Color.argb(al, 255, 255, 255)
             c.drawCircle(r.nextFloat() * n, r.nextFloat() * n, 4f + r.nextFloat() * 22f, p)
         }
         return bmp.asImageBitmap()
@@ -179,7 +197,7 @@ object TexturaOrigami {
 }
 
 /** El papel como pincel que se repite (para pintar encima de una forma, en multiplicar). */
-fun pincelPapel(): ShaderBrush = ShaderBrush(ImageShader(TexturaOrigami.papel, TileMode.Repeated, TileMode.Repeated))
+fun pincelPapel(): ShaderBrush = ShaderBrush(ImageShader(TexturaOrigami.papelAhora(), TileMode.Repeated, TileMode.Repeated))
 fun pincelGrano(): ShaderBrush = ShaderBrush(ImageShader(TexturaOrigami.grano, TileMode.Repeated, TileMode.Repeated))
 
 /** Una hoja con bordes apenas torcidos (menús, notas, accesos): [t] es cuánto se tuerce (fracción del lado). */
@@ -242,6 +260,8 @@ fun IconoOrigami(id: String, tam: Float, color: Color = OrigamiColor.tinta, modi
             "bajar" -> iconoSvg(color, listOf("M8 13l10 10 10-10"))
             "subir" -> iconoSvg(color, listOf("M8 23l10-10 10 10"))
             "volver" -> iconoSvg(color, listOf("M22 8 12 18l10 10"))
+            // Cualquier otro: un trazo SVG directo (36×36), como los íconos del prototipo.
+            else -> if (id.startsWith("M")) iconoSvg(color, listOf(id))
         }
     }
 }
@@ -289,7 +309,15 @@ fun GuiaOrigami(botones: List<Pair<String, String>>, modifier: Modifier = Modifi
         botones.forEachIndexed { i, (b, txt) ->
             if (i == botones.size - 1 && botones.size > 2) Box(Modifier.size(esc.d(2), esc.d(26)).background(OrigamiColor.blanco.copy(alpha = .3f)))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(13))) {
-                Box(Modifier.size(esc.d(38)).clip(CircleShape).background(Color(0xFFEDE5D8)), contentAlignment = Alignment.Center) {
+                // L1 y R1 son gatillos: dos piezas anchas con forma de hombro, no un círculo apretado.
+                if (b == "L1·R1") Row(horizontalArrangement = Arrangement.spacedBy(esc.d(5))) {
+                    listOf("L1", "R1").forEach { h ->
+                        Box(Modifier.size(esc.d(50), esc.d(38)).clip(RoundedCornerShape(esc.d(9), esc.d(9), esc.d(15), esc.d(15)))
+                            .background(Color(0xFFEDE5D8)), contentAlignment = Alignment.Center) {
+                            OT(h, 17f, color = Color(0xFF1E1F20), peso = FontWeight.Bold, traducir = false)
+                        }
+                    }
+                } else Box(Modifier.size(esc.d(38)).clip(CircleShape).background(Color(0xFFEDE5D8)), contentAlignment = Alignment.Center) {
                     if (b == "≡") Canvas(Modifier.size(esc.d(18), esc.d(16))) {
                         val k = size.width / 18f
                         listOf(2f, 8f, 14f).forEach { y -> drawLine(Color(0xFF1E1F20), Offset(2f * k, y * k), Offset(16f * k, y * k), 2.6f * k, StrokeCap.Round) }

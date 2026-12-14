@@ -91,8 +91,12 @@ fun OrigamiUnica(e: Estado) {
         val esc = LocalEscala.current
         val alto = LocalAltoLienzo.current
         FondoOrigami(Modifier.fillMaxSize())
+        val sv by OrigamiSec.vista.collectAsState()
+        val enSeccion = v.seccion != 0
+        // Las pestañas por dentro (Universos, Colecciones, Actividad, Estudio y Sistema).
+        if (enSeccion) SeccionUnica(e, v)
         // Primer pliego: jugar.
-        if (prog < 1f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = -prog * 760f * esc.factor * density; alpha = 1f - prog }) {
+        if (!enSeccion && prog < 1f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = -prog * 760f * esc.factor * density; alpha = 1f - prog }) {
             Box(Modifier.fillMaxWidth().height(esc.d(704)).clip(formaEscenaUna())) {
                 if (j != null) EscenaOrigami(j, p, Modifier.fillMaxSize(), figuraX = .68f, figuraAncho = .4f)
                 VeloEscena(una = true)
@@ -110,21 +114,30 @@ fun OrigamiUnica(e: Estado) {
             CarruselOrigami(e, v, ancho = 262f, alto = 214f, antes = 3, modifier = Modifier.offset(esc.d(326), esc.d(672)).fillMaxWidth().height(esc.d(272)))
         }
         // Segundo pliego: Tu espacio.
-        if (prog > 0f) Box(Modifier.offset(esc.d(330), esc.d(84)).fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
+        if (!enSeccion && prog > 0f) Box(Modifier.offset(esc.d(330), esc.d(84)).fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
             EspacioOrigami(e, v, Modifier.offset(esc.d(26), esc.d(12)))
         }
+        // La ficha del juego tapa el escenario; las pestañas siguen a la vista.
+        if (sv.ficha != null) FichaUnica(e)
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
         EstadoSistemaOrigami(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(26)))
         FoldOrigami(v, paso = 118f, Modifier.offset(y = esc.d(122)))
+        // DIPPO vive siempre en el mismo lugar: la esquina de abajo, bajo las pestañas (en todas las pestañas y en la ficha).
         if (!v.dippoOculto) {
-            DippoOrigami(e, v, 150f, Modifier.offset(esc.d(214), esc.d(alto - 150f)))
-            NotaDippo(v, Modifier.offset(esc.d(390), esc.d(alto - 112f)))
+            DippoOrigami(e, v, 150f, Modifier.offset(esc.d(DIPPO_UNA.x), esc.d(alto - DIPPO_UNA.y)))
+            NotaDippo(v, Modifier.offset(esc.d(DIPPO_UNA.x + 172f), esc.d(alto - DIPPO_UNA.y + 30f)))
         }
-        Lengueta(e, v, Modifier.offset(esc.d(880), esc.d(alto - 68f)))
-        GuiaOrigami(guia(e, v), Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(46), y = -esc.d(40)))
-        MenusOrigami(v, dippoEn = Offset(400f, alto - 130f), juegoDerecha = true)
+        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(880), esc.d(alto - 68f)))
+        GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
+            Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(46), y = -esc.d(40)))
+        MenusOrigami(v, dippoEn = Offset(DIPPO_UNA.x + 180f, alto - 130f), juegoDerecha = true)
+        IntroOrigamiUnica(e)
     }
 }
+
+/** El lugar fijo de DIPPO: x desde la izquierda e y desde abajo (una pantalla y Thor abajo). */
+private val DIPPO_UNA = Offset(44f, 178f)
+private val DIPPO_ABAJO = Offset(30f, 220f)
 
 @Composable
 fun OrigamiArriba(e: Estado) {
@@ -137,7 +150,11 @@ fun OrigamiArriba(e: Estado) {
     LienzoBoceto(1920f, 1080f, Modifier.testTag("origami-arriba"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
         val alto = LocalAltoLienzo.current
-        if (prog < 1f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = -prog * 900f * esc.factor * density; alpha = 1f - prog }) {
+        val sv by OrigamiSec.vista.collectAsState()
+        val enSeccion = v.seccion != 0
+        if (sv.ficha != null) FichaArriba(e)
+        else if (enSeccion) SeccionArriba(e, v)
+        else if (prog < 1f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = -prog * 900f * esc.factor * density; alpha = 1f - prog }) {
             if (j != null) EscenaOrigami(j, p, Modifier.fillMaxSize(), figuraX = .64f, figuraAncho = .5f)
             VeloEscena(una = false)
             GranoOrigami(Modifier.fillMaxSize())
@@ -151,12 +168,13 @@ fun OrigamiArriba(e: Estado) {
                 IndiceRecientes(e, j, Modifier.offset(esc.d(150), esc.d(alto - 92f)))
             } else SinJuegos(Modifier.offset(esc.d(150), esc.d(300)))
         }
-        if (prog > 0f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
+        if (!enSeccion && sv.ficha == null && prog > 0f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
             FondoOrigami(Modifier.fillMaxSize())
             EspacioOrigami(e, v, Modifier.offset(esc.d(190), esc.d(120)))
         }
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
         EstadoSistemaOrigami(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(26)))
+        IntroOrigamiArriba(e)
     }
 }
 
@@ -171,7 +189,11 @@ fun OrigamiAbajo(e: Estado) {
         val alto = LocalAltoLienzo.current
         FondoOrigami(Modifier.fillMaxSize(), abajo = true)
         MarcasAbajo(Modifier.fillMaxSize())
-        if (j != null) {
+        val sv by OrigamiSec.vista.collectAsState()
+        val enSeccion = v.seccion != 0
+        if (sv.ficha != null) FichaAbajo(e)
+        else if (enSeccion) SeccionAbajo(e, v)
+        else if (j != null) {
             Column(Modifier.offset(esc.d(370), esc.d(46)).widthIn(max = esc.d(820))) {
                 RotuloOrigami(if (Origami.jugado(e, j)) "Continuar jugando" else "De tu biblioteca", px = 16f)
                 OT(j.titulo, 46f, peso = FontWeight.Bold, espaciado = -0.7f, traducir = false, modifier = Modifier.padding(top = esc.d(16)))
@@ -181,17 +203,21 @@ fun OrigamiAbajo(e: Estado) {
             }
             BotonesJuego(e, j, v, Modifier.offset(esc.d(370), esc.d(226)))
         } else SinJuegos(Modifier.offset(esc.d(370), esc.d(60)))
-        RotuloOrigami("Recientes", Modifier.offset(esc.d(366), esc.d(340)))
-        CarruselOrigami(e, v, ancho = 240f, alto = 196f, antes = 1, modifier = Modifier.offset(esc.d(350), esc.d(344)).fillMaxWidth().height(esc.d(262)))
-        Rapidas(e, v, Modifier.offset(esc.d(370), esc.d(650)))
+        if (!enSeccion && sv.ficha == null) {
+            RotuloOrigami("Recientes", Modifier.offset(esc.d(366), esc.d(340)))
+            CarruselOrigami(e, v, ancho = 240f, alto = 196f, antes = 1, modifier = Modifier.offset(esc.d(350), esc.d(344)).fillMaxWidth().height(esc.d(262)))
+            Rapidas(e, v, Modifier.offset(esc.d(370), esc.d(650)))
+        }
         FoldOrigami(v, paso = 122f, Modifier.offset(y = esc.d(40)))
         if (!v.dippoOculto) {
-            DippoOrigami(e, v, 130f, Modifier.offset(esc.d(30), esc.d(alto - 220f)))
-            NotaDippo(v, Modifier.offset(esc.d(186), esc.d(alto - 200f)), maxAncho = 400f)
+            DippoOrigami(e, v, 130f, Modifier.offset(esc.d(DIPPO_ABAJO.x), esc.d(alto - DIPPO_ABAJO.y)))
+            NotaDippo(v, Modifier.offset(esc.d(DIPPO_ABAJO.x + 156f), esc.d(alto - DIPPO_ABAJO.y + 20f)), maxAncho = 400f)
         }
-        Lengueta(e, v, Modifier.offset(esc.d(370), esc.d(alto - 68f)))
-        GuiaOrigami(guia(e, v), Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
-        MenusOrigami(v, dippoEn = Offset(200f, alto - 240f), juegoDerecha = false)
+        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(370), esc.d(alto - 68f)))
+        GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
+            Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
+        MenusOrigami(v, dippoEn = Offset(DIPPO_ABAJO.x + 170f, alto - 240f), juegoDerecha = false)
+        IntroOrigamiAbajo(e)
     }
 }
 
@@ -444,11 +470,12 @@ private fun PestanaOrigami(i: Int, s: SeccionOrigami, ancho: Float, activa: Bool
                 val y0 = j(); val y1 = j() - 2; val yb = h + j(); val ybr = h - 2 + j(); val fx = w - 26
                 val ym = h / 2 + j()
                 fun P(f: Path.() -> Unit) = Path().apply(f)
+                // El papel nace más allá del borde izquierdo: al correrse (activa o enfocada) nunca deja un hueco.
                 val cuerpo = P {
-                    moveTo(0f, (y0 + 4) * u); lineTo(fx * u, (y1 + 4) * u)
+                    moveTo(-90f * u, (y0 + 4) * u); lineTo(fx * u, (y1 + 4) * u)
                     quadraticBezierTo((w + 2) * u, (y1 + 8) * u, w * u, (ym + 4) * u)
                     quadraticBezierTo((w + 3) * u, (ybr + 2) * u, (fx - 4) * u, (ybr + 4) * u)
-                    lineTo(0f, (yb + 4) * u); close()
+                    lineTo(-90f * u, (yb + 4) * u); close()
                 }
                 val pliegue = P {
                     moveTo((fx - 30) * u, (y1 + 5) * u); lineTo(fx * u, (y1 + 4) * u)
@@ -618,7 +645,10 @@ private fun BoxScope.MenusOrigami(v: OrigamiVista, dippoEn: Offset, juegoDerecha
     val esc = LocalEscala.current
     Box(Modifier.matchParentSize().background(Color(0x8C0A0B0C)).clickable { Origami.cerrarMenu() })
     val ops = Origami.opciones(m)
-    if (m == "dippo") MenuPapelOrigami("¿En qué te ayudo?", "Menú de DIPPO", ops, v.menuIndice,
+    if (m == "coleccion" || m == "alternativas") {
+        val t = if (m == "coleccion") "Agregar a una colección" else (OrigamiSec.objetivoOpcion?.titulo ?: "Elige")
+        MenuPapelOrigami(t, if (m == "coleccion") "Colecciones" else "Sistema", ops, v.menuIndice, Modifier.align(Alignment.Center), ancho = 600f)
+    } else if (m == "dippo") MenuPapelOrigami("¿En qué te ayudo?", "Menú de DIPPO", ops, v.menuIndice,
         Modifier.align(Alignment.TopStart).offset(esc.d(dippoEn.x), esc.d(dippoEn.y - 70f * ops.size - 120f)), ancho = 520f)
     else {
         val j = Origami.destacado(Diptico.estado.value)

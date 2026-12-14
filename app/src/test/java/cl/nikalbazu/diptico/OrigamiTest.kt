@@ -71,6 +71,7 @@ class OrigamiTest {
     @Before fun antes() {
         OrigamiPrueba.activo = true
         Origami.reiniciar()
+        OrigamiEstilo.reiniciar()
         val hoy = LocalDate.now()
         TuAno.pruebaFilas = listOf(95L, 40L, 130L, 60L, 185L, 240L, 122L).mapIndexed { i, m ->
             TuAno.Fila(hoy.minusDays((6 - i).toLong()).toString(), if (i % 2 == 0) "gba/1" else "ps2/2", m * 60L, 1)
@@ -79,7 +80,7 @@ class OrigamiTest {
         Diptico.fijarParaPrueba(base())
     }
 
-    @After fun despues() { OrigamiPrueba.activo = false; TuAno.pruebaFilas = null; Origami.reiniciar() }
+    @After fun despues() { OrigamiPrueba.activo = false; TuAno.pruebaFilas = null; Origami.reiniciar(); OrigamiEstilo.reiniciar() }
 
     private fun tecla(code: Int) {
         Teclas.manejar(KeyEvent(KeyEvent.ACTION_DOWN, code))
@@ -161,14 +162,107 @@ class OrigamiTest {
         assertEquals("gba/1", e.juegoSel)
     }
 
-    @Test fun universosMuestraLaPantallaDeSiempreYBVuelve() {
+    @Test fun universosTienenSuPropiaInterfazYSusJuegosAdentro() {
         Origami.irASeccion(1)
-        assertTrue(e.enSistemas)
-        assertFalse(origamiActivo(e))
-        assertTrue(origamiEnPantallaDeSiempre(e))
+        Origami.cambiar { it.copy(zona = "sec") }
+        assertTrue("Universos ya no abre la pantalla de siempre", origamiActivo(e))
+        assertFalse(origamiEnPantallaDeSiempre(e))
+        val l = OrigamiSec.universos(e)
+        assertEquals("todo", l.first().id)
+        assertEquals(7, l.first().juegos.size)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(1, OrigamiSec.vista.value.u)
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertTrue("A entra al universo", OrigamiSec.vista.value.dentro)
+        assertTrue(OrigamiSec.listaAdentro(e).isNotEmpty())
+        tecla(KeyEvent.KEYCODE_BUTTON_R1)
+        assertEquals("R1 cambia la vista", "galeria", OrigamiSec.vista.value.modo)
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertNotNull("A abre la ficha del juego", OrigamiSec.vista.value.ficha)
         tecla(KeyEvent.KEYCODE_BUTTON_B)
-        assertEquals(0, v.seccion)
-        assertTrue(origamiActivo(Diptico.estado.value))
+        assertNull(OrigamiSec.vista.value.ficha)
+        tecla(KeyEvent.KEYCODE_BUTTON_B)
+        assertFalse("B sale del universo", OrigamiSec.vista.value.dentro)
+        tecla(KeyEvent.KEYCODE_BUTTON_B)
+        assertEquals("nav", v.zona)
+        tecla(KeyEvent.KEYCODE_BUTTON_B)
+        assertEquals("B en las pestañas vuelve al Inicio", 0, v.seccion)
+    }
+
+    @Test fun losFiltrosDelUniversoSonReales() {
+        val todos = OrigamiSec.universos(e).first().juegos
+        assertEquals(listOf("gba/1"), OrigamiSec.filtrar(e, todos, "favoritos").map { it.clave })
+        assertEquals(3, OrigamiSec.filtrar(e, todos, "sinjugar").size)
+        assertEquals("gba/1", OrigamiSec.filtrar(e, todos, "recientes").first().clave)
+    }
+
+    @Test fun lasColeccionesSeAbrenAhiMismo() {
+        Origami.irASeccion(2)
+        Origami.cambiar { it.copy(zona = "sec") }
+        val l = OrigamiSec.colecciones(e)
+        assertEquals("Favoritos", l.first().nombre)
+        assertNull("La última es «Nueva colección»", l.last().id)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertTrue(OrigamiSec.vista.value.cDentro)
+        assertEquals("«Con amigos» tiene un juego", 1, OrigamiSec.listaAdentro(e).size)
+        assertTrue("Sigue en Origami (no abre otra pantalla)", origamiActivo(e))
+    }
+
+    @Test fun laFichaTieneBotonesYAgregaAColecciones() {
+        OrigamiSec.abrirFicha("snes/7")
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals("coleccion", v.menu)
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertTrue(e.colecciones.values.any { "snes/7" in it.juegos })
+    }
+
+    @Test fun estudioCambiaElAcentoYVuelveAlOficial() {
+        Origami.irASeccion(4)
+        Origami.cambiar { it.copy(zona = "sec") }
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals(0, OrigamiSec.vista.value.estOpc)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals("coral", OrigamiEstilo.acento)
+        OrigamiSec.aplicarCategoria("oficial", "restaurar")
+        assertEquals("naranja", OrigamiEstilo.acento)
+    }
+
+    @Test fun sistemaUsaLosAjustesDeSiempre() {
+        Origami.irASeccion(5)
+        Origami.cambiar { it.copy(zona = "sec") }
+        assertTrue(OrigamiSec.fichasSistema().size >= 8)
+        assertTrue(OrigamiSec.ajustesSistema().isNotEmpty())
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals(0, OrigamiSec.vista.value.sisFila)
+        tecla(KeyEvent.KEYCODE_BUTTON_B)
+        assertEquals(-1, OrigamiSec.vista.value.sisFila)
+    }
+
+    @Test fun laIntroduccionPreguntaPorLosPorts() {
+        OrigamiIntro.abrir()
+        assertTrue(OrigamiIntro.vista.value.on)
+        val pasos = OrigamiIntro.pasos()
+        assertTrue("ports" in pasos)
+        // Hasta Emuladores, y ahí «Ahora no» quita el paso de los ports.
+        while (OrigamiIntro.pasoActual() != "emuladores") tecla(KeyEvent.KEYCODE_BUTTON_A)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertFalse("ports" in OrigamiIntro.pasos())
+        tecla(KeyEvent.KEYCODE_DPAD_LEFT)
+        assertTrue("ports" in OrigamiIntro.pasos())
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals("ports", OrigamiIntro.pasoActual())
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals(1, OrigamiIntro.vista.value.elegidos.size)
+        // Abajo hasta «Continuar» y de ahí hasta el final.
+        repeat(30) { tecla(KeyEvent.KEYCODE_DPAD_DOWN) }
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals("estilo", OrigamiIntro.pasoActual())
+        repeat(3) { tecla(KeyEvent.KEYCODE_BUTTON_A) }
+        assertFalse("Al terminar se cierra", OrigamiIntro.vista.value.on)
     }
 
     @Test fun dippoRecomiendaUnJuegoSinAbrir() {
@@ -209,6 +303,49 @@ class OrigamiTest {
 
     @Test fun f7_foco_en_pestanas() = foto("origami_7_pestanas", Rol.UNICA, una, OrigamiVista(zona = "nav", indice = 3))
 
-    @Config(qualifiers = "w891dp-h411dp-land-420dpi")
-    @Test fun f8_telefono() = foto("origami_8_telefono", Rol.UNICA, una)
+    private fun fotoSec(nombre: String, rol: Rol, estado: Estado, seccion: Int, sec: OrigamiSecVista, zona: String = "sec") {
+        OrigamiSec.cambiar { sec }
+        foto(nombre, rol, estado, OrigamiVista(seccion = seccion, zona = zona))
+    }
+
+    @Test fun f8_universos() = fotoSec("origami_8_universos", Rol.UNICA, una, 1, OrigamiSecVista(u = 1))
+    @Test fun f9_universo_dentro() = fotoSec("origami_9_universo_estante", Rol.UNICA, una, 1, OrigamiSecVista(u = 0, dentro = true, a = 2))
+    @Test fun f10_galeria() = fotoSec("origami_10_universo_galeria", Rol.UNICA, una, 1, OrigamiSecVista(u = 0, dentro = true, modo = "galeria", a = 1))
+    @Test fun f11_archivo() = fotoSec("origami_11_universo_archivo", Rol.UNICA, una, 1, OrigamiSecVista(u = 0, dentro = true, modo = "archivo", a = 1))
+    @Test fun f12_cine() = fotoSec("origami_12_universo_cine", Rol.UNICA, una, 1, OrigamiSecVista(u = 0, dentro = true, modo = "cine", a = 0))
+    @Test fun f13_colecciones() = fotoSec("origami_13_colecciones", Rol.UNICA, una, 2, OrigamiSecVista(c = 1))
+    @Test fun f14_coleccion_dentro() = fotoSec("origami_14_coleccion_abierta", Rol.UNICA, una, 2, OrigamiSecVista(c = 1, cDentro = true))
+    @Test fun f15_actividad() = fotoSec("origami_15_actividad", Rol.UNICA, una, 3, OrigamiSecVista(act = 0))
+    @Test fun f16_estudio() = fotoSec("origami_16_estudio", Rol.UNICA, una, 4, OrigamiSecVista(est = 0, estOpc = 1))
+    @Test fun f17_sistema() = fotoSec("origami_17_sistema", Rol.UNICA, una, 5, OrigamiSecVista(sis = 1, sisFila = 1))
+    @Test fun f18_ficha() = fotoSec("origami_18_ficha", Rol.UNICA, una, 0, OrigamiSecVista(ficha = "gba/1", fz = "d", fi = 1), zona = "carrusel")
+    @Test fun f19_thor_universos_arriba() = fotoSec("origami_19_thor_universos_arriba", Rol.SUPERIOR, base(), 1, OrigamiSecVista(u = 2))
+    @Config(qualifiers = ABAJO)
+    @Test fun f20_thor_universos_abajo() = fotoSec("origami_20_thor_universos_abajo", Rol.INFERIOR, base(), 1, OrigamiSecVista(u = 2))
+    @Config(qualifiers = ABAJO)
+    @Test fun f21_thor_biblioteca_abajo() = fotoSec("origami_21_thor_biblioteca_abajo", Rol.INFERIOR, base(), 1, OrigamiSecVista(u = 0, dentro = true, a = 1))
+    @Test fun f22_thor_ficha_arriba() = fotoSec("origami_22_thor_ficha_arriba", Rol.SUPERIOR, base(), 0, OrigamiSecVista(ficha = "gba/1"), zona = "carrusel")
+    @Config(qualifiers = ABAJO)
+    @Test fun f23_thor_ficha_abajo() = fotoSec("origami_23_thor_ficha_abajo", Rol.INFERIOR, base(), 0, OrigamiSecVista(ficha = "gba/1"), zona = "carrusel")
+    @Config(qualifiers = ABAJO)
+    @Test fun f24_thor_sistema_abajo() = fotoSec("origami_24_thor_sistema_abajo", Rol.INFERIOR, base(), 5, OrigamiSecVista(sis = 0))
+    @Test fun f25_thor_estudio_arriba() = fotoSec("origami_25_thor_estudio_arriba", Rol.SUPERIOR, base(), 4, OrigamiSecVista(est = 0))
+
+    @Test fun f26_intro_una() {
+        OrigamiIntro.abrir()
+        while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()
+        foto("origami_26_intro_una", Rol.UNICA, una)
+    }
+
+    @Config(qualifiers = ABAJO)
+    @Test fun f27_intro_thor_abajo() {
+        OrigamiIntro.abrir()
+        while (OrigamiIntro.pasoActual() != "ports") OrigamiIntro.siguiente()
+        foto("origami_27_intro_abajo", Rol.INFERIOR)
+    }
+
+    @Test fun f28_intro_thor_arriba() {
+        OrigamiIntro.abrir()
+        foto("origami_28_intro_arriba", Rol.SUPERIOR)
+    }
 }

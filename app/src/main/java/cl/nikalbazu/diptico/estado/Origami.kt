@@ -26,11 +26,11 @@ object OrigamiPrueba { @Volatile var activo = false }
 
 /** Dónde está el foco y qué se ve en ORIGAMI. */
 data class OrigamiVista(
-    /** "nav" (pestañas), "hero" (Continuar y ···), "carrusel", "rapidas" (doble pantalla) o "espacio". */
+    /** "nav" (pestañas), "hero" (Continuar y ···), "carrusel", "rapidas" (doble pantalla), "espacio" o "sec" (dentro de una pestaña). */
     val zona: String = "carrusel",
     /** Índice dentro de la zona: pestaña, botón, acceso rápido o bloque de Tu espacio. */
     val indice: Int = 0,
-    /** Pestaña activa (0 = Inicio). Universos (1) y Archivo (2) muestran, por ahora, las pantallas de siempre. */
+    /** Pestaña activa (0 Inicio, 1 Universos, 2 Colecciones, 3 Actividad, 4 Estudio, 5 Sistema). */
     val seccion: Int = 0,
     /** El segundo pliego del Inicio: estadísticas, colecciones y pendientes. */
     val espacio: Boolean = false,
@@ -73,7 +73,7 @@ object Origami {
     fun cambiar(f: (OrigamiVista) -> OrigamiVista) { _vista.value = f(_vista.value) }
 
     /** Solo para pruebas: vuelve al comienzo. */
-    fun reiniciar() { _vista.value = OrigamiVista(); yLargo = false; tNota?.cancel() }
+    fun reiniciar() { _vista.value = OrigamiVista(); yLargo = false; tNota?.cancel(); OrigamiSec.reiniciar(); OrigamiIntro.reiniciar() }
 
     val SECCIONES = listOf(
         SeccionOrigami("inicio", "Inicio", "El juego que sigues y tus recientes."),
@@ -84,8 +84,8 @@ object Origami {
         SeccionOrigami("sistema", "Sistema", "Todos los ajustes."),
     )
 
-    /** Pestañas que, mientras se rediseñan (fase 5), muestran la pantalla de siempre en vez de un panel. */
-    val SECCIONES_DE_SIEMPRE = setOf(1)
+    /** Pestañas que muestran una pantalla de siempre. Desde la alfa 5 todas tienen su interfaz Origami. */
+    val SECCIONES_DE_SIEMPRE = emptySet<Int>()
 
     // ———————————————————————————— datos ————————————————————————————
 
@@ -135,6 +135,12 @@ object Origami {
         if (ahora.juegoSel == null || ahora.juegosPorClave[ahora.juegoSel] == null) recientes(ahora).firstOrNull()?.let { Diptico.elegirJuego(it.clave) }
         if (!cargado) {
             cargado = true
+            OrigamiEstilo.cargar()
+            // En la app Origami, el recorrido de la primera vez de la interfaz de siempre se cambia por la introducción.
+            if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) {
+                if (ahora.recorrido) Diptico.actualizar { it.copy(recorrido = false, novedades = -1) }
+                if (runCatching { Diptico.almacen.texto("origamiIntroVista") != "1" }.getOrDefault(false)) OrigamiIntro.abrir()
+            }
             val oculto = runCatching { Diptico.almacen.texto("origamiDippoOculto") == "1" }.getOrDefault(false)
             if (oculto) cambiar { it.copy(dippoOculto = true) }
         }
@@ -151,22 +157,13 @@ object Origami {
         reaccionarDippo()
     }
 
+    /** Abre una pestaña. Todas son de Origami: nada abre las pantallas de siempre. */
     fun irASeccion(i: Int) {
         Sonidos.abrir()
-        when (i) {
-            0 -> { cambiar { it.copy(seccion = 0) }; preparar(Diptico.estado.value) }
-            1 -> {
-                cambiar { it.copy(seccion = 1, espacio = false, menu = null) }
-                Diptico.actualizar {
-                    it.copy(inicio = "heroe", enSistemas = true,
-                        vistaConsolas = if (it.vistaConsolas in Diptico.MODOS_ELEGIR) it.vistaConsolas else "carpetas")
-                }
-            }
-            2 -> Diptico.abrirGaleria("colecciones")
-            3 -> Diptico.abrirEstadisticas()
-            4 -> Diptico.abrirMenu(Seccion.G_ESTILO)
-            5 -> Diptico.abrirMenu()
-        }
+        OrigamiSec.cerrarFicha()
+        cambiar { it.copy(seccion = i, espacio = false, menu = null, nota = null) }
+        OrigamiSec.alEntrar(i)
+        preparar(Diptico.estado.value)
     }
 
     /** Desde Universos (pantalla de siempre mientras se rediseña), de vuelta al Inicio ORIGAMI. */
@@ -221,7 +218,8 @@ object Origami {
 
     fun saludar() = cambiar { it.copy(saludo = it.saludo + 1) }
 
-    private fun callado(): Boolean = SystemClock.elapsedRealtime() < _vista.value.calladoHasta
+    /** DIPPO no habla solo: «Silencio por una hora» o, en Origami Studio, «En silencio». */
+    private fun callado(): Boolean = OrigamiEstilo.dippoSilencio || SystemClock.elapsedRealtime() < _vista.value.calladoHasta
 
     /** Al detenerse en un juego un momento, DIPPO comenta algo solo si tiene algo útil que decir. */
     fun reaccionarDippo() {
@@ -261,7 +259,8 @@ object Origami {
             OpcionOrigami("Hablar con DIPPO") { cerrarMenu(); Diptico.abrirAsistente() },
             OpcionOrigami("Recomiéndame un juego") { cerrarMenu(); recomendar() },
             OpcionOrigami("Ayuda con este juego", j?.let { Consolas.porId(it.consolaId)?.nombre } ?: "") { cerrarMenu(); Diptico.abrirAsistente() },
-            OpcionOrigami("Ordenar mis colecciones") { cerrarMenu(); Diptico.abrirGaleria("colecciones") },
+            OpcionOrigami("Ordenar mis colecciones") { cerrarMenu(); irASeccion(2); cambiar { it.copy(zona = "sec") } },
+            OpcionOrigami("Ver la introducción") { cerrarMenu(); OrigamiIntro.abrir() },
             OpcionOrigami("Silencio por una hora", if (callado()) "sí" else "no") {
                 val ahora = SystemClock.elapsedRealtime()
                 cambiar { it.copy(calladoHasta = if (callado()) 0L else ahora + 3_600_000L, nota = null) }
@@ -271,7 +270,7 @@ object Origami {
                 runCatching { Diptico.almacen.guardarTexto("origamiDippoOculto", "1") }
                 cambiar { it.copy(dippoOculto = true, nota = null) }
             },
-            OpcionOrigami("Ajustes de DIPPO", "Sistema") { cerrarMenu(); Diptico.abrirMenu(Seccion.G_DIPPO) },
+            OpcionOrigami("Ajustes de DIPPO", "Sistema") { cerrarMenu(); OrigamiSec.abrirSistemaEn(Seccion.G_DIPPO); cambiar { it.copy(zona = "sec") } },
         )
     }
 
@@ -280,10 +279,11 @@ object Origami {
         val j = destacado(e) ?: return emptyList()
         val fav = e.datos[j.clave]?.favorito == true
         val l = mutableListOf(
-            OpcionOrigami("Ver la ficha del juego") { cerrarMenu(); Diptico.abrirFicha() },
+            OpcionOrigami("Ver la ficha del juego") { cerrarMenu(); OrigamiSec.abrirFicha(j.clave) },
             OpcionOrigami("Favorito", if (fav) "sí" else "no") { Diptico.alternarFavorito(j.clave) },
             OpcionOrigami("Imágenes y emulador", "ficha") { cerrarMenu(); Diptico.abrirFichaDe(j.clave, 3) },
-            OpcionOrigami("Agregar a una colección") { cerrarMenu(); Diptico.abrirGaleria("colecciones") },
+            OpcionOrigami("Agregar a una colección") { OrigamiSec.objetivo = j.clave; cambiar { it.copy(menu = "coleccion", menuIndice = 0) } },
+            OpcionOrigami("Ver la introducción") { cerrarMenu(); OrigamiIntro.abrir() },
         )
         if (_vista.value.dippoOculto) l += OpcionOrigami("Mostrar a DIPPO") {
             runCatching { Diptico.almacen.guardarTexto("origamiDippoOculto", "0") }
@@ -293,7 +293,11 @@ object Origami {
         return l
     }
 
-    fun opciones(menu: String?): List<OpcionOrigami> = when (menu) { "dippo" -> opcionesDippo(); "juego" -> opcionesJuego(); else -> emptyList() }
+    fun opciones(menu: String?): List<OpcionOrigami> = when (menu) {
+        "dippo" -> opcionesDippo(); "juego" -> opcionesJuego()
+        "coleccion" -> OrigamiSec.opcionesColeccion(); "alternativas" -> OrigamiSec.opcionesAlternativas()
+        else -> emptyList()
+    }
 
     fun abrirMenu(cual: String) {
         if (cual == "dippo" && _vista.value.dippoOculto) return
@@ -314,7 +318,7 @@ object Origami {
         val j = destacado(e) ?: return
         when (i) {
             0 -> Diptico.alternarFavorito(j.clave)
-            1 -> Diptico.abrirFicha()
+            1 -> OrigamiSec.abrirFicha(j.clave)
             2 -> Diptico.abrirFichaDe(j.clave, 3)
             3 -> Diptico.abrirBuscar()
         }
@@ -323,14 +327,14 @@ object Origami {
     /** Los bloques de Tu espacio, en orden de lectura: actividad, colecciones, más jugado, biblioteca y pendientes. */
     fun usarBloque(i: Int, masJugado: String?) {
         when (i) {
-            0 -> Diptico.abrirEstadisticas()
-            1 -> Diptico.abrirGaleria("colecciones")
+            0 -> { irASeccion(3); cambiar { it.copy(zona = "sec") } }
+            1 -> { irASeccion(2); cambiar { it.copy(zona = "sec") } }
             2 -> masJugado?.let { c ->
                 cerrarEspacio()
                 Diptico.elegirJuego(c)
                 decir("Tu más jugado de estos días. ¿Le damos otro rato?", 4200)
             }
-            3 -> irASeccion(1)
+            3 -> OrigamiSec.abrirTodo()
             4 -> recomendar()
         }
     }
@@ -344,6 +348,7 @@ object Origami {
         when (v.zona) {
             "nav" -> when {
                 dy != 0 -> { val n = (v.indice + dy).coerceIn(0, SECCIONES.size - 1); if (n != v.indice) { Sonidos.mover(); a("nav", n) } }
+                dx > 0 && v.seccion != 0 -> { Sonidos.mover(); a("sec") }
                 dx > 0 -> a(if (v.espacio) "espacio" else "carrusel")
             }
             "carrusel" -> when {
@@ -379,7 +384,7 @@ object Origami {
     private fun aceptar(e: Estado, masJugado: String?) {
         val v = _vista.value
         when (v.zona) {
-            "nav" -> { irASeccion(v.indice); if (v.indice == 0) cambiar { it.copy(zona = if (it.espacio) "espacio" else "carrusel") } }
+            "nav" -> { irASeccion(v.indice); cambiar { it.copy(zona = if (v.indice != 0) "sec" else if (it.espacio) "espacio" else "carrusel") } }
             "carrusel" -> Diptico.jugar()
             "hero" -> if (v.indice == 0) Diptico.jugar() else abrirMenu("juego")
             "rapidas" -> usarRapida(v.indice)
@@ -390,6 +395,8 @@ object Origami {
     private fun atras() {
         val v = _vista.value
         when {
+            // En las pestañas, B en la columna vuelve al Inicio.
+            v.zona == "nav" && v.seccion != 0 -> { irASeccion(0); cambiar { it.copy(zona = "carrusel", indice = 0) } }
             v.espacio -> cerrarEspacio(if (!Diptico.estado.value.unaPantalla) "rapidas" else "carrusel")
             v.zona != "carrusel" -> { Sonidos.atras(); cambiar { it.copy(zona = "carrusel", indice = 0) } }
         }
@@ -401,6 +408,9 @@ object Origami {
             .firstNotNullOfOrNull { (c, s) -> e.juegosPorClave[c]?.let { it to s } }
 
     private var yLargo = false
+
+    /** Teclas que, con la ficha abierta, siguen su camino de siempre (no se tragan). */
+    private val TECLAS_SUELTAS = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2)
 
     private fun esA(code: Int) = code == KeyEvent.KEYCODE_BUTTON_A || code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
     private fun esB(code: Int) = code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE
@@ -419,6 +429,8 @@ object Origami {
         val arriba = ev.action == KeyEvent.ACTION_UP
         val v = _vista.value
         if (abajo && ev.repeatCount == 0 && v.seccion == 0) preparar(e)
+        // La introducción tapa todo: solo ella recibe el mando.
+        if (OrigamiIntro.vista.value.on) return OrigamiIntro.tecla(ev, e)
         // Menú de papel abierto: solo él recibe el mando.
         v.menu?.let { m ->
             val ops = opciones(m)
@@ -433,6 +445,35 @@ object Origami {
             }
             return true
         }
+        val sv = OrigamiSec.vista.value
+        // Y (favorito o menú de DIPPO) sirve igual en la ficha y en las pestañas.
+        if (code == KeyEvent.KEYCODE_BUTTON_Y) {
+            if (abajo) {
+                if (ev.repeatCount == 0) { yLargo = false; if (!v.dippoOculto) cambiar { it.copy(cargandoDippo = true) } }
+                else if (!yLargo && ev.eventTime - ev.downTime > 480) { yLargo = true; abrirMenu("dippo") }
+            }
+            if (arriba) {
+                cambiar { it.copy(cargandoDippo = false) }
+                if (!yLargo) when {
+                    sv.ficha != null -> Diptico.alternarFavorito(sv.ficha)
+                    v.seccion != 0 && v.zona == "sec" -> OrigamiSec.yCorto(e)
+                    v.seccion == 0 -> alternarFavorito()
+                }
+                yLargo = false
+            }
+            return true
+        }
+        if (code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_HOME || code == KeyEvent.KEYCODE_BUTTON_MODE) return false
+        // La ficha abierta recibe el resto del mando.
+        if (sv.ficha != null) return OrigamiSec.teclaFicha(ev, e) || code !in TECLAS_SUELTAS
+        if (v.seccion != 0 && v.zona == "sec") {
+            when (code) {
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1 -> { if (abajo) OrigamiSec.lr(e, if (code == KeyEvent.KEYCODE_BUTTON_L1) -1 else 1); return true }
+                KeyEvent.KEYCODE_BUTTON_X -> { if (arriba) OrigamiSec.x(e); return true }
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_THUMBR, KeyEvent.KEYCODE_BUTTON_THUMBL -> return true
+            }
+            if (OrigamiSec.tecla(ev, e)) return true
+        }
         when (code) {
             KeyEvent.KEYCODE_DPAD_LEFT -> { if (abajo) mover(e, -1, 0); return true }
             KeyEvent.KEYCODE_DPAD_RIGHT -> { if (abajo) mover(e, 1, 0); return true }
@@ -446,25 +487,13 @@ object Origami {
                 }
                 return true
             }
-            KeyEvent.KEYCODE_BUTTON_X -> { if (arriba && destacado(e) != null) Diptico.abrirFicha(); return true }
-            KeyEvent.KEYCODE_BUTTON_SELECT -> { if (arriba) alternarEspacio(); return true }
+            KeyEvent.KEYCODE_BUTTON_X -> { if (arriba) destacado(e)?.let { OrigamiSec.abrirFicha(it.clave) }; return true }
+            KeyEvent.KEYCODE_BUTTON_SELECT -> { if (arriba && v.seccion == 0) alternarEspacio(); return true }
             KeyEvent.KEYCODE_BUTTON_THUMBR, KeyEvent.KEYCODE_BUTTON_THUMBL -> return true
-            KeyEvent.KEYCODE_BUTTON_Y -> {
-                if (abajo) {
-                    if (ev.repeatCount == 0) { yLargo = false; if (!v.dippoOculto) cambiar { it.copy(cargandoDippo = true) } }
-                    else if (!yLargo && ev.eventTime - ev.downTime > 480) { yLargo = true; abrirMenu("dippo") }
-                }
-                if (arriba) {
-                    cambiar { it.copy(cargandoDippo = false) }
-                    if (!yLargo) alternarFavorito()
-                    yLargo = false
-                }
-                return true
-            }
         }
         // A en el carrusel o en «Continuar» sigue el camino de siempre: juega (y mantener A elige en qué pantalla).
         if (esA(code)) {
-            if (v.zona == "carrusel" || (v.zona == "hero" && v.indice == 0)) return false
+            if (v.seccion == 0 && (v.zona == "carrusel" || (v.zona == "hero" && v.indice == 0))) return false
             if (arriba) aceptar(e, masJugado(e)?.first?.clave)
             return true
         }

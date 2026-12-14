@@ -65,6 +65,24 @@ object TuAno {
         guardar(l)
     }
 
+    /** Las últimas [n] filas anotadas (la más nueva primero): un día de un juego cada una. */
+    fun ultimas(n: Int): List<Fila> = (pruebaFilas ?: cargar()).takeLast(n).asReversed()
+
+    /** Segundos, partidas y días con partida en un mes («2026-12»). */
+    fun resumenMes(mes: String): Triple<Long, Int, Int> {
+        val l = (pruebaFilas ?: cargar()).filter { it.fecha.startsWith(mes) }
+        return Triple(l.sumOf { it.segundos }, l.sumOf { it.partidas }, l.map { it.fecha }.distinct().size)
+    }
+
+    /** Días seguidos con alguna partida, contando hasta hoy (o hasta ayer si hoy aún no juegas). */
+    fun racha(hoy: LocalDate = LocalDate.now()): Int {
+        val dias = (pruebaFilas ?: cargar()).map { it.fecha }.toHashSet()
+        var d = if (hoy.toString() in dias) hoy else hoy.minusDays(1)
+        var n = 0
+        while (d.toString() in dias) { n++; d = d.minusDays(1) }
+        return n
+    }
+
     /** Segundos jugados en cada uno de los últimos [n] días (el último es hoy). */
     fun ultimosDias(n: Int = 7, hoy: LocalDate = LocalDate.now()): List<Pair<LocalDate, Long>> {
         val por = (pruebaFilas ?: cargar()).groupBy { it.fecha }.mapValues { (_, l) -> l.sumOf { it.segundos } }
