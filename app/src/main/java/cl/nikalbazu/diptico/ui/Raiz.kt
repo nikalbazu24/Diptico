@@ -77,7 +77,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
         val encima = centroAqui || e.extra.perfilEn == miPantalla || editorAqui(e, rol, miPantalla) || e.extra.anioEn == miPantalla || nativosAqui(e, rol) || e.extra.amigosEn == miPantalla || e.extra.discordLogin != null || e.dialogo != null || e.donde != null || e.quedaste || e.marcandoMapa != null || (e.novedades >= 0 && !e.intro && !e.recorrido) || (e.bienvenida > 0L && !e.intro) || e.relojGrande || (e.continuacion > 0L && e.sesion?.let { miPantalla != it.displayId } == true)
         val desenfoque by animateDpAsState(if (encima && Estilo.efectosCompletos) 18.dp else 0.dp, tween(300), label = "desenfoque")
         // Deslizar hacia abajo desde el borde de arriba: por la izquierda, notificaciones; por la derecha, ajustes rápidos.
-        val libre by androidx.compose.runtime.rememberUpdatedState(e.configurado && e.panel == Panel.NINGUNO && e.dialogo == null && !e.intro)
+        val libre by androidx.compose.runtime.rememberUpdatedState(e.configurado && e.panel == Panel.NINGUNO && e.dialogo == null && !e.intro && !cl.nikalbazu.diptico.estado.origamiUI())
         Box(Modifier.fillMaxSize().cortinaDesdeArriba { libre }) {
             Box(Modifier.fillMaxSize().padding(top = esc.d(if (barra && barraOcupaEspacio(e, miPantalla == android.view.Display.DEFAULT_DISPLAY)) ALTO_BARRA_SISTEMA else 0f))) {
                 if (Estilo.tema.forma == "cristal" && Estilo.efectosCompletos && e.sesion == null &&

@@ -54,7 +54,8 @@ import kotlinx.coroutines.withContext
  *  · DIPPO 30,860 (su lugar de siempre) y cuatro herramientas iguales 200,866 de 992 × 112.
  * Logo: proporción ≥ 2,2 → arriba (hasta 760 × 130) y el cronómetro debajo; cuadrado o alto → caja de 260 de alto
  * (hasta 300 de ancho) a la izquierda de los datos; sin logo → el título en letras.
- * Atenuada (reposo): casi negra, con el logo y el tiempo apagados y las cuatro rápidas oscuras que siguen funcionando.
+ * Atenuada (reposo): casi negra, con el logo y el tiempo apagados y las cuatro rápidas oscuras que siguen funcionando
+ * (Mi paso, Guías, Mapa y Más; la conversación con DIPPO todavía no va en Origami).
  */
 
 private val TINTA_REPOSO = Color(0xFF8C847A)
@@ -65,9 +66,7 @@ fun EnJuegoOrigami(e: Estado) {
     val j = e.juegos.firstOrNull { it.clave == s.clave }
     val v by Origami.vista.collectAsState()
     var mas by remember(s.inicio) { mutableStateOf(false) }
-    var pistaReposo by remember(s.inicio) { mutableStateOf<String?>(null) }
     val despierta = e.despierta
-    LaunchedEffect(despierta) { if (despierta) pistaReposo = null }
     LienzoBoceto(1240f, 1080f, Modifier.testTag("origami-en-juego"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
         val k by animateFloatAsState(if (mas) 1f else 0f, tween(duracionMovimiento(240)), label = "mas")
@@ -95,23 +94,19 @@ fun EnJuegoOrigami(e: Estado) {
             }
         }
         if (mas) CajonMas(e, s) { mas = false }
-        if (!despierta && !mas) ReposoEnJuego(e, s, j, pistaReposo) { pistaReposo = it }
+        if (!despierta && !mas) ReposoEnJuego(e, s, j)
     }
 }
 
 /** Una herramienta de la fila de abajo: ícono, nombre y una línea corta. */
 private data class Herramienta(val nombre: String, val sub: String, val icono: String, val activa: Boolean = false, val accion: () -> Unit)
 
-private fun pedirPistaOrigami(clave: String) {
-    Diptico.prepararAyuda()
-    Diptico.ejecutarAccion(AccionChat("bisa_pista", clave, ""))
-}
-
+// La conversación con DIPPO todavía no aporta en Origami: las rápidas son Mi paso, Guías, Mapa y Más.
 private fun herramientasRapidas(clave: String, abrirMas: () -> Unit) = listOf(
-    Herramienta("Pista", "SIN SPOILERS", "M18 4a10 10 0 0 1 6 18v4H12v-4A10 10 0 0 1 18 4zM13 30h10") { pedirPistaOrigami(clave) },
     Herramienta("Mi paso", "ANOTA DÓNDE VAS", "M8 30V8l10 6 10-6v22l-10-6z") { Diptico.abrirPaso() },
     Herramienta("Guías", "DE ESTE JUEGO", "M6 8h10a4 4 0 0 1 4 4v18a3 3 0 0 0-3-3H6zM30 8H20M30 8v19H20") { Diptico.abrirFichaDe(clave, 2) },
-    Herramienta("Más", "9 HERRAMIENTAS", "M8 18h.5M18 18h.5M28 18h.5") { abrirMas() },
+    Herramienta("Mapa", "MARCA EL LUGAR", "M4 9l9-4 10 4 9-4v22l-9 4-10-4-9 4zM13 5v22M23 9v22") { Diptico.abrirMapa(clave) },
+    Herramienta("Más", "HERRAMIENTAS", "M8 18h.5M18 18h.5M28 18h.5") { abrirMas() },
 )
 
 @Composable
@@ -276,11 +271,11 @@ private fun consejoEnJuego(e: Estado, s: Sesion, j: Juego?): String {
     val paso = e.datos[s.clave]?.paso.orEmpty()
     return when {
         e.extra.dippoCelebra > 0L && System.currentTimeMillis() - e.extra.dippoCelebra < 10_000L && e.extra.dippoLogro.isNotBlank() -> "¡Toma! ${e.extra.dippoLogro}."
-        reintentos >= 2 -> "Llevas $reintentos intentos seguidos. ¿Te tiro una pista sin spoilers?"
+        reintentos >= 2 -> "Llevas $reintentos intentos seguidos. ¿Revisamos las guías del juego?"
         e.temporizadorFin > 0L -> "Te aviso para la pausa en ${((e.temporizadorFin - System.currentTimeMillis()).coerceAtLeast(0L) + 59_999) / 60_000} min."
         min >= 90 -> "Llevas ${min / 60} h ${min % 60} min. ¿Una pausa pronto? Estírate un poquito."
         paso.isBlank() -> "¿Anotamos dónde vas? Toca «Mi paso» y la próxima vez te lo recuerdo."
-        else -> "¡Aquí estoy! Si te atascas en ${j?.titulo ?: "el juego"}, toca Pista."
+        else -> "¡Aquí estoy! Si te atascas en ${j?.titulo ?: "el juego"}, mira las Guías."
     }
 }
 
@@ -310,9 +305,8 @@ private fun BoxScope.CajonMas(e: Estado, s: Sesion, cerrar: () -> Unit) {
         if (s.displayId == android.view.Display.DEFAULT_DISPLAY) add(Herramienta("Lupa", "AMPLÍA ARRIBA", "M15 25a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM22 22l9 9M11 15h8M15 11v8") {
             cerrar(); Diptico.alternarLupaJuego(s.clave, true)
         })
-        add(Herramienta("Mapa", "MARCA EL LUGAR", "M4 9l9-4 10 4 9-4v22l-9 4-10-4-9 4zM13 5v22M23 9v22") { cerrar(); Diptico.abrirMapa(s.clave) })
         add(Herramienta("Ficha del juego", "DATOS Y CAPTURAS", "M7 4h22v28H7zM12 12h12M12 18h12M12 24h8") { cerrar(); Diptico.abrirFichaDe(s.clave, 0) })
-        add(Herramienta("Hablar con DIPPO", "PREGÚNTAME", "M6 8h24v15H16l-7 6v-6H6z") { cerrar(); Diptico.prepararAyuda() })
+        add(Herramienta("Guía de botones", "TU MANDO", "M8 12h20a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5zM10 16v6M7 19h6M24 17v.5M27 20v.5") { cerrar(); Diptico.mostrarGuiaBotones() })
         add(Herramienta("Todas las apps", "SE ABREN AQUÍ", "M6 6h9v9H6zM21 6h9v9h-9zM6 21h9v9H6zM21 21h9v9h-9z") { cerrar(); Diptico.abrirApps() })
         add(Herramienta("Apagar esta pantalla", "AHORRA BATERÍA", "M18 4v12M10 9a12 12 0 1 0 16 0") { cerrar(); Diptico.atenuar() })
         add(Herramienta("Marcar como terminada", "TU COLECCIÓN", "M6 19l8 8L30 9") { cerrar(); Diptico.cerrarSesion(preguntar = true) })
@@ -341,7 +335,7 @@ private fun BoxScope.CajonMas(e: Estado, s: Sesion, cerrar: () -> Unit) {
 // ———————————————————————————— reposo ————————————————————————————
 
 @Composable
-private fun BoxScope.ReposoEnJuego(e: Estado, s: Sesion, j: Juego?, pista: String?, ponerPista: (String) -> Unit) {
+private fun BoxScope.ReposoEnJuego(e: Estado, s: Sesion, j: Juego?) {
     val esc = LocalEscala.current
     Box(Modifier.matchParentSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { Diptico.despertar() } })
     Column(Modifier.fillMaxWidth().padding(top = esc.d(190)), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -351,16 +345,12 @@ private fun BoxScope.ReposoEnJuego(e: Estado, s: Sesion, j: Juego?, pista: Strin
             else OTItalica((j?.titulo ?: "").uppercase(), 40f, color = Color(0xFF4A453F), lineas = 2)
         }
         Cronometro(s.inicio, 110f, Color(0xFF5A544C), conSegundos = false, Modifier.padding(top = esc.d(22)))
-        OT(pista?.let { "DIPPO: $it" } ?: "TOCA LA PANTALLA PARA DESPERTARLA · LAS RÁPIDAS SIGUEN AQUÍ", 15f, color = Color(0xFF3A3631),
-            fam = "mono", espaciado = if (pista == null) 3f else 0.5f, lineas = 2, modifier = Modifier.padding(top = esc.d(30)).width(esc.d(900)))
+        OT("TOCA LA PANTALLA PARA DESPERTARLA · LAS RÁPIDAS SIGUEN AQUÍ", 15f, color = Color(0xFF3A3631),
+            fam = "mono", espaciado = 3f, lineas = 2, modifier = Modifier.padding(top = esc.d(30)).width(esc.d(900)))
     }
     Row(Modifier.offset(esc.d(200), esc.d(880)).size(esc.d(992), esc.d(96)), horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
         herramientasRapidas(s.clave) { Diptico.despertar() }.forEachIndexed { i, h ->
-            TarjetaHerramienta(h, i == 0, oscura = true, Modifier.weight(1f).fillMaxSize()) {
-                // La pista no despierta la pantalla: DIPPO responde ahí mismo. Las demás la despiertan y se abren.
-                if (i == 0) { ponerPista("pidiendo una pista sin spoilers…"); pedirPistaOrigami(s.clave) }
-                else { Diptico.despertar(); h.accion() }
-            }
+            TarjetaHerramienta(h, i == 0, oscura = true, Modifier.weight(1f).fillMaxSize()) { Diptico.despertar(); h.accion() }
         }
     }
 }

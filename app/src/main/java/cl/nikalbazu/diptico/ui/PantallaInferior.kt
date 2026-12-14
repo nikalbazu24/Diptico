@@ -110,6 +110,7 @@ fun PantallaInferior(e: Estado, miDisplay: Int) {
         Box(Modifier.fillMaxSize().then(if (conLupa) Modifier else Modifier.difuminar(e))) {
             when {
                 s != null && s.displayId != miDisplay && !s.dosPantallas -> EnJuego(e)
+                cl.nikalbazu.diptico.estado.origamiUI() && s == null && !e.editandoWidgets -> OrigamiAbajo(e, deFondo = true)
                 // Un solo diseño (Colección viva): Tu espacio, las carpetas o la colección de la consola elegida.
                 e.inicio == "widgets" -> EspacioAbajoCV(e)
                 e.enSistemas -> CarpetasAbajoCV(e)
@@ -155,6 +156,7 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
         label = "panel",
         modifier = Modifier.fillMaxSize(),
     ) { panel ->
+        HojaOrigami(panel in HOJAS_ORIGAMI && cl.nikalbazu.diptico.estado.origamiUI()) {
         when (panel) {
             // Con dos pantallas, el menú va arriba (la pantalla grande) y aquí la ayuda con su vista previa.
             // Con las pantallas cambiadas, el menú ocupa esta pantalla entera sobre su propio fondo (sin el inicio asomándose detrás).
@@ -192,8 +194,30 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             Panel.ASISTENTE -> if (e.sesion == null) PanelAsistente(e) else Box(Modifier.fillMaxSize())
             Panel.TRABAJOS, Panel.NINGUNO -> Box(Modifier.fillMaxSize())
         }
+        }
     }
     Aviso(e.aviso, Modifier.align(Alignment.BottomCenter), abajo = if (e.panel == Panel.NINGUNO) 70f else 16f)
+}
+
+/** Las ventanas que en Origami van sobre una hoja de papel (el resto ya son flotantes). */
+private val HOJAS_ORIGAMI = setOf(Panel.MENU, Panel.APPS, Panel.FICHA, Panel.PORTS, Panel.BUSCAR, Panel.CARPETAS, Panel.ESTADISTICAS,
+    Panel.IMAGENES, Panel.GALERIA, Panel.ESTUDIO, Panel.EDITAR_CONSOLA, Panel.PASO)
+
+/**
+ * Origami: la ventana va sobre una hoja de papel centrada (91 % × 88 % de la pantalla) con su sombra, y el Inicio
+ * desenfocado alrededor. Sin Origami, la ventana ocupa la pantalla como siempre.
+ */
+@Composable
+private fun HojaOrigami(activa: Boolean, contenido: @Composable () -> Unit) {
+    if (!activa) { contenido(); return }
+    val esc = LocalEscala.current
+    Box(Modifier.fillMaxSize().background(Color(0x59101113)), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxWidth(0.91f).fillMaxHeight(0.88f)
+                .graphicsLayer { shadowElevation = 40f * esc.factor * density; shape = formaHoja(0.008f); clip = true }
+                .background(PaletaOrigamiPapel.fondo),
+        ) { contenido() }
+    }
 }
 
 /** Con cualquier ventana encima (opciones, galerías, ficha, búsqueda, textos…), lo de atrás se difumina. */

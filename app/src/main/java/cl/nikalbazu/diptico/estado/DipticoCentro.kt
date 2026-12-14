@@ -57,6 +57,7 @@ import kotlinx.coroutines.withContext
  * teléfonos Samsung o Xiaomi. Sin [cual], la de ajustes. Si ya estaba abierta en esa misma, se cierra.
  */
 fun Diptico.abrirCentro(cual: String = "ajustes") {
+    if (origamiUI()) return
     Medios.revisar(app)
     val e = estado.value
     if (e.panel == Panel.CENTRO && e.cortina == cual) { cerrarPanel(); return }

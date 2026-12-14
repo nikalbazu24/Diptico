@@ -31,6 +31,8 @@ fun PantallaUnica(e: Estado) {
                 Lienzo(e.oscuro, Modifier.fillMaxWidth(0.5f).fillMaxHeight(), e.tamTexto) { PantallaInicio(e) }
             else -> Box(Modifier.fillMaxSize().difuminar(e)) {
                 when {
+                    // Origami: detrás de la ventana se ve el Inicio de Origami (desenfocado), no la colección de antes.
+                    cl.nikalbazu.diptico.estado.origamiUI() && !e.editandoWidgets -> OrigamiUnica(e, deFondo = true)
                     e.inicio == "widgets" || e.editandoWidgets -> PantallaInicio(e)
                     e.enSistemas -> CarpetasUnicaCV(e)
                     else -> ColeccionUnica(e)

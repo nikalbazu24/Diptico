@@ -380,6 +380,19 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f37_thor_actividad_abajo() = fotoSec("origami_37_thor_actividad_abajo", Rol.INFERIOR, base(), 3, OrigamiSecVista(act = 1))
 
+    // ——— las ventanas de siempre, vestidas de papel (Origami) ———
+    @Test fun f40_ventana_buscar() = foto("origami_40_ventana_buscar", Rol.UNICA, una.copy(panel = Panel.BUSCAR, busqueda = "le"))
+    @Test fun f41_ventana_apps() = foto("origami_41_ventana_apps", Rol.UNICA, una.copy(panel = Panel.APPS))
+    @Test fun f42_ventana_paso() = foto("origami_42_ventana_paso", Rol.UNICA, una.copy(panel = Panel.PASO))
+    @Test fun f43_ventana_tu_ano() = foto("origami_43_ventana_tu_ano", Rol.UNICA, una.copy(extra = una.extra.copy(anioEn = 0)))
+    @Test fun f44_ventana_guia() {
+        Diptico.fijarParaPrueba(una)
+        Diptico.mostrarGuiaBotones()
+        foto("origami_44_ventana_guia", Rol.UNICA, Diptico.estado.value)
+    }
+    @Config(qualifiers = ABAJO)
+    @Test fun f45_thor_ventana_buscar_abajo() = foto("origami_45_thor_ventana_buscar_abajo", Rol.INFERIOR, base().copy(panel = Panel.BUSCAR, busqueda = "le"))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

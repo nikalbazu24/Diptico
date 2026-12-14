@@ -751,7 +751,8 @@ object Teclas {
                 if (ev.repeatCount == 0) startLargo = false
                 else if (!startLargo && ev.eventTime - ev.downTime > 550) {
                     startLargo = true
-                    Diptico.abrirCentro()
+                    // Origami no tiene centro de control (todavía no aporta): mantener Start no abre nada.
+                    if (!origamiUI()) Diptico.abrirCentro()
                 }
                 return true
             }
@@ -785,7 +786,12 @@ object Teclas {
                 KeyEvent.KEYCODE_BUTTON_Y -> { if (!hayPanel) Diptico.abrirRapido(); return true }
                 KeyEvent.KEYCODE_BUTTON_X -> { if (!hayPanel) Diptico.abrirFicha(); return true }
                 KeyEvent.KEYCODE_BUTTON_START -> {
-                    if (!startLargo) { if (hayPanel) Diptico.cerrarPanel() else Diptico.abrirMenu() }
+                    if (!startLargo) {
+                        if (hayPanel) Diptico.cerrarPanel()
+                        // Origami: Start abre Sistema (los ajustes con el estilo de papel), no el menú de antes.
+                        else if (origamiUI()) { Origami.irASeccion(5); Origami.cambiar { it.copy(zona = "sec") } }
+                        else Diptico.abrirMenu()
+                    }
                     startLargo = false
                     return true
                 }

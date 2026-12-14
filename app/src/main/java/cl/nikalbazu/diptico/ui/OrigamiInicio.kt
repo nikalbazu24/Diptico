@@ -80,12 +80,13 @@ private val ANCHOS_PESTANA = listOf(304f, 292f, 282f, 274f, 268f, 272f)
 // ———————————————————————————— armados ————————————————————————————
 
 @Composable
-fun OrigamiUnica(e: Estado) {
+fun OrigamiUnica(e: Estado, deFondo: Boolean = false) {
     androidx.compose.runtime.SideEffect { Fluidez.contar("Origami una") }
     val v by Origami.vista.collectAsState()
     val j = Origami.destacado(e)
     val p = paletaOrigami(j)
-    LaunchedEffect(Unit) { Origami.preparar(Diptico.estado.value); Origami.saludoInicial(Diptico.estado.value) }
+    // De fondo (detrás de una ventana) no se toca el estado: así no se borra, por ejemplo, lo que escribes al buscar.
+    if (!deFondo) LaunchedEffect(Unit) { Origami.preparar(Diptico.estado.value); Origami.saludoInicial(Diptico.estado.value) }
     val prog by animateFloatAsState(if (v.espacio) 1f else 0f, tween(duracionMovimiento(440)), label = "pliego")
     LienzoBoceto(1920f, 1080f, Modifier.testTag("origami-una"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
@@ -193,11 +194,11 @@ fun OrigamiArriba(e: Estado) {
 }
 
 @Composable
-fun OrigamiAbajo(e: Estado) {
+fun OrigamiAbajo(e: Estado, deFondo: Boolean = false) {
     androidx.compose.runtime.SideEffect { Fluidez.contar("Origami abajo") }
     val v by Origami.vista.collectAsState()
     val j = Origami.destacado(e)
-    LaunchedEffect(Unit) { Origami.preparar(Diptico.estado.value); Origami.saludoInicial(Diptico.estado.value) }
+    if (!deFondo) LaunchedEffect(Unit) { Origami.preparar(Diptico.estado.value); Origami.saludoInicial(Diptico.estado.value) }
     LienzoBoceto(1240f, 1080f, Modifier.testTag("origami-abajo"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
         val alto = LocalAltoLienzo.current
@@ -691,10 +692,10 @@ private fun MarcasAbajo(modifier: Modifier) {
 /** Lo que dice la guía de botones según dónde esté el foco. */
 private fun guia(e: Estado, v: OrigamiVista): List<Pair<String, String>> = when {
     v.menu != null -> listOf("A" to "Elegir", "B" to "Cerrar")
-    v.zona == "nav" -> listOf("A" to "Abrir", "B" to "Volver", "≡" to "Menú")
+    v.zona == "nav" -> listOf("A" to "Abrir", "B" to "Volver", "≡" to "Sistema")
     v.zona == "hero" -> listOf("A" to if (v.indice == 0) (if (Origami.destacado(e)?.let { Origami.jugado(e, it) } == true) "Continuar" else "Jugar") else "Opciones",
-        "B" to "Atrás", "≡" to "Menú")
-    v.zona == "rapidas" -> listOf("A" to Origami.RAPIDAS[v.indice.coerceIn(0, 3)], "B" to "Atrás", "≡" to "Menú")
-    v.espacio -> listOf("A" to "Abrir", "B" to "Jugar", "Y" to "DIPPO", "≡" to "Menú")
-    else -> listOf("A" to "Jugar", "B" to "Atrás", "Y" to "DIPPO", "≡" to "Menú")
+        "B" to "Atrás", "≡" to "Sistema")
+    v.zona == "rapidas" -> listOf("A" to Origami.RAPIDAS[v.indice.coerceIn(0, 3)], "B" to "Atrás", "≡" to "Sistema")
+    v.espacio -> listOf("A" to "Abrir", "B" to "Jugar", "Y" to "DIPPO", "≡" to "Sistema")
+    else -> listOf("A" to "Jugar", "B" to "Atrás", "Y" to "DIPPO", "≡" to "Sistema")
 }

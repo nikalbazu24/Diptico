@@ -593,15 +593,15 @@ object OrigamiSec {
         if (v.ficha != null) return listOf("A" to (if (v.fz == "b") BOTONES_FICHA[v.fi.coerceIn(0, 3)] else "—"), "B" to "Cerrar", "L1·R1" to "Otro juego", "Y" to "Favorito")
         return when (Origami.vista.value.seccion) {
             1 -> when {
-                !v.dentro -> listOf("A" to "Entrar", "B" to "Volver", "L1·R1" to "Universo", "≡" to "Menú")
-                v.barra >= 0 -> listOf("A" to "Elegir", "B" to "Volver", "≡" to "Menú")
-                else -> listOf("A" to "Ficha", "B" to "Volver", "L1·R1" to "Vista", "Y" to "Favorito", "≡" to "Menú")
+                !v.dentro -> listOf("A" to "Entrar", "B" to "Volver", "L1·R1" to "Universo", "≡" to "Sistema")
+                v.barra >= 0 -> listOf("A" to "Elegir", "B" to "Volver", "≡" to "Sistema")
+                else -> listOf("A" to "Ficha", "B" to "Volver", "L1·R1" to "Vista", "Y" to "Favorito", "≡" to "Sistema")
             }
-            2 -> if (v.cDentro) listOf("A" to "Ficha", "B" to "Volver", "Y" to "Favorito", "≡" to "Menú") else listOf("A" to "Abrir", "B" to "Volver", "≡" to "Menú")
-            3 -> listOf("A" to "Ver más", "B" to "Volver", "≡" to "Menú")
-            4 -> if (v.estOpc >= 0) listOf("A" to "Aplicar", "B" to "Volver") else listOf("A" to "Cambiar", "B" to "Volver", "≡" to "Menú")
-            5 -> if (v.sisFila >= 0) listOf("A" to "Usar", "B" to "Volver", "≡" to "Menú") else listOf("A" to "Abrir", "B" to "Volver", "≡" to "Menú")
-            else -> listOf("A" to "Seleccionar", "B" to "Atrás", "≡" to "Menú")
+            2 -> if (v.cDentro) listOf("A" to "Ficha", "B" to "Volver", "Y" to "Favorito", "≡" to "Sistema") else listOf("A" to "Abrir", "B" to "Volver", "≡" to "Sistema")
+            3 -> listOf("A" to "Ver más", "B" to "Volver", "≡" to "Sistema")
+            4 -> if (v.estOpc >= 0) listOf("A" to "Aplicar", "B" to "Volver") else listOf("A" to "Cambiar", "B" to "Volver", "≡" to "Sistema")
+            5 -> if (v.sisFila >= 0) listOf("A" to "Usar", "B" to "Volver", "≡" to "Sistema") else listOf("A" to "Abrir", "B" to "Volver", "≡" to "Sistema")
+            else -> listOf("A" to "Seleccionar", "B" to "Atrás", "≡" to "Sistema")
         }
     }
 }

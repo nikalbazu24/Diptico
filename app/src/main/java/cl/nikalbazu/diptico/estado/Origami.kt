@@ -24,6 +24,9 @@ import kotlinx.coroutines.launch
 /** Solo para pruebas: enciende ORIGAMI en la compilación oficial (así se prueba sin la otra app). */
 object OrigamiPrueba { @Volatile var activo = false }
 
+/** ¿La app se ve como Origami? (la versión publicada, o las pruebas de Origami). Las ventanas de siempre se visten de papel. */
+fun origamiUI(): Boolean = cl.nikalbazu.diptico.BuildConfig.ORIGAMI || OrigamiPrueba.activo
+
 /** Dónde está el foco y qué se ve en ORIGAMI. */
 data class OrigamiVista(
     /** "nav" (pestañas), "hero" (Continuar y ···), "carrusel", "rapidas" (doble pantalla), "espacio" o "sec" (dentro de una pestaña). */
@@ -263,14 +266,6 @@ object Origami {
         val e = Diptico.estado.value
         val j = destacado(e)
         return listOf(
-            GrupoDippo("Conversar", "M6 8h24v15H16l-7 6v-6H6z", listOf(
-                OpcionOrigami("Hablar con DIPPO", icono = "M6 8h24v15H16l-7 6v-6H6z") { cerrarMenu(); Diptico.abrirAsistente() },
-                OpcionOrigami("Ayuda con este juego", j?.let { Consolas.porId(it.consolaId)?.nombre } ?: "", "M18 31a13 13 0 1 0 0-26 13 13 0 0 0 0 26zM14 14a4 4 0 1 1 5 4c-1 .5-1 1.5-1 3M18 25v.5") {
-                    cerrarMenu(); Diptico.abrirAsistente()
-                    j?.let { Diptico.preguntar("Estoy jugando ${it.titulo}. ¿Me das una ayuda corta, sin spoilers?") }
-                },
-                OpcionOrigami("¿Dónde quedé?", "notas", "M8 30V8l10 6 10-6v22l-10-6z") { cerrarMenu(); Diptico.abrirQuedaste() },
-            )),
             GrupoDippo("Descubrir", "M18 4l4 10 10 4-10 4-4 10-4-10-10-4 10-4z", listOf(
                 OpcionOrigami("Recomiéndame un juego", icono = "M18 4l4 10 10 4-10 4-4 10-4-10-10-4 10-4z") { cerrarMenu(); recomendar() },
                 OpcionOrigami("Mi actividad", icono = "M8 28V18M15 28V10M22 28V15M29 28V7") { cerrarMenu(); irASeccion(3); cambiar { it.copy(zona = "sec") } },
@@ -280,6 +275,11 @@ object Origami {
                 OpcionOrigami("Ordenar mis colecciones", icono = "M5 11h10l3 4h13v15H5z") { cerrarMenu(); irASeccion(2); cambiar { it.copy(zona = "sec") } },
                 OpcionOrigami("Buscar un juego", icono = "M15 24a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM22 22l9 9") { cerrarMenu(); Diptico.abrirBuscar() },
                 OpcionOrigami("Juegos ocultos", icono = "M4 18s5-9 14-9 14 9 14 9-5 9-14 9S4 18 4 18zM8 30 28 6") { cerrarMenu(); Diptico.abrirJuegosOcultos() },
+            )),
+            GrupoDippo("Tu partida", "M8 30V8l10 6 10-6v22l-10-6z", listOf(
+                OpcionOrigami("¿Dónde quedé?", "notas", "M8 30V8l10 6 10-6v22l-10-6z") { cerrarMenu(); Diptico.abrirQuedaste() },
+                OpcionOrigami("Guía de botones", icono = "M8 12h20a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5zM10 16v6M7 19h6M24 17v.5M27 20v.5") { cerrarMenu(); Diptico.mostrarGuiaBotones() },
+                OpcionOrigami("Ver la introducción", icono = "M9 6v24l20-12z") { cerrarMenu(); OrigamiIntro.abrir() },
             )),
             GrupoDippo("DIPPO", "M18 6a10 10 0 0 1 10 10v4H8v-4A10 10 0 0 1 18 6zM10 20l-3 9M15 20l-1 10M21 20l1 10M26 20l3 9", listOf(
                 OpcionOrigami("Mi perfil", icono = "M18 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM7 32a11 11 0 0 1 22 0") { abrirPerfil() },
@@ -292,8 +292,6 @@ object Origami {
                     runCatching { Diptico.almacen.guardarTexto("origamiDippoOculto", "1") }
                     cambiar { it.copy(dippoOculto = true, nota = null) }
                 },
-                OpcionOrigami("Ver la introducción", icono = "M9 6v24l20-12z") { cerrarMenu(); OrigamiIntro.abrir() },
-                OpcionOrigami("Guía de botones", icono = "M8 12h20a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5zM10 16v6M7 19h6M24 17v.5M27 20v.5") { cerrarMenu(); Diptico.mostrarGuiaBotones() },
                 OpcionOrigami("Ajustes de DIPPO", "Sistema", "M18 23a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM18 4v5M18 27v5M4 18h5M27 18h5M8 8l3.5 3.5M24.5 24.5 28 28M8 28l3.5-3.5M24.5 11.5 28 8") {
                     cerrarMenu(); OrigamiSec.abrirSistemaEn(Seccion.G_DIPPO); cambiar { it.copy(zona = "sec") }
                 },
