@@ -55,7 +55,9 @@ android {
         versionName = nombrePublicacion.ifEmpty { "$versionBase-beta.$numero" }
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
         buildConfigField("boolean", "ORIGAMI", "$origami")
-        manifestPlaceholders["etiqueta"] = if (origami) "Díptico ORIGAMI" else "@string/app_name"
+        manifestPlaceholders["etiqueta"] = if (origami) "Origami" else "@string/app_name"
+        manifestPlaceholders["etiquetaActualizaciones"] = if (origami) "Revisión de actualizaciones de Origami" else "Revisión de actualizaciones de Díptico"
+        manifestPlaceholders["etiquetaMusica"] = if (origami) "Origami · widget de música" else "Díptico · widget de música"
         buildConfigField("String", "DISCORD_APP", "\"$discordApp\"")
         buildConfigField("boolean", "DISCORD_KIT", "$conKitDiscord")
         buildConfigField("String", "MOTOR_IA_VERSION", "\"$versionMediapipe\"")
