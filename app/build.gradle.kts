@@ -129,6 +129,10 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("roborazzi.test.record", "true")
+                // Robolectric baja su Android de pruebas: desde el espejo de Google de Maven Central (Maven Central
+                // corta con «429, demasiados pedidos» cuando varias compilaciones corren a la vez).
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+                it.systemProperty("robolectric.dependency.repo.id", "google-mirror")
                 it.maxHeapSize = "3g"
                 it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
                 // Que se vea qué pruebas pasaron y el resumen del recorrido automático.
