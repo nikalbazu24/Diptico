@@ -110,7 +110,9 @@ class IntegracionesTest {
         val etiquetas = Consolas.porId("switch2")!!.comandos.map { it.etiqueta }
         assertEquals(Nativos.ORDEN_NOVAS, etiquetas[0])
         assertEquals(Nativos.ORDEN_BANANA, etiquetas[1])
-        assertEquals(Integraciones.ORDEN_PEANUTS, etiquetas.last())
+        assertTrue(Integraciones.ORDEN_PEANUTS in etiquetas)
+        // Los motores nativos nuevos van al final, después de los de siempre.
+        assertEquals(listOf(Integraciones.ORDEN_ASTERWAKE, Integraciones.ORDEN_ALPINE), etiquetas.takeLast(2))
         val peanuts = Consolas.porId("switch")!!.comandos.first { it.etiqueta == Integraciones.ORDEN_PEANUTS }
         assertEquals(Integraciones.REGLA_PEANUTS, peanuts.emulador)
         assertTrue("Peanuts recibe la ruta del .nup", "%EXTRA_game%=%ROM%" in peanuts.linea)
