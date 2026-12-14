@@ -92,16 +92,17 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   `app/src/main/ia-puente/` que Gradle pone en su lugar tras `merge*NativeLibs`, y `estado/MotorIA.kt` lo baja y hace
   `System.load` antes de crear la IA. Si se sube `tasks-genai`, poner el motor nuevo en `recursos/motor-ia/`.
 
-## Díptico ORIGAMI (14 dic 2026, Opus, rama `experimental/origami`)
+## Origami (antes Díptico ORIGAMI; rama `experimental/origami`)
 
 - Nueva generación visual aprobada por Nicolás: prototipo «Díptico ORIGAMI · Prototipo del Home»
   (https://claude.ai/artifact/S2JVHfwBmEGsMSrqnHZiqz). Pestañas de papel plegado (6: sin DIPPO —su menú se abre
   manteniéndolo o con Y mantenida— y sin Archivo —los juegos de cada consola van dentro de Universos—), escenario editorial con Art Composer, carrusel de recientes y «Tu espacio» como
   segundo pliego del Inicio. Thor: arriba CANVAS (escenario o Tu espacio), abajo CONTROL.
-- Es OTRA app («Díptico ORIGAMI», `cl.nikalbazu.diptico.origami`): `-Porigami=true` o `DIPTICO_ORIGAMI=true` →
+- Es OTRA app («Origami», `cl.nikalbazu.diptico.origami`): `-Porigami=true` o `DIPTICO_ORIGAMI=true` →
   `BuildConfig.ORIGAMI`. Nunca se fusiona sola con main. CI `origami.yml` (rama `experimental/origami`): pruebas con la
   compilación oficial, compila y deja UNA prerelease `origami-v3.1.0-alfa.N` con APK y `Fotos-ORIGAMI-*.zip`.
   Notas: `docs/origami/novedades.md`. El actualizador de ORIGAMI solo ve sus tags.
+- Identidad aprobada: Origami, dos hojas facetadas con reverso naranja. Marca común en `MarcaLogo`, recursos Android y `docs/img/origami-icon.svg`. `Idioma.nombreApp` y `Idioma.marca` actualizan la presentación sin modificar los identificadores de compatibilidad.
 - Código: `estado/Origami.kt` (foco, pestañas, Tu espacio, menús de papel, DIPPO y el mando `Origami.tecla`; el estado
   vive en `Origami.vista`, NO en Estado), `ui/OrigamiBase.kt` (colores, letras Space Grotesk/Manrope/IBM Plex Mono con
   licencias en `assets/licencias/fuentes-origami.txt`, papel, íconos, DIPPO, notas y menús), `ui/OrigamiArte.kt`

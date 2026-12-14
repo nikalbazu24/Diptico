@@ -56,8 +56,8 @@ class RetomaServicio : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL, "Clip de retoma", NotificationManager.IMPORTANCE_LOW))
         val parar = PendingIntent.getService(this, 9281, Intent(this, RetomaServicio::class.java).setAction("detener"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val aviso = Notification.Builder(this, CANAL).setSmallIcon(R.drawable.ic_bisa)
-            .setContentTitle("Díptico · clip de retoma activo")
+        val aviso = Notification.Builder(this, CANAL).setSmallIcon(R.drawable.ic_notificacion_diptico)
+            .setContentTitle("${cl.nikalbazu.diptico.estado.Idioma.nombreApp} · clip de retoma activo")
             .setContentText("Conserva solo los últimos 6 segundos, sin sonido. Toca para detener.")
             .setContentIntent(parar).setOngoing(true).build()
         try { startForeground(9281, aviso, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION) }

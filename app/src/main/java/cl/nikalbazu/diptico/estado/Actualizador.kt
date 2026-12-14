@@ -228,13 +228,13 @@ object Actualizador {
 
     private fun notificar(ctx: Context, v: VersionNueva): Boolean {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return false
-        nm.createNotificationChannel(NotificationChannel(CANAL, "Actualizaciones de Díptico", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CANAL, "Actualizaciones de ${Idioma.nombreApp}", NotificationManager.IMPORTANCE_DEFAULT))
         val abrir = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.putExtra("actualizar", true) ?: return false
         val pend = PendingIntent.getActivity(ctx, AVISO, abrir, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = android.app.Notification.Builder(ctx, CANAL)
-            .setSmallIcon(cl.nikalbazu.diptico.R.mipmap.ic_launcher)
-            .setContentTitle("Díptico ${v.nombre} ya está disponible")
-            .setContentText("Tócala para descargarla e instalarla desde Díptico.")
+            .setSmallIcon(cl.nikalbazu.diptico.R.drawable.ic_notificacion_diptico)
+            .setContentTitle("${Idioma.nombreApp} ${v.nombre} ya está disponible")
+            .setContentText("Tócala para descargarla e instalarla desde ${Idioma.nombreApp}.")
             .setContentIntent(pend)
             .setAutoCancel(true)
             .build()

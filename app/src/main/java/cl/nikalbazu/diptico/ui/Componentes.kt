@@ -149,7 +149,7 @@ fun latidoCarga(cargando: Boolean): Float {
 @Composable
 fun Etiqueta(texto: String, color: Color = LocalPaleta.current.tenue, tam: Float = 12f, modifier: Modifier = Modifier) {
     val idioma = cl.nikalbazu.diptico.estado.Idioma.actual
-    val t = if (idioma == "es") texto else cl.nikalbazu.diptico.estado.Idioma.t(texto)
+    val t = cl.nikalbazu.diptico.estado.Idioma.t(texto)
     Texto(t.uppercase(cl.nikalbazu.diptico.estado.Idioma.locale), tam, modifier, color = color, familia = Nunito, peso = FontWeight.ExtraBold, espaciado = if (idioma == "zh" || idioma == "ja") 0.6f else 1.4f, lineas = 1, traducir = false)
 }
 

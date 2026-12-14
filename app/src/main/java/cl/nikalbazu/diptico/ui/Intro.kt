@@ -160,10 +160,10 @@ private fun BoxScope.IntroArriba(t: Float, unica: Boolean) {
     val junta = suave(tramo(t, 0.30f, 0.50f))
     val hueco = 420f * (1f - junta)
     Row(Modifier.align(Alignment.Center).offset(y = esc.d(-170)).graphicsLayer { alpha = junta }, verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.graphicsLayer { translationX = -hueco / 2f * px; scaleX = .7f + .3f * junta; scaleY = .7f + .3f * junta }) { MarcaLogo(150f) }
+        Box(Modifier.graphicsLayer { translationX = -hueco / 2f * px; scaleX = .7f + .3f * junta; scaleY = .7f + .3f * junta }) { MarcaLogo(150f, color = Color(0xFFF1E7D8), separacion = 1f - junta) }
         Box(Modifier.width(esc.d(34)))
-        TB("Díp", 190f, titulo = true, traducir = false, modifier = Modifier.graphicsLayer { translationX = -hueco / 2f * px })
-        TB("tico", 190f, titulo = true, color = Color(0xFFFFD29A), traducir = false, modifier = Modifier.graphicsLayer { translationX = hueco / 2f * px })
+        TB(if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) "Ori" else "Díp", 190f, titulo = true, traducir = false, modifier = Modifier.graphicsLayer { translationX = -hueco / 2f * px })
+        TB(if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) "gami" else "tico", 190f, titulo = true, color = Color(0xFFF1E7D8), traducir = false, modifier = Modifier.graphicsLayer { translationX = hueco / 2f * px })
     }
     val destello = tramo(t, 0.50f, 0.64f)
     if (destello in 0.001f..0.999f) Box(

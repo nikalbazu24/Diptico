@@ -297,7 +297,7 @@ fun Texto(
     // Lee el idioma (estado de Compose) para que todo se redibuje al cambiarlo.
     val idioma = cl.nikalbazu.diptico.estado.Idioma.actual
     if (LocalTextoWidget.current && lineas <= 4) {
-        TextoWidget(if (traducir && idioma != "es") cl.nikalbazu.diptico.estado.Idioma.t(texto) else texto,
+        TextoWidget(if (traducir) cl.nikalbazu.diptico.estado.Idioma.t(texto) else texto,
             modifier, TextStyle(color = color, fontSize = esc.s(tam), fontWeight = peso, fontFamily = familia,
                 lineHeight = interlineado?.let { esc.s(it) } ?: TextUnit.Unspecified,
                 letterSpacing = espaciado?.let { esc.s(it) } ?: TextUnit.Unspecified,
@@ -305,7 +305,7 @@ fun Texto(
         return
     }
     Text(
-        text = if (traducir && idioma != "es") cl.nikalbazu.diptico.estado.Idioma.t(texto) else texto,
+        text = if (traducir) cl.nikalbazu.diptico.estado.Idioma.t(texto) else texto,
         modifier = modifier,
         color = color,
         fontSize = esc.s(tam),

@@ -207,7 +207,7 @@ fun OrigamiVolver() {
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12)),
         ) {
             IconoOrigami("volver", 26f)
-            OT("Inicio ORIGAMI", 21f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false)
+            OT("Inicio Origami", 21f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false)
             OT("B", 16f, color = Color(0xFF6F6458), fam = "mono", traducir = false)
         }
     }

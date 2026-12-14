@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícono de Díptico: dos paneles como la Thor, el de arriba más ancho. -->
+<!-- ORIGAMI: dos hojas facetadas y el reverso naranja, dentro de la zona segura. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#6B4EFF"
-        android:pathData="M39,33.5h30a7,7 0 0 1 7,7v4a7,7 0 0 1 -7,7h-30a7,7 0 0 1 -7,-7v-4a7,7 0 0 1 7,-7z" />
-    <path
-        android:fillColor="#FF7A59"
-        android:pathData="M44,56.5h20a7,7 0 0 1 7,7v4a7,7 0 0 1 -7,7h-20a7,7 0 0 1 -7,-7v-4a7,7 0 0 1 7,-7z" />
+    <group android:translateX="25" android:translateY="31">
+        <group android:translateX="1" android:translateY="2">
+            <path android:fillColor="#66000000" android:pathData="M8,8 L25,2 L29,9 L23,34 L5,43 L1,36 Z" />
+            <group android:translateX="28" android:translateY="1">
+                <path android:fillColor="#66000000" android:pathData="M8,8 L25,2 L29,9 L23,34 L5,43 L1,36 Z" />
+            </group>
+        </group>
+        <group>
+            <path android:fillColor="#FFF8ED" android:pathData="M8,8 L25,2 L29,9 L13,15 Z" />
+            <path android:fillColor="#BFA98D" android:pathData="M8,8 L13,15 L5,43 L1,36 Z" />
+            <path android:fillColor="#F0E3D0" android:pathData="M13,15 L29,9 L23,34 Z" />
+            <path android:fillColor="#D9C5AB" android:pathData="M13,15 L23,34 L5,43 Z" />
+        </group>
+        <group android:translateX="28" android:translateY="1">
+            <path android:fillColor="#FFF5E5" android:pathData="M8,8 L25,2 L29,9 L13,15 Z" />
+            <path android:fillColor="#D1B99A" android:pathData="M8,8 L13,15 L5,43 L1,36 Z" />
+            <path android:fillColor="#E9DBC7" android:pathData="M13,15 L29,9 L23,34 Z" />
+            <path android:fillColor="#FF642E" android:pathData="M13,15 L23,34 L5,43 Z" />
+        </group>
+    </group>
 </vector>

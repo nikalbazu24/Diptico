@@ -246,19 +246,13 @@ fun IconoOrigami(id: String, tam: Float, color: Color = OrigamiColor.tinta, modi
     }
 }
 
-/** El ícono oficial de Díptico (dos paneles, como la Thor) y su nombre. */
+/** Marca compartida de ORIGAMI y su nombre editorial. */
 @Composable
 fun MarcaOrigami(modifier: Modifier = Modifier) {
     val esc = LocalEscala.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
-        Canvas(Modifier.size(esc.d(62), esc.d(54))) {
-            val k = size.width / 52f
-            translate(-28f * k, -30f * k) {
-                drawRoundRect(Color(0xFF6B4EFF), Offset(32f * k, 33.5f * k), Size(44f * k, 18f * k), CornerRadius(7f * k))
-                drawRoundRect(Color(0xFFFF7A59), Offset(37f * k, 56.5f * k), Size(34f * k, 18f * k), CornerRadius(7f * k))
-            }
-        }
-        OTItalica("Díptico", 38f, peso = FontWeight.SemiBold)
+        MarcaLogo(50f, color = Color(0xFFF1E7D8))
+        OTItalica("Origami", 38f, peso = FontWeight.SemiBold)
     }
 }
 

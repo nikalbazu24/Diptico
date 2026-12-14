@@ -300,7 +300,7 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <service
-            android:label="Revisión de actualizaciones de Díptico"
+            android:label="${etiquetaActualizaciones}"
             android:name=".estado.RevisionActualizaciones"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
@@ -314,7 +314,7 @@
         <service
             android:name=".audio.OyenteMedios"
             android:exported="false"
-            android:label="Díptico · widget de música"
+            android:label="${etiquetaMusica}"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
