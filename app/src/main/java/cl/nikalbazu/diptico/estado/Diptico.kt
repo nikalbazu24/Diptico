@@ -3293,7 +3293,17 @@ object Diptico {
     }
 
     /** La guía de botones: todo lo que hace el mando, en una sola ventana. */
-    fun mostrarGuiaBotones() = mostrarDialogo(Dialogo(
+    fun mostrarGuiaBotones() = if (origamiUI()) mostrarDialogo(Dialogo(
+        "guia-botones", "Tu mando en Origami",
+        "Cruceta: moverte por pestañas, escenario, recientes y tarjetas\n" +
+            "A abre o juega · B vuelve\n" +
+            "X abre la ficha del juego\n" +
+            "Y marca favorito · mantén Y para el menú de DIPPO\n" +
+            "L1 / R1 pasan al juego o la vista anterior y siguiente\n" +
+            "Select abre Tu espacio · mantén Select para intercambiar las pantallas\n" +
+            "Start abre Sistema · toca tu foto para ver tu perfil",
+        Icono.MANDO, si = "Entendido", no = "Cerrar", lineasTexto = 8,
+    )) {} else mostrarDialogo(Dialogo(
         "guia-botones", "Qué hace cada botón",
         "A entra o elige · B vuelve\n" +
             "L1 / R1 pasan de consola · L2 / R2 van entre tus widgets y tus juegos\n" +

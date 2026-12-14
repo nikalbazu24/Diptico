@@ -92,7 +92,7 @@ val Uva: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(cl.nik
 val Coral: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(0xFFFF7A59) else Color(Estilo.tema.acento2)
 val Sol: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(0xFFE0A526) else Color(Estilo.tema.acento3)
 val Tinta = Color(0xFF1C1A33)
-val Cielo = Color(0xFF3BA8FF)
+val Cielo: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(0xFFFF5722) else Color(0xFF3BA8FF)
 
 /** Color de letra que se lee bien sobre el color principal (blanco, o tinta si el color es muy claro). */
 val SobreUva: Color get() = if (Uva.luminance() > 0.55f) Tinta else Color.White
