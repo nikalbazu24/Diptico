@@ -80,7 +80,7 @@ fun BoxScope.VentanaDippo(e: Estado, v: OrigamiVista, doble: Boolean) {
                     OT("MENÚ DE DIPPO", 14f, color = Color(0xFF8A7E70), fam = "mono", peso = FontWeight.Medium, espaciado = 3f,
                         modifier = Modifier.padding(start = esc.d(12)))
                 }
-                val nombre = e.perfil.apodo.trim()
+                val nombre = e.extra.perfil.apodo.trim()
                 OT(if (nombre.isEmpty()) "¿En qué te ayudo?" else "¿En qué te ayudo, $nombre?", if (doble) 34f else 40f,
                     color = OrigamiColor.tinta, peso = FontWeight.Bold, modifier = Modifier.padding(top = esc.d(8)))
                 val j = Origami.destacado(e)
@@ -136,13 +136,13 @@ private fun TarjetaDippo(o: OpcionOrigami, foco: Boolean, i: Int, doble: Boolean
 @Composable
 fun PerfilOrigami(e: Estado, modifier: Modifier = Modifier) {
     val esc = LocalEscala.current
-    val nombre = e.perfil.apodo.trim().ifEmpty { "Tu perfil" }
+    val nombre = e.extra.perfil.apodo.trim().ifEmpty { "Tu perfil" }
     Row(
         modifier.height(esc.d(48)).clip(androidx.compose.foundation.shape.RoundedCornerShape(esc.d(24)))
             .background(Color(0x1FF4EEE4)).clickable { Diptico.abrirPerfil() }.padding(start = esc.d(4), end = esc.d(18)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FotoPerfil(e.perfil, 40f, anillo = false)
+        FotoPerfil(e.extra.perfil, 40f, anillo = false)
         OT(nombre, 22f, peso = FontWeight.SemiBold, fam = "texto", traducir = false, modifier = Modifier.padding(start = esc.d(12)))
     }
 }
