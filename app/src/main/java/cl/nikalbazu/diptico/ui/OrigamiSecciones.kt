@@ -42,6 +42,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
@@ -989,7 +990,7 @@ private fun BoxScope.SistemaEscenario(e: Estado, v: OrigamiVista, sv: OrigamiSec
         OT(sub?.ayuda?.ifBlank { null } ?: s.ayuda, 18f, color = Color(0xFFBDB3A5), fam = "texto", lineas = 2, modifier = Modifier.padding(top = esc.d(8)))
         val st = rememberLazyListState()
         LaunchedEffect(enf) { if (enf >= 0) st.animateScrollToItem((enf - 2).coerceAtLeast(0)) }
-        LazyColumn(Modifier.padding(top = esc.d(16)).fillMaxWidth().height(esc.d(if (doble) 760 else 420)), state = st,
+        LazyColumn(Modifier.padding(top = esc.d(16)).fillMaxWidth().height(esc.d(if (doble) 760 else 340)).clipToBounds(), state = st,
             verticalArrangement = Arrangement.spacedBy(esc.d(6)), contentPadding = PaddingValues(bottom = esc.d(20))) {
             itemsIndexed(filas) { i, o -> FilaAjusteO(o, i == enf && v.zona == "sec", i) }
         }
