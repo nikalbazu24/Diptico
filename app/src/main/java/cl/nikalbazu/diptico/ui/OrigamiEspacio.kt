@@ -96,7 +96,7 @@ fun EspacioOrigami(e: Estado, v: OrigamiVista, modifier: Modifier = Modifier) {
     Box(modifier.size(esc.d(1540), esc.d(860))) {
         Column {
             RotuloOrigami("Tu espacio")
-            OT("Tu semana en Díptico", 54f, peso = FontWeight.Bold, espaciado = -1f, modifier = Modifier.padding(top = esc.d(14)))
+            OT("Tu semana en Origami", 54f, peso = FontWeight.Bold, espaciado = -1f, modifier = Modifier.padding(top = esc.d(14)))
         }
         val datos = d ?: return@Box
         val foco = { i: Int -> v.espacio && v.zona == "espacio" && v.indice == i }

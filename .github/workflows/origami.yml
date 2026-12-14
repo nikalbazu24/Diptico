@@ -72,7 +72,7 @@ jobs:
             echo "::warning::Sin secretos de firma: el APK sale con firma de prueba."
           fi
           unset FIRMA_BASE64
-          gradle :app:assembleRelease --no-daemon 2>&1 | tee compilar.log
+          gradle :app:assembleCompletaRelease --no-daemon 2>&1 | tee compilar.log
 
       - name: Mostrar errores
         if: failure()
@@ -82,7 +82,6 @@ jobs:
       - name: Nombrar los APK
         run: |
           cp app/build/outputs/apk/completa/release/app-completa-release.apk "Diptico-ORIGAMI-v$VERSION_ORIGAMI.apk"
-          cp app/build/outputs/apk/movil/release/app-movil-release.apk "Diptico-ORIGAMI-v$VERSION_ORIGAMI-movil.apk"
 
       - name: Juntar las fotos de ORIGAMI
         if: always()

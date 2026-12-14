@@ -80,7 +80,7 @@ object Origami {
         SeccionOrigami("universos", "Universos", "Tus consolas y, dentro de cada una, sus juegos."),
         SeccionOrigami("colecciones", "Colecciones", "Tus colecciones de juegos."),
         SeccionOrigami("actividad", "Actividad", "Tu tiempo de juego y tus estadísticas."),
-        SeccionOrigami("estudio", "Estudio", "Colores, temas y cómo se ve Díptico."),
+        SeccionOrigami("estudio", "Estudio", "Colores, temas y cómo se ve Origami."),
         SeccionOrigami("sistema", "Sistema", "Todos los ajustes."),
     )
 
