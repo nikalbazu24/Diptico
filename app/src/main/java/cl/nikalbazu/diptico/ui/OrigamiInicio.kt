@@ -294,9 +294,10 @@ private fun InfoJuego(e: Estado, j: Juego, p: PaletaOrigami, v: OrigamiVista, co
             runCatching { cl.nikalbazu.diptico.data.Fichas.guardada(ctx, j.titulo, c?.bonito ?: "")?.resumen }.getOrNull().orEmpty()
         }
     }
-    AnimatedContent(j.clave, modifier, transitionSpec = {
-        (fadeIn(tween(duracionMovimiento(260), delayMillis = duracionMovimiento(60))) + slideInHorizontally(tween(duracionMovimiento(300))) { it / 30 }) togetherWith fadeOut(tween(duracionMovimiento(140)))
-    }, label = "info-origami") { _ ->
+    val entra = duracionMovimiento(260); val retraso = duracionMovimiento(60); val desliza = duracionMovimiento(300); val sale = duracionMovimiento(140)
+    AnimatedContent(j, modifier, transitionSpec = {
+        (fadeIn(tween(entra, delayMillis = retraso)) + slideInHorizontally(tween(desliza)) { it / 30 }) togetherWith fadeOut(tween(sale))
+    }, label = "info-origami", contentKey = { it.clave }) { j ->
         Column {
             RotuloOrigami(if (Origami.jugado(e, j)) "Continuar jugando" else "De tu biblioteca")
             val logo = if (j.logo != null && j.arte != null) rememberImagen(j.logo, 640) else null
