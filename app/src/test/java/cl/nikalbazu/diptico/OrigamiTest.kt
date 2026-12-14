@@ -376,6 +376,10 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f35_thor_en_partida_reposo() = foto("origami_35_thor_en_partida_reposo", Rol.INFERIOR, enJuego(false))
 
+    @Test fun f36_thor_actividad_arriba() = fotoSec("origami_36_thor_actividad_arriba", Rol.SUPERIOR, base(), 3, OrigamiSecVista(act = 0))
+    @Config(qualifiers = ABAJO)
+    @Test fun f37_thor_actividad_abajo() = fotoSec("origami_37_thor_actividad_abajo", Rol.INFERIOR, base(), 3, OrigamiSecVista(act = 1))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

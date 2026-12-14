@@ -844,18 +844,90 @@ private fun BloqueO(i: Int, sel: Int, foco: Boolean, x: Float, y: Float, ancho: 
     ) { Column { contenido() } }
 }
 
-/** Thor abajo en Actividad: los cinco bloques como tarjetas para moverse con el dedo o el mando. */
+/**
+ * Thor abajo en Actividad (880 × 900 desde 330,36): las cinco tarjetas en UNA fila pareja (5 × 164, separadas 14) y,
+ * debajo, tres widgets iguales (3 × 282, separados 17: Hoy, Racha y Tu próximo logro) y tu semana en barras (880 × 250).
+ */
 @Composable
 private fun BoxScope.RielActividad(e: Estado, sv: OrigamiSecVista, foco: Boolean) {
     val esc = LocalEscala.current
     val nombres = listOf("Este mes", "12 semanas", "Más jugados", "Por universo", "Últimas partidas")
-    KickerO("Actividad")
-    RielTarjetas(nombres.size, sv.act, true, foco, 204f, 150f) { i, el ->
-        TarjetaPapel(204f, 150f, el, conFoco = foco, alTocar = { Origami.cambiar { it.copy(zona = "sec") }; OrigamiSec.cambiar { it.copy(act = i) } }) { sel ->
-            IconoOrigami("actividad", 30f, OrigamiColor.tinta, Modifier.padding(start = esc.d(18), top = esc.d(20)))
-            OT(nombres[i], 20f, color = if (sel) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.Bold, lineas = 2,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = esc.d(18), bottom = esc.d(16), end = esc.d(10)))
+    data class Abajo(val semana: List<Pair<LocalDate, Long>>, val racha: Int, val ultima: TuAno.Fila?, val logro: Triple<String, Int, Int>?)
+    val d by produceState<Abajo?>(null, e.datos) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val hoy = LocalDate.now()
+                Abajo(TuAno.ultimosDias(7, hoy), TuAno.racha(hoy), TuAno.ultimas(1).firstOrNull(), runCatching { Diptico.proximoLogroDippo(e) }.getOrNull())
+            }.getOrNull()
         }
+    }
+    KickerO("Actividad")
+    Row(Modifier.offset(y = esc.d(56)).fillMaxWidth().height(esc.d(150)), horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
+        nombres.forEachIndexed { i, n ->
+            val el = i == sv.act
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                TarjetaPapel(164f, 150f, el, conFoco = foco, alTocar = { Origami.cambiar { it.copy(zona = "sec") }; OrigamiSec.cambiar { it.copy(act = i) } }) { sel ->
+                    IconoOrigami("actividad", 28f, OrigamiColor.tinta, Modifier.padding(start = esc.d(16), top = esc.d(18)))
+                    OT(n, 19f, color = if (sel) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.Bold, lineas = 2,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = esc.d(16), bottom = esc.d(14), end = esc.d(8)))
+                }
+            }
+        }
+    }
+    val hoySeg = d?.semana?.lastOrNull()?.second ?: 0L
+    Row(Modifier.offset(y = esc.d(236)).fillMaxWidth().height(esc.d(250)), horizontalArrangement = Arrangement.spacedBy(esc.d(17))) {
+        WidgetActO("Hoy", Modifier.weight(1f)) {
+            OT(if (hoySeg > 0) horasO(hoySeg) else "0 min", 46f, peso = FontWeight.Bold, espaciado = -1f, traducir = false)
+            val u = d?.ultima
+            val j = u?.let { e.juegosPorClave[it.clave] }
+            OT(if (j != null) "Lo último: ${j.titulo}" else "Todavía no juegas hoy", 16f, color = Color(0xFFD6CCBD), fam = "texto", lineas = 2,
+                traducir = j == null, modifier = Modifier.padding(top = esc.d(10)))
+        }
+        WidgetActO("Racha", Modifier.weight(1f)) {
+            val r = d?.racha ?: 0
+            OT("$r ${if (r == 1) "día" else "días"}", 46f, peso = FontWeight.Bold, espaciado = -1f, traducir = false)
+            Row(Modifier.padding(top = esc.d(16)), horizontalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                d?.semana.orEmpty().forEach { (_, seg) ->
+                    Box(Modifier.size(esc.d(22)).clip(CircleShape).background(if (seg > 0) OrigamiColor.naranja else Color(0x26F4EEE4)))
+                }
+            }
+            OT("LOS ÚLTIMOS 7 DÍAS", 12f, color = Color(0xFF8B8378), fam = "mono", espaciado = 2f, modifier = Modifier.padding(top = esc.d(10)))
+        }
+        WidgetActO("Tu próximo logro", Modifier.weight(1f)) {
+            val l = d?.logro
+            if (l == null) OT("¡Los tienes todos!", 26f, peso = FontWeight.Bold, lineas = 2)
+            else {
+                OT(l.first, 24f, peso = FontWeight.Bold, lineas = 2, interlineado = 28f, traducir = false)
+                Box(Modifier.padding(top = esc.d(16)).fillMaxWidth().height(esc.d(10)).background(Color(0x26F4EEE4))) {
+                    Box(Modifier.fillMaxWidth((l.second.toFloat() / l.third.coerceAtLeast(1)).coerceIn(0f, 1f)).height(esc.d(10)).background(OrigamiColor.naranja))
+                }
+                OT("${l.second} DE ${l.third}", 12f, color = Color(0xFF8B8378), fam = "mono", espaciado = 2f, traducir = false, modifier = Modifier.padding(top = esc.d(8)))
+            }
+        }
+    }
+    // Tu semana: siete barras iguales con su día; hoy en naranja.
+    WidgetActO("Tu semana", Modifier.offset(y = esc.d(510)).fillMaxWidth().height(esc.d(250))) {
+        val semana = d?.semana.orEmpty()
+        val max = (semana.maxOfOrNull { it.second } ?: 0L).coerceAtLeast(1L)
+        Row(Modifier.fillMaxWidth().height(esc.d(150)), horizontalArrangement = Arrangement.spacedBy(esc.d(18)), verticalAlignment = Alignment.Bottom) {
+            semana.forEachIndexed { i, (dia, seg) ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.fillMaxWidth().height(esc.d((110f * seg / max).coerceAtLeast(4f)))
+                        .background(if (i == semana.size - 1) OrigamiColor.naranja else Color(0xFFE6DAC8)))
+                    OT(dia.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale("es")).take(2).uppercase(), 13f,
+                        color = Color(0xFF8B8378), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(10)))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetActO(titulo: String, modifier: Modifier, contenido: @Composable () -> Unit) {
+    val esc = LocalEscala.current
+    Column(modifier.fillMaxHeight().graphicsLayer { shape = RoundedCornerShape(esc.d(4)); clip = true }.background(Color(0xFF232528)).padding(esc.d(24))) {
+        OT(titulo.uppercase(), 13f, color = Color(0xFFBDB3A5), fam = "mono", espaciado = 2.6f)
+        Column(Modifier.padding(top = esc.d(16))) { contenido() }
     }
 }
 
