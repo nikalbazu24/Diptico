@@ -220,33 +220,16 @@ fun ConfigAbajoCV(e: Estado, modifier: Modifier = Modifier) {
     }
 }
 
-/** La marca de Díptico viva: el panel de arriba sube cuando el de abajo baja, y un brillo pasa por el de arriba. */
+/** Las dos hojas de ORIGAMI se mecen en sentidos opuestos; respeta el movimiento reducido. */
 @Composable
 fun LogoAnimado(tam: Float, modifier: Modifier = Modifier) {
-    val esc = LocalEscala.current
     val mov = LocalMovimiento.current
-    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "logo")
-    val vaiven = t.animateFloat(-1f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(1500), androidx.compose.animation.core.RepeatMode.Reverse), label = "vaiven")
-    val brillo = t.animateFloat(-0.5f, 1.6f, androidx.compose.animation.core.infiniteRepeatable(tween(3000)), label = "brillo")
-    val mecer = esc.d(tam * 0.08f)
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(tam * 0.16f))) {
-        Box(
-            Modifier.size(esc.d(tam * 1.25f), esc.d(tam * 0.5f))
-                .graphicsLayer { translationY = if (mov) -vaiven.value * mecer.toPx() else 0f }
-                .clip(RoundedCornerShape(esc.d(tam * 0.2f))).background(Uva)
-                .drawWithContent {
-                    drawContent()
-                    if (mov) {
-                        val x = brillo.value * size.width
-                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .45f), Color.Transparent), startX = x - size.width * .3f, endX = x + size.width * .3f))
-                    }
-                },
-        )
-        Box(
-            Modifier.size(esc.d(tam * 0.95f), esc.d(tam * 0.5f))
-                .graphicsLayer { translationY = if (mov) vaiven.value * mecer.toPx() else 0f }
-                .clip(RoundedCornerShape(esc.d(tam * 0.2f))).background(Coral),
-        )
+    if (mov) {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "logo-origami")
+        val vaiven = t.animateFloat(-1f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(1500), androidx.compose.animation.core.RepeatMode.Reverse), label = "pliegues")
+        MarcaLogo(tam, modifier, color = LocalColeccion.current.texto, separacion = vaiven.value)
+    } else {
+        MarcaLogo(tam, modifier, color = LocalColeccion.current.texto)
     }
 }
 
