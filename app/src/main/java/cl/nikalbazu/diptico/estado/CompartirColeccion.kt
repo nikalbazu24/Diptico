@@ -37,7 +37,7 @@ object CompartirColeccion {
         val top = visibles.filter { (datos[it.clave]?.tiempo ?: 0L) > 0L }.sortedByDescending { datos[it.clave]?.tiempo ?: 0L }.take(5)
         return buildString {
             append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
-            append("<title>Mi colección · Díptico</title><style>")
+            append("<title>Mi colección · ${Idioma.nombreApp}</title><style>")
             append("body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d0b16;color:#f2f0fa}")
             append("header{padding:32px 20px 20px;background:linear-gradient(135deg,#6b4eff,#ff7a59)}h1{margin:0;font-size:28px}")
             append(".sub{opacity:.85;margin-top:6px}.cifras{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}")
@@ -47,7 +47,7 @@ object CompartirColeccion {
             append("ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}")
             append("li{background:#1a1726;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px}")
             append("li span:last-child{opacity:.6;white-space:nowrap}.fav{color:#ffd166}footer{text-align:center;opacity:.5;padding:20px;font-size:13px}")
-            append("</style></head><body><header><h1>Mi colección</h1><div class=\"sub\">Hecha con Díptico · ").append(esc(fecha)).append("</div><div class=\"cifras\">")
+            append("</style></head><body><header><h1>Mi colección</h1><div class=\"sub\">Hecha con ${Idioma.nombreApp} · ").append(esc(fecha)).append("</div><div class=\"cifras\">")
             append("<div class=\"cifra\"><b>").append(visibles.size).append("</b>juegos</div>")
             append("<div class=\"cifra\"><b>").append(porConsola.size).append("</b>consolas</div>")
             if (totalSeg > 0) append("<div class=\"cifra\"><b>").append(horas(totalSeg)).append("</b>jugadas</div>")
@@ -71,7 +71,7 @@ object CompartirColeccion {
                 }
                 append("</ul>")
             }
-            append("</main><footer>Díptico · frontend para consolas Android</footer></body></html>")
+            append("</main><footer>${Idioma.nombreApp} · frontend para consolas Android</footer></body></html>")
         }
     }
 
