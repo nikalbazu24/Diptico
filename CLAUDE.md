@@ -95,8 +95,8 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 ## Díptico ORIGAMI (14 dic 2026, Opus, rama `experimental/origami`)
 
 - Nueva generación visual aprobada por Nicolás: prototipo «Díptico ORIGAMI · Prototipo del Home»
-  (https://claude.ai/artifact/S2JVHfwBmEGsMSrqnHZiqz). Pestañas de papel plegado (sin DIPPO: su menú se abre
-  manteniéndolo o manteniendo Y), escenario editorial con Art Composer, carrusel de recientes y «Tu espacio» como
+  (https://claude.ai/artifact/S2JVHfwBmEGsMSrqnHZiqz). Pestañas de papel plegado (6: sin DIPPO —su menú se abre
+  manteniéndolo o con Y mantenida— y sin Archivo —los juegos de cada consola van dentro de Universos—), escenario editorial con Art Composer, carrusel de recientes y «Tu espacio» como
   segundo pliego del Inicio. Thor: arriba CANVAS (escenario o Tu espacio), abajo CONTROL.
 - Es OTRA app («Díptico ORIGAMI», `cl.nikalbazu.diptico.origami`): `-Porigami=true` o `DIPTICO_ORIGAMI=true` →
   `BuildConfig.ORIGAMI`. Nunca se fusiona sola con main. CI `origami.yml` (rama `experimental/origami`): pruebas con la
@@ -108,6 +108,6 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   (Art Composer: B arte, C portada, D paisaje de papel + grulla; A personaje recortado pendiente), `ui/OrigamiInicio.kt`
   (OrigamiUnica/Arriba/Abajo), `ui/OrigamiEspacio.kt`. Raiz elige ORIGAMI en «inicio» y «origamiAbajo».
   Pruebas y fotos: `OrigamiTest` (fotos `origami_*.png`).
-- Pendiente (fase 5, diseñada en el prototipo y esperando aprobación): Universos, Archivo (SHELF, GALLERY, ARCHIVE,
-  MOSAIC, CINEMA), Colecciones, Actividad, Estudio, Sistema y Ficha. Mientras, Universos/Archivo muestran las pantallas
+- Pendiente (fase 5, diseñada en el prototipo y esperando aprobación): Universos (con sus juegos adentro en SHELF, GALLERY,
+  ARCHIVE, MOSAIC, CINEMA), Colecciones (se abren ahí mismo), Actividad, Estudio, Sistema y Ficha. Mientras, Universos muestra la pantalla
   de siempre (lengüeta «Inicio ORIGAMI» y B para volver) y las demás abren los paneles de siempre.

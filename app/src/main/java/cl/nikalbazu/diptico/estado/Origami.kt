@@ -77,8 +77,7 @@ object Origami {
 
     val SECCIONES = listOf(
         SeccionOrigami("inicio", "Inicio", "El juego que sigues y tus recientes."),
-        SeccionOrigami("universos", "Universos", "Tus consolas, una por una."),
-        SeccionOrigami("archivo", "Archivo", "Toda tu biblioteca."),
+        SeccionOrigami("universos", "Universos", "Tus consolas y, dentro de cada una, sus juegos."),
         SeccionOrigami("colecciones", "Colecciones", "Tus colecciones de juegos."),
         SeccionOrigami("actividad", "Actividad", "Tu tiempo de juego y tus estadísticas."),
         SeccionOrigami("estudio", "Estudio", "Colores, temas y cómo se ve Díptico."),
@@ -86,7 +85,7 @@ object Origami {
     )
 
     /** Pestañas que, mientras se rediseñan (fase 5), muestran la pantalla de siempre en vez de un panel. */
-    val SECCIONES_DE_SIEMPRE = setOf(1, 2)
+    val SECCIONES_DE_SIEMPRE = setOf(1)
 
     // ———————————————————————————— datos ————————————————————————————
 
@@ -163,18 +162,14 @@ object Origami {
                         vistaConsolas = if (it.vistaConsolas in Diptico.MODOS_ELEGIR) it.vistaConsolas else "carpetas")
                 }
             }
-            2 -> {
-                cambiar { it.copy(seccion = 2, espacio = false, menu = null) }
-                Diptico.actualizar { it.copy(inicio = "heroe", enSistemas = false, consolaSel = "todo") }
-            }
-            3 -> Diptico.abrirGaleria("colecciones")
-            4 -> Diptico.abrirEstadisticas()
-            5 -> Diptico.abrirMenu(Seccion.G_ESTILO)
-            6 -> Diptico.abrirMenu()
+            2 -> Diptico.abrirGaleria("colecciones")
+            3 -> Diptico.abrirEstadisticas()
+            4 -> Diptico.abrirMenu(Seccion.G_ESTILO)
+            5 -> Diptico.abrirMenu()
         }
     }
 
-    /** Desde Universos o Archivo (pantallas de siempre), de vuelta al Inicio ORIGAMI. */
+    /** Desde Universos (pantalla de siempre mientras se rediseña), de vuelta al Inicio ORIGAMI. */
     fun volverAlInicio() {
         Sonidos.atras()
         cambiar { it.copy(seccion = 0, zona = "nav", indice = 0) }
@@ -335,7 +330,7 @@ object Origami {
                 Diptico.elegirJuego(c)
                 decir("Tu más jugado de estos días. ¿Le damos otro rato?", 4200)
             }
-            3 -> irASeccion(2)
+            3 -> irASeccion(1)
             4 -> recomendar()
         }
     }
@@ -479,15 +474,9 @@ object Origami {
 
     /** En Universos o Archivo (pantallas de siempre): B en la raíz vuelve al Inicio ORIGAMI. */
     fun teclaDeSiempre(ev: KeyEvent, e: Estado): Boolean {
-        if (!esB(ev.keyCode)) return false
-        val v = _vista.value
-        val enRaiz = when (v.seccion) {
-            1 -> e.enSistemas
-            2 -> !e.enSistemas
-            else -> false
-        }
-        if (!enRaiz) return false
-        if (ev.action == KeyEvent.ACTION_UP) volverAlInicio()
+        if (!esB(ev.keyCode) || _vista.value.seccion != 1) return false
+        // En la lista de consolas, B vuelve al Inicio ORIGAMI; dentro de una consola, B vuelve a la lista de consolas.
+        if (ev.action == KeyEvent.ACTION_UP) { if (e.enSistemas) volverAlInicio() else { Sonidos.atras(); Diptico.volverASistemas() } }
         return true
     }
 }

@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
  * Todo sale del estado de siempre; el foco y los menús de papel están en estado/Origami.kt.
  */
 
-private val ANCHOS_PESTANA = listOf(304f, 292f, 280f, 272f, 266f, 262f, 266f)
+private val ANCHOS_PESTANA = listOf(304f, 292f, 282f, 274f, 268f, 272f)
 
 // ———————————————————————————— armados ————————————————————————————
 
@@ -107,7 +107,7 @@ fun OrigamiUnica(e: Estado) {
                     traducir = false, modifier = Modifier.align(Alignment.TopEnd).offset(x = -esc.d(360), y = esc.d(676)))
             } else SinJuegos(Modifier.offset(esc.d(372), esc.d(220)))
             RotuloOrigami("Recientes", Modifier.offset(esc.d(324), esc.d(658)))
-            CarruselOrigami(e, v, ancho = 262f, alto = 214f, antes = 3, modifier = Modifier.offset(esc.d(326), esc.d(684)).fillMaxWidth().height(esc.d(256)))
+            CarruselOrigami(e, v, ancho = 262f, alto = 214f, antes = 3, modifier = Modifier.offset(esc.d(326), esc.d(672)).fillMaxWidth().height(esc.d(272)))
         }
         // Segundo pliego: Tu espacio.
         if (prog > 0f) Box(Modifier.offset(esc.d(330), esc.d(84)).fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
@@ -115,7 +115,7 @@ fun OrigamiUnica(e: Estado) {
         }
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
         EstadoSistemaOrigami(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(26)))
-        FoldOrigami(v, paso = 108f, Modifier.offset(y = esc.d(122)))
+        FoldOrigami(v, paso = 118f, Modifier.offset(y = esc.d(122)))
         if (!v.dippoOculto) {
             DippoOrigami(e, v, 150f, Modifier.offset(esc.d(214), esc.d(alto - 150f)))
             NotaDippo(v, Modifier.offset(esc.d(390), esc.d(alto - 112f)))
@@ -182,9 +182,9 @@ fun OrigamiAbajo(e: Estado) {
             BotonesJuego(e, j, v, Modifier.offset(esc.d(370), esc.d(226)))
         } else SinJuegos(Modifier.offset(esc.d(370), esc.d(60)))
         RotuloOrigami("Recientes", Modifier.offset(esc.d(366), esc.d(340)))
-        CarruselOrigami(e, v, ancho = 240f, alto = 196f, antes = 1, modifier = Modifier.offset(esc.d(350), esc.d(354)).fillMaxWidth().height(esc.d(250)))
+        CarruselOrigami(e, v, ancho = 240f, alto = 196f, antes = 1, modifier = Modifier.offset(esc.d(350), esc.d(344)).fillMaxWidth().height(esc.d(262)))
         Rapidas(e, v, Modifier.offset(esc.d(370), esc.d(650)))
-        FoldOrigami(v, paso = 112f, Modifier.offset(y = esc.d(40)))
+        FoldOrigami(v, paso = 122f, Modifier.offset(y = esc.d(40)))
         if (!v.dippoOculto) {
             DippoOrigami(e, v, 130f, Modifier.offset(esc.d(30), esc.d(alto - 220f)))
             NotaDippo(v, Modifier.offset(esc.d(186), esc.d(alto - 200f)), maxAncho = 400f)
@@ -511,7 +511,7 @@ private fun CarruselOrigami(e: Estado, v: OrigamiVista, ancho: Float, alto: Floa
     }
     val conFoco = v.zona == "carrusel" && !v.espacio
     LazyRow(
-        modifier, state = estado, contentPadding = PaddingValues(start = esc.d(18), end = esc.d(80), top = esc.d(16)),
+        modifier, state = estado, contentPadding = PaddingValues(start = esc.d(24), end = esc.d(80), top = esc.d(28), bottom = esc.d(18)),
         horizontalArrangement = Arrangement.spacedBy(esc.d(9)), userScrollEnabled = true,
     ) {
         itemsIndexed(lista, key = { _, j -> j.clave }) { i, j ->
@@ -540,7 +540,7 @@ private fun CartaOrigami(j: Juego, elegida: Boolean, conFoco: Boolean, ancho: Fl
         if (!elegida) Box(Modifier.fillMaxSize().background(Color(0x24000000)))
         Column(Modifier.align(Alignment.BottomStart).padding(start = esc.d(16), end = esc.d(12), bottom = esc.d(13))) {
             Consolas.porId(j.consolaId)?.let { OT(it.nombre.uppercase(), 11f, color = Color(0xFFF3C94B), fam = "mono", peso = FontWeight.Medium, espaciado = 3.3f, traducir = false) }
-            OT(j.titulo, 22f, peso = if (elegida) FontWeight.Bold else FontWeight.SemiBold, lineas = 2, interlineado = 23f, traducir = false,
+            OT(j.titulo, 21f, peso = if (elegida) FontWeight.Bold else FontWeight.SemiBold, lineas = 2, interlineado = 23f, traducir = false,
                 modifier = Modifier.padding(top = esc.d(4)))
         }
         if (elegida) Box(Modifier.fillMaxSize().border(esc.d(3), OrigamiColor.naranja.copy(alpha = if (conFoco) 1f else .55f), forma))
