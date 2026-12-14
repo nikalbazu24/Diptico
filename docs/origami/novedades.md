@@ -1,9 +1,10 @@
-**Díptico ORIGAMI · versión experimental (alfa)**
+**Origami · versión experimental (alfa)**
 
 Es la nueva generación visual de Díptico, armada como **otra app**: se instala al lado de la oficial y no la reemplaza ni toca sus datos.
 
 **Novedades de esta versión**
-- Nueva identidad: dos hojas inclinadas de papel en porcelana y grafito; icono adaptativo y monocromático, splash, marca interior y animación de configuración renovados.
+- Origami es el nuevo nombre del launcher experimental; conserva su identificador, datos y mecanismo de actualización.
+- Nueva identidad: dos hojas facetadas de papel con reverso naranja, porcelana y grafito; icono adaptativo y monocromático, splash, marca interior y animación de configuración renovados.
 - Sin la pestaña Archivo: los juegos de cada consola van dentro de Universos.
 - Las carátulas elegidas ya no se cortan al subir y agrandarse.
 
