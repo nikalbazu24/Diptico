@@ -282,6 +282,7 @@ object Origami {
                 OpcionOrigami("Juegos ocultos", icono = "M4 18s5-9 14-9 14 9 14 9-5 9-14 9S4 18 4 18zM8 30 28 6") { cerrarMenu(); Diptico.abrirJuegosOcultos() },
             )),
             GrupoDippo("DIPPO", "M18 6a10 10 0 0 1 10 10v4H8v-4A10 10 0 0 1 18 6zM10 20l-3 9M15 20l-1 10M21 20l1 10M26 20l3 9", listOf(
+                OpcionOrigami("Mi perfil", icono = "M18 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM7 32a11 11 0 0 1 22 0") { abrirPerfil() },
                 OpcionOrigami("Silencio por una hora", if (callado()) "sí" else "no", "M6 14h6l8-6v20l-8-6H6zM25 14l6 8M31 14l-6 8") {
                     val ahora = SystemClock.elapsedRealtime()
                     cambiar { it.copy(calladoHasta = if (callado()) 0L else ahora + 3_600_000L, nota = null) }
@@ -302,9 +303,77 @@ object Origami {
 
     fun opcionesDippo(): List<OpcionOrigami> = gruposDippo().flatMap { it.opciones }
 
+    /** Las ventanas grandes (fondo desenfocado y columnas): la de DIPPO y la de tu perfil. */
+    val VENTANAS = setOf("dippo", "perfil", "perfil_logros")
+
+    /** Abre tu perfil: tu imagen, tus datos, tus logros y tus cuentas, todo en una ventana como la de DIPPO. */
+    fun abrirPerfil() { Sonidos.abrir(); callar(); cambiar { it.copy(menu = "perfil", menuIndice = 0, cargandoDippo = false) } }
+
+    private fun opcionDe(o: Opcion, icono: String, volver: String = "perfil"): OpcionOrigami = OpcionOrigami(o.titulo, o.valor, icono) {
+        if (o.alternativas != null) { OrigamiSec.objetivoOpcion = o; OrigamiSec.volverMenu = volver; abrirMenu("alternativas") }
+        else { cerrarMenu(); o.accion() }
+    }
+
+    /** Todo lo tuyo, en cuatro grupos: sale de las mismas opciones del perfil de siempre (nada inventado). */
+    fun gruposPerfil(): List<GrupoDippo> {
+        val e = Diptico.estado.value
+        val ops = runCatching { Diptico.opcionesPerfil(e) }.getOrDefault(emptyList()).associateBy { it.titulo }
+        fun op(t: String, ic: String) = ops[t]?.let { opcionDe(it, ic) }
+        val ganados = runCatching { Diptico.logrosDippoGanados() }.getOrDefault(0)
+        val imagen = listOfNotNull(
+            op("Editar mi perfil", "M6 30l4-1 17-17-3-3L7 26zM21 9l3 3"),
+            op("Mi foto", "M5 9h26v20H5zM5 24l8-7 6 5 4-3 8 6M24 14v.5"),
+            op("Mi personaje", "M18 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM7 32a11 11 0 0 1 22 0"),
+            op("Marco de la foto", "M18 30a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM18 24a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"),
+            op("Título", "M6 10h24M18 10v20M12 30h12"),
+        )
+        val datos = listOfNotNull(
+            op("Tu nombre", "M6 28h24M9 22l9-16 9 16M12 17h12"),
+            op("Apodo", "M24 18a6 6 0 1 1-2-4.5V20a3 3 0 0 0 6 0v-2a10 10 0 1 0-4 8"),
+            op("Fecha de nacimiento", "M6 10h24v20H6zM6 16h24M12 6v7M24 6v7"),
+            op("Mi color", "M18 31a13 13 0 1 1 13-13c0 4-3 5-6 5h-3a3 3 0 0 0-2 5c1 1 0 3-2 3zM11 15v.5M17 10v.5M24 13v.5"),
+            op("Consola favorita", "M8 12h20a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5zM10 16v6M7 19h6M24 17v.5M27 20v.5"),
+        )
+        val logros = listOfNotNull(
+            OpcionOrigami("Logros de DIPPO", "$ganados de ${LogrosDippo.LISTA.size}", "M10 6h16v8a8 8 0 0 1-16 0zM10 9H5a5 5 0 0 0 5 6M26 9h5a5 5 0 0 1-5 6M18 22v6M12 31h12") {
+                Sonidos.abrir(); cambiar { it.copy(menu = "perfil_logros", menuIndice = 0) }
+            },
+            op("Tu año", "M6 10h24v20H6zM6 16h24M12 6v7M24 6v7"),
+            OpcionOrigami("Mi actividad", icono = "M8 28V18M15 28V10M22 28V15M29 28V7") { cerrarMenu(); irASeccion(3); cambiar { it.copy(zona = "sec") } },
+            op("Mostrar mis horas", "M18 31a13 13 0 1 0 0-26 13 13 0 0 0 0 26zM18 11v8l5 3"),
+        )
+        val cuenta = listOfNotNull(
+            OpcionOrigami("Mi tarjeta", "abrir", "M5 8h26v20H5zM10 14h9M10 20h13M24 14h3") { cerrarMenu(); Diptico.abrirPerfil() },
+            OpcionOrigami("Amigos", if (e.extra.discordAvatar.isNotBlank()) "Discord" else "", "M13 16a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM4 30a9 9 0 0 1 18 0M25 16a4 4 0 1 0 0-8M27 21a7 7 0 0 1 6 9") {
+                cerrarMenu(); Diptico.abrirAmigos(android.view.Display.DEFAULT_DISPLAY)
+            },
+            OpcionOrigami("Cuentas y conexiones", e.usuarioRA.ifBlank { "" }, "M14 22a6 6 0 0 1 0-8l4-4a6 6 0 0 1 8 8l-2 2M22 14a6 6 0 0 1 0 8l-4 4a6 6 0 0 1-8-8l2-2") {
+                cerrarMenu(); OrigamiSec.abrirSistemaEn(Seccion.LOGROS); cambiar { it.copy(zona = "sec") }
+            },
+            OpcionOrigami("Respaldo", "Drive", "M10 26h17a6 6 0 0 0 0-12 9 9 0 0 0-17-2 7 7 0 0 0 0 14zM18 14v9M14 19l4 4 4-4") {
+                cerrarMenu(); OrigamiSec.abrirSistemaEn(Seccion.SISTEMA); cambiar { it.copy(zona = "sec") }
+            },
+        )
+        return listOf(GrupoDippo("Tu imagen", "M18 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM7 32a11 11 0 0 1 22 0", imagen),
+            GrupoDippo("Tus datos", "M7 4h22v28H7zM12 12h12M12 18h12M12 24h8", datos),
+            GrupoDippo("Tus logros", "M10 6h16v8a8 8 0 0 1-16 0zM18 22v6M12 31h12", logros),
+            GrupoDippo("Tu cuenta", "M14 22a6 6 0 0 1 0-8l4-4a6 6 0 0 1 8 8l-2 2", cuenta)).filter { it.opciones.isNotEmpty() }
+    }
+
+    fun gruposDe(m: String): List<GrupoDippo> = when (m) { "dippo" -> gruposDippo(); "perfil" -> gruposPerfil(); else -> emptyList() }
+
     /** Mover el foco en la ventana de DIPPO: [dx] cambia de grupo (misma fila o la última), [dy] baja o sube dentro del grupo. */
-    fun moverDippo(dx: Int, dy: Int) {
-        val g = gruposDippo()
+    fun moverDippo(dx: Int, dy: Int) = moverGrilla(_vista.value.menu ?: "dippo", dx, dy)
+
+    fun moverGrilla(m: String, dx: Int, dy: Int) {
+        if (m == "perfil_logros") {
+            val n = LogrosDippo.LISTA.size
+            val i = (_vista.value.menuIndice + dx + dy * 3).coerceIn(0, n - 1)
+            if (i != _vista.value.menuIndice) { Sonidos.mover(); cambiar { it.copy(menuIndice = i) } }
+            return
+        }
+        val g = gruposDe(m)
+        if (g.isEmpty()) return
         var k = _vista.value.menuIndice
         var col = 0
         while (col < g.size - 1 && k >= g[col].opciones.size) { k -= g[col].opciones.size; col++ }
@@ -343,7 +412,7 @@ object Origami {
     }
 
     fun opciones(menu: String?): List<OpcionOrigami> = when (menu) {
-        "dippo" -> opcionesDippo(); "juego" -> opcionesJuego()
+        "dippo" -> opcionesDippo(); "juego" -> opcionesJuego(); "perfil" -> gruposPerfil().flatMap { it.opciones }
         "coleccion" -> OrigamiSec.opcionesColeccion(); "alternativas" -> OrigamiSec.opcionesAlternativas()
         else -> emptyList()
     }
@@ -486,7 +555,9 @@ object Origami {
         v.menu?.let { m ->
             val ops = opciones(m)
             when {
-                m == "dippo" && abajo && code in DIRECCIONES -> when (code) {
+                m == "perfil_logros" && esB(code) && arriba -> { Sonidos.atras(); cambiar { it.copy(menu = "perfil", menuIndice = 0) } }
+                m == "perfil_logros" && esA(code) -> {}
+                m in VENTANAS && abajo && code in DIRECCIONES -> when (code) {
                     KeyEvent.KEYCODE_DPAD_LEFT -> moverDippo(-1, 0); KeyEvent.KEYCODE_DPAD_RIGHT -> moverDippo(1, 0)
                     KeyEvent.KEYCODE_DPAD_UP -> moverDippo(0, -1); else -> moverDippo(0, 1)
                 }

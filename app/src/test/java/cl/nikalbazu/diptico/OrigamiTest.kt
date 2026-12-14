@@ -271,6 +271,24 @@ class OrigamiTest {
         assertFalse("Al terminar se cierra", OrigamiIntro.vista.value.on)
     }
 
+    @Test fun elPerfilAbreSuVentanaConLogros() {
+        Origami.abrirPerfil()
+        assertEquals("perfil", v.menu)
+        val g = Origami.gruposPerfil()
+        assertEquals(4, g.size)
+        // «Logros de DIPPO» abre su rejilla y B vuelve al perfil.
+        val i = g.takeWhile { it.nombre != "Tus logros" }.sumOf { it.opciones.size }
+        Origami.cambiar { it.copy(menuIndice = i) }
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals("perfil_logros", v.menu)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(1, v.menuIndice)
+        tecla(KeyEvent.KEYCODE_BUTTON_B)
+        assertEquals("perfil", v.menu)
+        tecla(KeyEvent.KEYCODE_BUTTON_B)
+        assertNull(v.menu)
+    }
+
     @Test fun dippoRecomiendaUnJuegoSinAbrir() {
         Origami.recomendar()
         val j = e.juegoSel
@@ -341,6 +359,13 @@ class OrigamiTest {
     @Test fun f29_thor_menu_dippo_abajo() = foto("origami_29_thor_menu_dippo_abajo", Rol.INFERIOR, vista = OrigamiVista(menu = "dippo", menuIndice = 4))
 
     @Test fun f30_thor_menu_dippo_arriba() = foto("origami_30_thor_menu_dippo_arriba", Rol.SUPERIOR, vista = OrigamiVista(menu = "dippo"))
+
+    @Test fun f31_perfil() = foto("origami_31_perfil", Rol.UNICA, una, OrigamiVista(menu = "perfil", menuIndice = 1))
+
+    @Test fun f32_perfil_logros() = foto("origami_32_perfil_logros", Rol.UNICA, una, OrigamiVista(menu = "perfil_logros", menuIndice = 2))
+
+    @Config(qualifiers = ABAJO)
+    @Test fun f33_thor_perfil_abajo() = foto("origami_33_thor_perfil_abajo", Rol.INFERIOR, vista = OrigamiVista(menu = "perfil"))
 
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()

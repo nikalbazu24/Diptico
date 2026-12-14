@@ -219,18 +219,24 @@ object OrigamiSec {
         val v = _vista.value
         when {
             o.sub != null && v.sisSub < 0 -> { Sonidos.abrir(); cambiar { it.copy(sisSub = i, subFila = 0) } }
-            o.alternativas != null -> { objetivoOpcion = o; Origami.abrirMenu("alternativas") }
+            o.alternativas != null -> { objetivoOpcion = o; volverMenu = null; Origami.abrirMenu("alternativas") }
             else -> { Sonidos.aceptar(); o.accion() }
         }
     }
 
     /** La opción con lista de alternativas que se está eligiendo en el menú de papel. */
     internal var objetivoOpcion: Opcion? = null
+    /** Si el menú de alternativas se abrió desde una ventana (tu perfil), a cuál volver al elegir. */
+    internal var volverMenu: String? = null
 
     fun opcionesAlternativas(): List<OpcionOrigami> {
         val o = objetivoOpcion ?: return emptyList()
         val alt = o.alternativas ?: return emptyList()
-        return alt.mapIndexed { i, t -> OpcionOrigami(t, if (i == o.elegida) "✓" else "") { o.elegir?.invoke(i); Origami.cerrarMenu() } }
+        return alt.mapIndexed { i, t -> OpcionOrigami(t, if (i == o.elegida) "✓" else "") {
+            o.elegir?.invoke(i)
+            val v = volverMenu; volverMenu = null
+            if (v != null) Origami.cambiar { it.copy(menu = v, menuIndice = 0) } else Origami.cerrarMenu()
+        } }
     }
 
     fun abrirSistemaEn(s: Seccion) {

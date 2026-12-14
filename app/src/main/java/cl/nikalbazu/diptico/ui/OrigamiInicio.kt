@@ -133,7 +133,7 @@ fun OrigamiUnica(e: Estado) {
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_UNA.x + 172f), esc.d(alto - DIPPO_UNA.y + 30f)))
         }
         if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(880), esc.d(alto - 68f)))
-        if (v.menu != "dippo") GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
+        if (v.menu !in Origami.VENTANAS) GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(46), y = -esc.d(40)))
         }
         VentanaDippo(e, v, doble = false)
@@ -229,7 +229,7 @@ fun OrigamiAbajo(e: Estado) {
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_ABAJO.x + 156f), esc.d(alto - DIPPO_ABAJO.y + 20f)), maxAncho = 400f)
         }
         if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(370), esc.d(alto - 68f)))
-        if (v.menu != "dippo") GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
+        if (v.menu !in Origami.VENTANAS) GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
         }
         VentanaDippo(e, v, doble = true)
@@ -659,7 +659,7 @@ private fun NotaDippo(v: OrigamiVista, modifier: Modifier, maxAncho: Float = 340
 @Composable
 private fun BoxScope.MenusOrigami(v: OrigamiVista, dippoEn: Offset, juegoDerecha: Boolean) {
     val m = v.menu ?: return
-    if (m == "dippo") return
+    if (m in Origami.VENTANAS) return
     val esc = LocalEscala.current
     Box(Modifier.matchParentSize().background(Color(0x8C0A0B0C)).clickable { Origami.cerrarMenu() })
     val ops = Origami.opciones(m)
