@@ -68,7 +68,7 @@ fun BoxScope.VentanaDippo(e: Estado, v: OrigamiVista, doble: Boolean) {
             .graphicsLayer { shadowElevation = 40f * esc.factor * density; shape = formaHoja(0.008f); clip = true }
             .background(OrigamiColor.porcelana)
             .clickable(nada, null) {}
-            .padding(horizontal = esc.d(margen), vertical = esc.d(if (doble) 36 else 48)),
+            .padding(horizontal = esc.d(margen), vertical = esc.d(if (doble) 36 else 40)),
     ) {
         if (m == "dippo") CabeceraDippo(e, v, doble) else CabeceraPerfil(e, doble, m == "perfil_logros")
         Box(Modifier.padding(top = esc.d(if (doble) 24 else 32)).fillMaxWidth().height(esc.d(2)).background(Color(0x1F221F1C)))
@@ -138,7 +138,7 @@ private fun ColumnasVentana(grupos: List<GrupoDippo>, elegido: Int, doble: Boole
         grupos.forEach { g ->
             val desde = base
             base += g.opciones.size
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(if (doble) 12 else 16))) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(if (doble) 12 else 14))) {
                 Row(Modifier.height(esc.d(if (doble) 30 else 38)), verticalAlignment = Alignment.CenterVertically) {
                     IconoOrigami(g.icono, if (doble) 22f else 28f, color = OrigamiColor.naranja)
                     OT(g.nombre.uppercase(), if (doble) 14f else 19f, color = Color(0xFF6D6357), fam = "mono", peso = FontWeight.Medium, espaciado = 2.5f,
@@ -193,7 +193,7 @@ private fun TarjetaDippo(o: OpcionOrigami, foco: Boolean, i: Int, doble: Boolean
     val sube by animateFloatAsState(if (foco) 1f else 0f, tween(duracionMovimiento(160)), label = "tarjeta-dippo")
     val tinta = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta
     Row(
-        Modifier.fillMaxWidth().height(esc.d(if (doble) 92 else 120))
+        Modifier.fillMaxWidth().height(esc.d(if (doble) 92 else 108))
             .graphicsLayer { translationY = -4f * sube * esc.factor * density; shadowElevation = 10f * sube * esc.factor * density; shape = formaHoja(0.02f); clip = true }
             .background(if (foco) OrigamiColor.naranja else Color(0xFFE6DAC8))
             .clickable { Origami.cambiar { it.copy(menuIndice = i) }; o.accion() }

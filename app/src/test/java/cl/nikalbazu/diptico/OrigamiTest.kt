@@ -400,6 +400,18 @@ class OrigamiTest {
     @Test fun f49_thor_perfil_arriba() = foto("origami_49_thor_perfil_arriba", Rol.SUPERIOR, vista = OrigamiVista(menu = "perfil", menuIndice = 1))
     @Test fun f50_thor_estadisticas_arriba() = foto("origami_50_thor_estadisticas_arriba", Rol.SUPERIOR, base().copy(panel = Panel.ESTADISTICAS))
 
+    @Test fun f51_thor_dialogo_arriba() {
+        Diptico.fijarParaPrueba(base())
+        Diptico.mostrarGuiaBotones()
+        foto("origami_51_thor_dialogo_arriba", Rol.SUPERIOR, Diptico.estado.value)
+    }
+    @Test fun f52_thor_tu_ano_arriba() = foto("origami_52_thor_tu_ano_arriba", Rol.SUPERIOR, base().copy(extra = base().extra.copy(anioEn = 0)))
+    @Test fun f53_thor_apps_arriba() = foto("origami_53_thor_apps_arriba", Rol.SUPERIOR, base().copy(panel = Panel.APPS))
+    @Config(qualifiers = ABAJO)
+    @Test fun f54_thor_apps_abajo() = foto("origami_54_thor_apps_abajo", Rol.INFERIOR, base().copy(panel = Panel.APPS))
+    @Config(qualifiers = ABAJO)
+    @Test fun f55_thor_teclado_abajo() = foto("origami_55_thor_teclado_abajo", Rol.INFERIOR, base().copy(panel = Panel.PASO, conTeclado = true, borrador = "Volver al puente"))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

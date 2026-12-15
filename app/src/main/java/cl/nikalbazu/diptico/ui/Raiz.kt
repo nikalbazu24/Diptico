@@ -181,7 +181,9 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                     enter = fadeIn(tween(300)) + scaleIn(tween(360), initialScale = 0.94f), exit = fadeOut(tween(400)),
                 ) { Continuacion(e) }
                 // Ventana de pregunta (reporte de fallas, desinstalar…): en la pantalla del estante, encima de todo.
-                if ((if (tienda) !arribaFisica || rol == Rol.UNICA else delEstante) && e.dialogo != null) VentanaDialogo(e)
+                // Origami con dos pantallas: las preguntas (texto) van en la de arriba.
+                val dondeDialogo = if (origami && !e.unaPantalla && e.sesion == null) rol == Rol.SUPERIOR else delEstante
+                if ((if (tienda) !arribaFisica || rol == Rol.UNICA else dondeDialogo) && e.dialogo != null) VentanaDialogo(e)
                 // En modo una pantalla, la de abajo no muestra la animación.
                 val sinIntro = rol == Rol.INFERIOR && rolIntro == Rol.INFERIOR && e.unaPantalla
                 // Origami tiene su propia introducción (OrigamiIntro): la animación de entrada vieja ya no se muestra.

@@ -74,12 +74,13 @@ fun PanelTuAno(e: Estado, miPantalla: Int) {
                 }
                 .padding(horizontal = esc.d(if (esc.angosta) 12 else 40), vertical = esc.d(if (esc.angosta) 12 else 26)),
         ) {
-            val forma = RoundedCornerShape(esc.d(28))
+            val origami = cl.nikalbazu.diptico.estado.origamiUI()
+            val forma = if (origami) formaHoja(0.008f) else RoundedCornerShape(esc.d(28))
             Box(
                 Modifier.fillMaxSize().clip(forma)
                     .background(if (cl.nikalbazu.diptico.estado.origamiUI()) Brush.linearGradient(listOf(Color(0xFFF1E7D8), Color(0xFFE6DAC8))) else Brush.linearGradient(listOf(Color(0xF0171A32), Color(0xF00C0D1A))))
-                    .background(Brush.radialGradient(listOf(color.copy(alpha = 0.28f), Color.Transparent), center = Offset(0f, 0f), radius = 1100f))
-                    .border(esc.d(1.5f), color.copy(alpha = 0.55f), forma)
+                    .then(if (origami) Modifier else Modifier.background(Brush.radialGradient(listOf(color.copy(alpha = 0.28f), Color.Transparent), center = Offset(0f, 0f), radius = 1100f))
+                        .border(esc.d(1.5f), color.copy(alpha = 0.55f), forma))
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
                     .testTag("panel-tu-ano"),
             ) { ContenidoTuAno(e, color) }

@@ -46,6 +46,7 @@ import cl.nikalbazu.diptico.estado.Estado
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VentanaDialogo(e: Estado) {
+    if (cl.nikalbazu.diptico.estado.origamiUI()) { DialogoOrigami(e); return }
     val d = e.dialogo ?: return
     val p = LocalPaleta.current
     val esc = LocalEscala.current

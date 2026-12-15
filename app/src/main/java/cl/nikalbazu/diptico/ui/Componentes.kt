@@ -298,6 +298,7 @@ fun Modifier.sinCerrar(): Modifier = this.clickable(interactionSource = MutableI
 
 @Composable
 fun Aviso(texto: String?, modifier: Modifier, abajo: Float = 70f) {
+    if (cl.nikalbazu.diptico.estado.origamiUI()) { AvisoOrigami(texto, modifier, abajo); return }
     val esc = LocalEscala.current
     AnimatedVisibility(
         visible = texto != null,
