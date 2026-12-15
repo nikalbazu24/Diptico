@@ -137,7 +137,7 @@ private fun LecturaTiempo(e: Estado, estadisticas: Boolean) {
         Detalle("en ${jugados.size} juegos · $sesiones partidas", 14f, lineas = 1)
         Spacer(Modifier.height(esc.d(14)))
         if (porConsola.isEmpty()) {
-            Detalle("Cuando juegues con Díptico, aquí verás tus horas por consola.", 14f)
+            Detalle("Cuando juegues con Origami, aquí verás tus horas por consola.", 14f)
         } else {
             val max = porConsola.first().value.coerceAtLeast(1L)
             porConsola.take(if (estadisticas) 5 else 4).forEach { (id, t) ->

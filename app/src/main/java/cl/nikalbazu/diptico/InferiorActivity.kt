@@ -54,7 +54,7 @@ class InferiorActivity : BaseActivity() {
                 e.unaPantalla -> Lienzo(true, Modifier.fillMaxSize(), t) {
                     Box(Modifier.fillMaxSize().background(Color.Black)) {
                         Texto(
-                            "Díptico está en modo una pantalla · cámbialo en el menú", 12f, color = Color(0xFF2A2838),
+                            "Origami está en modo una pantalla · cámbialo en el menú", 12f, color = Color(0xFF2A2838),
                             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = LocalEscala.current.d(16)),
                         )
                     }

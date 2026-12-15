@@ -152,7 +152,10 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 // Teclado de Díptico: en la pantalla contraria a la del texto.
                 AnimatedVisibility(
                     visible = e.conTeclado && if (s != null && e.textoPara in setOf("asistente", "bisa_paso") && e.panel == Panel.CLAVE)
-                        companeraLibre else (rol == Rol.SUPERIOR || rol == Rol.UNICA),
+                        companeraLibre
+                    // Origami con dos pantallas: el texto se lee arriba y el teclado va abajo, donde están los pulgares.
+                    else if (origami && !e.unaPantalla && s == null) rol == Rol.INFERIOR
+                    else (rol == Rol.SUPERIOR || rol == Rol.UNICA),
                     enter = fadeIn(tween(200)) + androidx.compose.animation.slideInVertically(tween(300)) { it / 3 },
                     exit = fadeOut(tween(160)),
                 ) { TecladoDiptico(e) }

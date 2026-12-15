@@ -192,7 +192,7 @@ internal fun Diptico.opcionesTemas(e: Estado): List<Opcion> {
         1.coerceAtMost(lista.size),
         Opcion(
             "Mis colores", "Toda la interfaz", Icono.PALETA,
-            "Elige tú el color principal, el secundario, los detalles, el fondo y las letras de todo Díptico.",
+            "Elige tú el color principal, el secundario, los detalles, el fondo y las letras de todo Origami.",
         ) { abrirGaleria("colores") },
     )
     // La tienda nueva: Nuevos, Remasterizados, Widgets, Incluidos, Calendario, Exclusivos, Mis temas y Clásicos.

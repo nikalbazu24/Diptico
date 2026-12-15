@@ -91,7 +91,7 @@ internal fun Diptico.cajaDesdeImagen(clave: String, uri: Uri) {
         if (!CajasComunidad.disponible) { avisar("¡Caja lista! DIPPO usó $queArmo"); return@launch }
         mostrarDialogo(Dialogo(
             "compartir-caja", "¡Caja de ${j.titulo} lista!",
-            "DIPPO usó $queArmo. ¿La compartes con la comunidad de Díptico? Así a quien tenga este juego le aparece sola.",
+            "DIPPO usó $queArmo. ¿La compartes con la comunidad de Origami? Así a quien tenga este juego le aparece sola.",
             Icono.PORTADA, si = "Compartir", no = "Solo para mí",
         )) {
             scope.launch {

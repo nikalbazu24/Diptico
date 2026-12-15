@@ -766,16 +766,16 @@ private fun BoxScope.ActividadOrigami(e: Estado, v: OrigamiVista, sv: OrigamiSec
         OT("MÁS JUGADOS", 19f, color = Color(0xFFBDB3A5), fam = "mono", espaciado = 3f)
         val top = remember(e.datos) { OrigamiSec.masJugadoTotal(e) }
         val max = (top.firstOrNull()?.second ?: 1L).coerceAtLeast(1L)
-        Column(Modifier.padding(top = esc.d(16)), verticalArrangement = Arrangement.spacedBy(esc.d(14))) {
+        Column(Modifier.padding(top = esc.d(16)), verticalArrangement = Arrangement.spacedBy(esc.d(10))) {
             if (top.isEmpty()) OT("Aún no juegas desde Origami.", 24f, color = Color(0xFFD6CCBD), fam = "texto")
             top.forEach { (j, s) ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
-                    Box(Modifier.size(esc.d(44), esc.d(56)).clip(RoundedCornerShape(esc.d(4)))) { CaratulaOrigami(j, Modifier.fillMaxSize()) }
+                    Box(Modifier.size(esc.d(54), esc.d(72)).clip(RoundedCornerShape(esc.d(4)))) { CaratulaOrigami(j, Modifier.fillMaxSize()) }
                     Column(Modifier.weight(1f)) {
-                        OT(j.titulo, 17f, peso = FontWeight.SemiBold, traducir = false)
-                        Box(Modifier.padding(top = esc.d(6)).fillMaxWidth(s.toFloat() / max).height(esc.d(6)).clip(CircleShape).background(OrigamiColor.naranja))
+                        OT(j.titulo, 24f, peso = FontWeight.SemiBold, lineas = 1, traducir = false)
+                        Box(Modifier.padding(top = esc.d(6)).fillMaxWidth(s.toFloat() / max).height(esc.d(8)).clip(CircleShape).background(OrigamiColor.naranja))
                     }
-                    OT(horasO(s), 14f, color = Color(0xFFD6CCBD), fam = "mono", traducir = false)
+                    OT(horasO(s), 20f, color = Color(0xFFD6CCBD), fam = "mono", traducir = false)
                 }
             }
         }
@@ -789,11 +789,11 @@ private fun BoxScope.ActividadOrigami(e: Estado, v: OrigamiVista, sv: OrigamiSec
             if (l.isEmpty()) OT("Sin datos todavía.", 24f, color = Color(0xFFD6CCBD), fam = "texto")
             l.forEach { (c, s) ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
-                    OT(c.nombre, 17f, peso = FontWeight.Bold, traducir = false, modifier = Modifier.width(esc.d(110)))
-                    Box(Modifier.weight(1f).height(esc.d(14))) {
+                    OT(c.nombre, 24f, peso = FontWeight.Bold, lineas = 1, traducir = false, modifier = Modifier.width(esc.d(150)))
+                    Box(Modifier.weight(1f).height(esc.d(20))) {
                         Box(Modifier.fillMaxWidth(s.toFloat() / max).fillMaxHeight().clip(CircleShape).background(c.color))
                     }
-                    OT(horasO(s), 15f, color = Color(0xFFD6CCBD), fam = "mono", traducir = false, modifier = Modifier.width(esc.d(90)))
+                    OT(horasO(s), 21f, color = Color(0xFFD6CCBD), fam = "mono", traducir = false, modifier = Modifier.width(esc.d(120)))
                 }
             }
         }
@@ -801,14 +801,14 @@ private fun BoxScope.ActividadOrigami(e: Estado, v: OrigamiVista, sv: OrigamiSec
     // 4 · Últimas partidas
     BloqueO(4, sv.act, foco, x0 + col1 + col2 / 2 + 24f, fila2, anchoTotal - col1 - col2 / 2 - 24f, altoF2) {
         OT("ÚLTIMAS PARTIDAS", 19f, color = Color(0xFFBDB3A5), fam = "mono", espaciado = 3f)
-        Column(Modifier.padding(top = esc.d(14)), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+        Column(Modifier.padding(top = esc.d(14)), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
             val l = a?.ultimas.orEmpty()
             if (l.isEmpty()) OT("Cuando juegues, aquí queda cada partida.", 24f, color = Color(0xFFD6CCBD), fam = "texto")
             l.forEach { f ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
-                    OT(diaCortoO(f.fecha), 15f, color = OrigamiColor.naranja, fam = "mono", traducir = false, modifier = Modifier.width(esc.d(120)))
-                    OT(e.juegosPorClave[f.clave]?.titulo ?: "Juego que ya no está", 18f, peso = FontWeight.SemiBold, traducir = false, modifier = Modifier.weight(1f))
-                    OT(horasO(f.segundos), 15f, color = Color(0xFFD6CCBD), fam = "mono", traducir = false)
+                    OT(diaCortoO(f.fecha), 20f, color = OrigamiColor.naranja, fam = "mono", traducir = false, modifier = Modifier.width(esc.d(140)))
+                    OT(e.juegosPorClave[f.clave]?.titulo ?: "Juego que ya no está", 24f, peso = FontWeight.SemiBold, lineas = 1, traducir = false, modifier = Modifier.weight(1f))
+                    OT(horasO(f.segundos), 21f, color = Color(0xFFD6CCBD), fam = "mono", traducir = false)
                 }
             }
         }
@@ -1057,9 +1057,10 @@ private fun BoxScope.SistemaEscenario(e: Estado, v: OrigamiVista, sv: OrigamiSec
     val x = if (doble) 150f else 372f
     val y = if (doble) 120f else 70f
     Column(Modifier.offset(esc.d(x), esc.d(y)).width(esc.d(if (doble) 1560 else 860))) {
-        KickerO("Sistema · ${sv.sis + 1} de ${fichas.size}" + (sub?.let { " · ${it.titulo}" } ?: ""), px = if (doble) 22f else 17f)
-        OTItalica((sub?.titulo ?: s.titulo).uppercase(), if (doble) 80f else 58f, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(14)))
-        OT(sub?.ayuda?.ifBlank { null } ?: s.ayuda, if (doble) 26f else 18f, color = Color(0xFFBDB3A5), fam = "texto", lineas = 2, modifier = Modifier.padding(top = esc.d(8)))
+        KickerO(if (sv.sisOtra.isNotEmpty()) "Sistema · B para volver" else "Sistema · ${sv.sis + 1} de ${fichas.size}" + (sub?.let { " · ${it.titulo}" } ?: ""), px = if (doble) 22f else 17f)
+        val otra = sv.sisOtra.takeIf { it.isNotEmpty() }?.let { runCatching { Seccion.valueOf(it) }.getOrNull() }
+        OTItalica((sub?.titulo ?: otra?.titulo ?: s.titulo).uppercase(), if (doble) 80f else 58f, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(14)))
+        OT(sub?.ayuda?.ifBlank { null } ?: otra?.ayuda ?: s.ayuda, if (doble) 26f else 18f, color = Color(0xFFBDB3A5), fam = "texto", lineas = 2, modifier = Modifier.padding(top = esc.d(8)))
         val st = rememberLazyListState()
         LaunchedEffect(enf) { if (enf >= 0) st.animateScrollToItem((enf - 2).coerceAtLeast(0)) }
         LazyColumn(Modifier.padding(top = esc.d(16)).fillMaxWidth().height(esc.d(if (doble) 640 else 340)).clipToBounds(), state = st,

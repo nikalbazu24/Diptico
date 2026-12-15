@@ -16,8 +16,8 @@ internal fun Diptico.avisarFirmaDistinta() {
     mostrarDialogo(
         Dialogo(
             "firma_distinta", "Esta copia no se puede actualizar sola",
-            "La Díptico que tienes instalada está firmada distinto a la oficial (por ejemplo, una copia de prueba), y Android " +
-                "no deja instalar la oficial encima. Haz un respaldo (Ajustes › Respaldo), desinstala Díptico e instala la versión " +
+            "La Origami que tienes instalada está firmada distinto a la oficial (por ejemplo, una copia de prueba), y Android " +
+                "no deja instalar la oficial encima. Haz un respaldo (Ajustes › Respaldo), desinstala Origami e instala la versión " +
                 "nueva desde la página de GitHub. Desde ahí se actualizará sola.",
             Icono.INFO, si = "Abrir la página", no = "Ahora no",
         ),
@@ -45,7 +45,7 @@ internal fun Diptico.explicarInstalacionFallida(estadoAndroid: Int, motivo: Stri
         PackageInstaller.STATUS_FAILURE_ABORTED -> "Se canceló la instalación. Vuelve a elegir Descargar cuando quieras"
         PackageInstaller.STATUS_FAILURE_STORAGE -> "No hay espacio para instalar la actualización. Libera espacio y vuelve a intentarlo"
         PackageInstaller.STATUS_FAILURE_INVALID -> "La actualización bajó dañada. Vuelve a intentarlo"
-        PackageInstaller.STATUS_FAILURE_BLOCKED -> "Android bloqueó la instalación. Revisa que Díptico pueda instalar apps"
+        PackageInstaller.STATUS_FAILURE_BLOCKED -> "Android bloqueó la instalación. Revisa que Origami pueda instalar apps"
         else -> "No se pudo instalar la actualización" + (m.takeIf { it.isNotBlank() }?.let { ": $it" } ?: "")
     })
 }

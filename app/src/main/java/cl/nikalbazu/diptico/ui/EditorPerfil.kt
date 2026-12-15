@@ -115,7 +115,7 @@ private fun Editor(e: Estado, ed: EdicionPerfil) {
                     TarjetaFoto(ed, acento, conDiscord)
                     EtiquetaEd("PERSONAJES")
                     Personajes(ed, acento)
-                    if (!esc.angosta) Texto("Personajes originales de Díptico. Pronto habrá más.", 10.5f, color = Suave, familia = Nunito, lineas = 2)
+                    if (!esc.angosta) Texto("Personajes originales de Origami. Pronto habrá más.", 10.5f, color = Suave, familia = Nunito, lineas = 2)
                 }
                 // Derecha: datos, color y privacidad (se desliza sola hasta lo que eliges).
                 Derecha(e, ed, acento, Modifier.weight(1.08f))

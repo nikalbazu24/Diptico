@@ -68,6 +68,8 @@ fun Diptico.abrirPaso() {
 
 
 fun Diptico.abrirMenu(seccion: Seccion? = null) {
+    // En Origami los ajustes viven en Sistema: nunca se abre el menú de antes.
+    if (origamiUI()) { OrigamiSec.abrirEnSistema(seccion); return }
     if (estado.value.panel != Panel.MENU) Sonidos.abrir()
     actualizar {
         it.copy(

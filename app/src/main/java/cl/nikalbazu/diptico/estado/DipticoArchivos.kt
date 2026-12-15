@@ -92,7 +92,7 @@ internal fun Diptico.abrirCopiasPartida(clave: String) {
                     Icono.COPIAR, si = "Restaurar", no = "Cancelar")) { restaurarPartida(c) }
             }
         } + if (estado.value.extra.carpetasPartidas.isEmpty()) listOf(ItemGaleria("auto-carpeta", "Respaldar solo al terminar de jugar",
-            "Elige la carpeta donde tu emulador guarda las partidas y Díptico las copia sola.", false) { pedirCarpeta?.invoke(Carpeta.PARTIDAS) }) else emptyList()
+            "Elige la carpeta donde tu emulador guarda las partidas y Origami las copia sola.", false) { pedirCarpeta?.invoke(Carpeta.PARTIDAS) }) else emptyList()
         opcionesCopiasPartida = automaticas + listOf(ItemGaleria("copia-nueva", "Guardar copia .srm",
             "Selecciona un guardado. Se conservan las últimas tres copias.", false) { pedirArchivoPara("partida-srm:$clave", "*/*") }) +
             copias.mapIndexed { i, archivo ->

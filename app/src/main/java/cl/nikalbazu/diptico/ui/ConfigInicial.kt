@@ -59,9 +59,9 @@ import androidx.compose.ui.unit.dp
 private data class DichoPaso(val texto: String, val nota: String, val cara: CaraDippo)
 
 private fun dichoDe(e: Estado): DichoPaso = when (e.pasoTuto) {
-    PasoTuto.PANTALLAS -> DichoPaso("Veo que tu consola tiene dos pantallas. ¿Cómo quieres usar Díptico?",
+    PasoTuto.PANTALLAS -> DichoPaso("Veo que tu consola tiene dos pantallas. ¿Cómo quieres usar Origami?",
         "Si hoy eliges dos y mañana prefieres una sola, se cambia en Ajustes › Pantallas › Modo de pantallas.", CaraDippo.NORMAL)
-    PasoTuto.BIENVENIDA -> DichoPaso("¡Hola! Soy DIPPO, el que vive en tu Díptico. ¿Cómo te llamo?",
+    PasoTuto.BIENVENIDA -> DichoPaso("¡Hola! Soy DIPPO, el que vive en tu Origami. ¿Cómo te llamo?",
         "Tu nombre y tu personaje salen en tu perfil y en el saludo de cada día.", CaraDippo.FELIZ)
     PasoTuto.CARPETA -> when {
         e.escaneando -> DichoPaso("Buscando tus juegos… ya casi.", "Reconozco cada consola por el nombre de su carpeta.", CaraDippo.PENSANDO)

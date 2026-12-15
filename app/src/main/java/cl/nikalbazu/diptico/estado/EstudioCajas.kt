@@ -87,7 +87,7 @@ object EstudioCajas {
         if (valor == null) return when (cara) { 0 -> "La portada"; 3 -> "Disco genérico"; else -> "Lo arma DIPPO" }
         return when (g?.origen) {
             "propia" -> "Tu imagen"
-            "comunidad" -> "Comunidad Díptico"
+            "comunidad" -> "Comunidad Origami"
             "internet" -> "ScreenScraper o TheGamesDB"
             else -> "Guardada en el equipo"
         }
@@ -196,11 +196,11 @@ fun Diptico.usarEstudio(sel: Int = estado.value.extra.cajaSel) {
 
 /** Vuelve una cara a la de Díptico (portada o la que arma DIPPO). La imagen solo se borra si nadie más la usa. */
 fun Diptico.restaurarCara(clave: String, cara: Int) {
-    val g = estado.value.extra.caras[clave] ?: run { avisar("Esa cara ya es la de Díptico"); return }
+    val g = estado.value.extra.caras[clave] ?: run { avisar("Esa cara ya es la de Origami"); return }
     val nuevo = when (cara) { 0 -> g.copy(frente = null); 1 -> g.copy(lomo = null); 2 -> g.copy(reverso = null); else -> g.copy(disco = null) }
     guardarCaras(clave, if (!nuevo.tiene && !nuevo.conEstilo) null else nuevo)
     scope.launch(Dispatchers.IO) { CajasLocales.borrarSinUso(app, g, estado.value.extra.caras.values) }
-    avisar("Listo: el ${EstudioCajas.CARAS[cara].lowercase()} volvió al de Díptico")
+    avisar("Listo: el ${EstudioCajas.CARAS[cara].lowercase()} volvió al de Origami")
 }
 
 /** Una cara desde una imagen del equipo: se guarda reducida en los archivos de Díptico y la caja pasa a ser tuya. */

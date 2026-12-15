@@ -310,7 +310,7 @@ fun Diptico.copiar(cortar: Boolean) {
     val sel = seleccion(e)
     val texto = if (sel.isEmpty()) e.borrador else e.borrador.substring(sel.first, sel.last + 1)
     if (texto.isEmpty()) { avisar("No hay nada que copiar"); return }
-    try { portapapeles()?.setPrimaryClip(android.content.ClipData.newPlainText("Díptico", texto)) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
+    try { portapapeles()?.setPrimaryClip(android.content.ClipData.newPlainText("Origami", texto)) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     if (cortar) {
         if (sel.isEmpty()) { cambiarBorrador(""); actualizar { it.copy(cursor = -1, ancla = null) } } else borrarLetra()
     } else {

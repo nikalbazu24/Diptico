@@ -55,8 +55,8 @@ internal object CentroBisa {
         val s = c.consola
         val texto = when {
             s?.sinEmulador == true -> "${j.titulo} se abre como una app de Android. Sus controles y partidas se configuran dentro del juego. Puedes revisar si sigue instalado en el cajón de apps."
-            s?.dosPantallas == true -> "${s.bonito} usa las dos pantallas en Díptico. Configura el mando y la pantalla táctil en el emulador. Si tienes permiso de superposición, puedes abrir mi burbuja desde el aviso de partida."
-            s?.id == Consolas.RPGMAKER -> "Los fan games de RPG Maker y Pokémon Essentials se abren con Navia XP. La primera vez agrega el juego en Navia XP (Agregar juego › la carpeta con Game.ini); desde ahí Díptico lo abre directo. Si falla, revisa que Navia XP tenga acceso a todos los archivos. En la ficha de Díptico puedes guardar tus notas y el mapa."
+            s?.dosPantallas == true -> "${s.bonito} usa las dos pantallas en Origami. Configura el mando y la pantalla táctil en el emulador. Si tienes permiso de superposición, puedes abrir mi burbuja desde el aviso de partida."
+            s?.id == Consolas.RPGMAKER -> "Los fan games de RPG Maker y Pokémon Essentials se abren con Navia XP. La primera vez agrega el juego en Navia XP (Agregar juego › la carpeta con Game.ini); desde ahí Origami lo abre directo. Si falla, revisa que Navia XP tenga acceso a todos los archivos. En la ficha de Origami puedes guardar tus notas y el mapa."
             j.tipo == "m3u" || j.variantes.isNotEmpty() -> "Este juego tiene una lista de discos o archivos alternativos. Antes de jugar puedes elegir el archivo en Opciones del juego › Versión del juego. El emulador decide cómo leer sus discos y guardados."
             else -> "Para ${s?.bonito ?: j.consolaId}, revisa el emulador asignado al juego y la carpeta de archivos. Si el emulador pide una BIOS, configúrala dentro de él. Los botones de guardar estado dependen del emulador y su configuración."
         }
@@ -237,7 +237,7 @@ internal object CentroBisa {
             if (!c.jugando) {
                 if (conIA) add(AccionChat("preguntar", "Elige por mí un juego de mi biblioteca que me pueda gustar hoy, dime por qué en una línea y dame el botón para jugarlo.", "Sorpréndeme"))
                 add(AccionChat("preguntar", "Quiero algo corto para 20 minutos", "Algo corto"))
-                if (conIA) add(AccionChat("preguntar", "Elige un tema de Díptico que combine con hoy y dame el botón para ponerlo.", "Un tema para hoy"))
+                if (conIA) add(AccionChat("preguntar", "Elige un tema de Origami que combine con hoy y dame el botón para ponerlo.", "Un tema para hoy"))
                 add(AccionChat("bisa_logros_dippo", "", "Mis logros"))
             }
         }

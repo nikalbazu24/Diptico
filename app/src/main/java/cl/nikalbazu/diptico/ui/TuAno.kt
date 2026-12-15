@@ -224,7 +224,7 @@ private fun Nota(r: TuAno.Resumen) {
             Detalle("Cuento tus partidas del año desde", 12f, color = TextoSuave, lineas = 2)
             Texto(fecha, 12f, color = TextoSuave, lineas = 1, traducir = false)
         }
-    } else Detalle("Todavía no hay partidas anotadas este año. Desde ahora Díptico las va contando.", 12f, color = TextoSuave, lineas = 2)
+    } else Detalle("Todavía no hay partidas anotadas este año. Desde ahora Origami las va contando.", 12f, color = TextoSuave, lineas = 2)
 }
 
 /** Una tarjetita con un título, un valor grande y, si hace falta, una línea de abajo. */

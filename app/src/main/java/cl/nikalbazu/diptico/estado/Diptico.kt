@@ -597,8 +597,8 @@ object Diptico {
         cuandoHayaLugar("falla") {
             mostrarDialogo(
                 Dialogo(
-                    "falla", "Díptico se cerró de golpe",
-                    "La última vez Díptico se cerró solo. Puedes contar qué pasó y enviar el reporte al equipo de Díptico.",
+                    "falla", "Origami se cerró de golpe",
+                    "La última vez Origami se cerró solo. Puedes contar qué pasó y enviar el reporte al equipo de Origami.",
                     Icono.INFO, si = "Preparar reporte", no = "Ahora no",
                 ),
                 // «Ahora no» descarta el aviso: no vuelve a salir en cada arranque por la misma caída.
@@ -629,8 +629,8 @@ object Diptico {
             return
         }
         mostrarDialogo(Dialogo(
-            "enviar_reporte", "¿Enviar el reporte a Díptico?",
-            "Se enviarán tu descripción, la versión, el equipo y el diagnóstico técnico al equipo de Díptico.",
+            "enviar_reporte", "¿Enviar el reporte a Origami?",
+            "Se enviarán tu descripción, la versión, el equipo y el diagnóstico técnico al equipo de Origami.",
             Icono.INFO, si = "Enviar", no = "Volver",
         )) {
             enviandoReporte = true
@@ -658,7 +658,7 @@ object Diptico {
             "$motivo Puedes copiar el diagnóstico y guardarlo para compartirlo después.",
             Icono.INFO, si = "Copiar", no = "Volver",
         )) {
-            portapapeles()?.setPrimaryClip(android.content.ClipData.newPlainText("Reporte de Díptico", Fallas.textoReporte(reporte)))
+            portapapeles()?.setPrimaryClip(android.content.ClipData.newPlainText("Reporte de Origami", Fallas.textoReporte(reporte)))
             avisar("Reporte copiado")
         }
     }
@@ -676,7 +676,7 @@ object Diptico {
     var pedirSerInicio: (() -> Unit)? = null
 
     fun hacerInicio() {
-        if (Inicio.esPredeterminado(app)) { actualizar { it.copy(esInicio = true) }; avisar("Díptico ya es tu pantalla de inicio ✓"); return }
+        if (Inicio.esPredeterminado(app)) { actualizar { it.copy(esInicio = true) }; avisar("Origami ya es tu pantalla de inicio ✓"); return }
         pedirSerInicio?.invoke() ?: abrirIntent(Intent(android.provider.Settings.ACTION_HOME_SETTINGS), "No pude abrir los ajustes de inicio")
     }
 
@@ -923,8 +923,8 @@ object Diptico {
             // Android cierra y vuelve a abrir la app al cambiar el inicio: se avisa antes para que no parezca una caída.
             mostrarDialogo(
                 Dialogo(
-                    "ser-inicio", "¿Díptico como tu inicio?",
-                    "Así el botón Inicio siempre te trae aquí. Al aceptarlo, Android cierra Díptico un segundo y lo vuelve a abrir solo: no es una falla.",
+                    "ser-inicio", "¿Origami como tu inicio?",
+                    "Así el botón Inicio siempre te trae aquí. Al aceptarlo, Android cierra Origami un segundo y lo vuelve a abrir solo: no es una falla.",
                     Icono.APPS, si = "Sí, hacerlo", no = "Ahora no",
                 ),
             ) {
@@ -941,7 +941,7 @@ object Diptico {
         if (System.currentTimeMillis() - t > 10 * 60_000L) return
         scope.launch {
             delay(1200)
-            if (Inicio.esPredeterminado(app)) avisar("¡Listo! Díptico es tu inicio: el botón Inicio siempre te trae aquí")
+            if (Inicio.esPredeterminado(app)) avisar("¡Listo! Origami es tu inicio: el botón Inicio siempre te trae aquí")
         }
     }
 
@@ -1111,7 +1111,7 @@ object Diptico {
             .filter { it.value.ultimo > 0 && e.juegos.any { j -> j.clave == it.key } }
             .maxByOrNull { it.value.ultimo }?.key
         if (ultimo == null) {
-            avisar("Todavía no has jugado nada con Díptico")
+            avisar("Todavía no has jugado nada con Origami")
             return
         }
         actualizar { it.copy(consolaSel = "todo", juegoSel = ultimo) }
@@ -1249,7 +1249,7 @@ object Diptico {
         if (url.isBlank()) return
         val quien = e.nombre.ifBlank { "Alguien" }
         val titulo = when {
-            prueba -> "Díptico está conectado a este canal"
+            prueba -> "Origami está conectado a este canal"
             inicio -> "🎮 $quien está jugando ${juego.titulo}"
             else -> "✅ $quien jugó ${juego.titulo}"
         }
@@ -1263,7 +1263,7 @@ object Diptico {
         val color = consola.color.let { (((it.red * 255).toInt() and 0xFF) shl 16) or (((it.green * 255).toInt() and 0xFF) shl 8) or ((it.blue * 255).toInt() and 0xFF) }
         scope.launch {
             val imagen = withContext(Dispatchers.IO) { Discord.portada(app, juego.portada) }
-            val error = Discord.enviar(url, Discord.tarjeta(titulo, detalle, color, imagen != null, "Desde Díptico en ${android.os.Build.MODEL}"), imagen)
+            val error = Discord.enviar(url, Discord.tarjeta(titulo, detalle, color, imagen != null, "Desde Origami en ${android.os.Build.MODEL}"), imagen)
             if (prueba) avisar(error ?: "Listo: mira tu canal de Discord")
         }
     }
@@ -1282,21 +1282,21 @@ object Diptico {
         val x = e.extra
         if (x.discordUsuario.isNotBlank()) {
             add(Opcion("Tu cuenta de Discord", x.discordUsuario + " ✓", Icono.MUNDO,
-                "Díptico está conectado a tu cuenta: tus amigos aparecen en el botón de Discord de la barra.",
+                "Origami está conectado a tu cuenta: tus amigos aparecen en el botón de Discord de la barra.",
                 grupo = "Discord") { abrirAmigos(0) })
             if (SocialDiscord.disponible) add(Opcion("Mostrar «Jugando a…» en Discord", if (x.discordPresencia) "Sí" else "No", Icono.JUGAR,
-                "Tu perfil de Discord muestra el juego que abriste en Díptico, la consola y cuánto llevas.", grupo = "Discord") {
+                "Tu perfil de Discord muestra el juego que abriste en Origami, la consola y cuánto llevas.", grupo = "Discord") {
                 val v = !estado.value.extra.discordPresencia
                 almacen.guardarBool("discordPresencia", v); actualizar { it.copy(extra = it.extra.copy(discordPresencia = v)) }
                 if (!v) SocialDiscord.sinJuego()
             })
-            add(Opcion("Cerrar sesión de Discord", "", Icono.BORRAR, "Díptico olvida tu cuenta de Discord en esta consola.", grupo = "Discord") { salirDiscord() })
+            add(Opcion("Cerrar sesión de Discord", "", Icono.BORRAR, "Origami olvida tu cuenta de Discord en esta consola.", grupo = "Discord") { salirDiscord() })
         } else {
             add(Opcion("Iniciar sesión con Discord", "Con un código QR", Icono.MUNDO,
                 "Aparece un código QR: escanéalo con tu teléfono y aprueba en Discord. O entra a discord.com/activate y escribe el código. Nunca escribes tu contraseña en la consola.",
                 grupo = "Discord") { iniciarDiscord() })
             if (SocialDiscord.disponible) add(Opcion("Iniciar sesión en esta consola", "Abre Discord", Icono.MUNDO,
-                "Se abre la app de Discord (o el navegador) en esta pantalla: tocas «Autorizar» y vuelves solo a Díptico.",
+                "Se abre la app de Discord (o el navegador) en esta pantalla: tocas «Autorizar» y vuelves solo a Origami.",
                 grupo = "Discord") { conectarDiscordAqui() })
         }
         // Ya no hace falta con «Public Client»; queda a mano solo para quien la había puesto.
@@ -1306,8 +1306,8 @@ object Diptico {
             grupo = "Discord") { abrirTexto("discord_secreto", "") })
         // Viene lista con la app; solo se muestra si falta o si alguien puso la suya.
         if (cl.nikalbazu.diptico.BuildConfig.DISCORD_APP.isBlank() || x.discordApp.isNotBlank())
-        add(Opcion("App de Díptico en Discord", appDiscord().ifBlank { "Falta" }, Icono.CLAVE,
-            "El Application ID de Díptico en discord.com/developers (con «Public Client» activado). Viene listo; cámbialo solo si usas tu propia app.",
+        add(Opcion("App de Origami en Discord", appDiscord().ifBlank { "Falta" }, Icono.CLAVE,
+            "El Application ID de Origami en discord.com/developers (con «Public Client» activado). Viene listo; cámbialo solo si usas tu propia app.",
             grupo = "Discord") { abrirTexto("discord_app", estado.value.extra.discordApp) })
         val conectado = x.discordWebhook.isNotBlank()
         add(Opcion(
@@ -1327,7 +1327,7 @@ object Diptico {
             almacen.guardarBool("discordTerminar", v); actualizar { it.copy(extra = it.extra.copy(discordTerminar = v)) }
         })
         add(Opcion("Mandar una prueba", "", Icono.CHISPA, "Publica una tarjeta de prueba en tu canal para ver que todo funciona.", grupo = "Discord") { probarDiscord() })
-        add(Opcion("Quitar el canal", "", Icono.BORRAR, "Olvida el enlace: Díptico deja de publicar en tu canal.", grupo = "Discord") {
+        add(Opcion("Quitar el canal", "", Icono.BORRAR, "Olvida el enlace: Origami deja de publicar en tu canal.", grupo = "Discord") {
             almacen.guardarTexto("discordWebhook", ""); actualizar { it.copy(extra = it.extra.copy(discordWebhook = "")) }
             avisar("Canal de Discord quitado")
         })
@@ -1343,7 +1343,7 @@ object Diptico {
         val app = appDiscord()
         if (app.isBlank()) {
             abrirTexto("discord_app", "")
-            avisar("Primero pega el Application ID de la app de Díptico en Discord")
+            avisar("Primero pega el Application ID de la app de Origami en Discord")
             return
         }
         // Con «Public Client» activado no hace falta la clave secreta; si alguien la puso, se usa.
@@ -1689,7 +1689,7 @@ object Diptico {
             ItemGaleria("orden", "Ordenar juegos", nombreOrden(e.orden), false) { abrirGaleria("orden") },
         )
         if (e.galeria == "personajes") return PERSONAJES.map { (id, nombre) ->
-            ItemGaleria(id, nombre, "Un amigo de Díptico", id == e.extra.perfil.personaje && e.extra.perfil.foto.isBlank()) {
+            ItemGaleria(id, nombre, "Un amigo de Origami", id == e.extra.perfil.personaje && e.extra.perfil.foto.isBlank()) {
                 cambiarPerfil { it.copy(personaje = id, foto = "") }
                 avisar("¡Ahora eres $nombre!")
                 cerrarPanel()
@@ -2180,7 +2180,7 @@ object Diptico {
         // Fila de arriba: lo más usado.
         lista += Opcion("Jugar", icono = Icono.JUGAR, ayuda = "Abre el juego con su emulador, en la pantalla que elegiste. También con A.") { cerrarPanel(); jugar() }
         lista += Opcion("Ficha", icono = Icono.TUTORIAL, ayuda = "Todo del juego: de qué trata, tu tiempo, logros, trucos y notas, y para cambiar sus imágenes. También con X.") { abrirFicha() }
-        lista += Opcion("Mi paso", d?.paso?.take(30) ?: "", Icono.LAPIZ, ayuda = "Anota dónde quedaste (texto, voz o un punto en el mapa) para que Díptico te lo recuerde la próxima vez.") { cerrarPanel(); abrirQuedaste() }
+        lista += Opcion("Mi paso", d?.paso?.take(30) ?: "", Icono.LAPIZ, ayuda = "Anota dónde quedaste (texto, voz o un punto en el mapa) para que Origami te lo recuerde la próxima vez.") { cerrarPanel(); abrirQuedaste() }
         lista += Opcion(if (d?.favorito == true) "Favorito ✓" else "Favorito", icono = Icono.CORAZON, ayuda = "Los favoritos se ven primero con el filtro Favoritos y en el widget de favoritos.") { alternarFavorito(juego.clave) }
         lista += Opcion("DIPPO", icono = Icono.BISA, ayuda = "Le pregunta a DIPPO por un buen truco o consejo para este juego.") { abrirAsistente(); preguntar("Dame un buen truco o consejo para ${juego.titulo}.") }
         // Lista de abajo: ajustes de este juego.
@@ -2237,8 +2237,8 @@ object Diptico {
             if (d?.oculto == true) "Vuelve al estante" else "Se ve con el filtro Ocultos", Icono.OCULTAR, ayuda = "Lo saca del estante sin borrar nada. Para verlo de nuevo: filtro Ocultos en Menú › Estante.",
         ) { alternarOculto(juego.clave) }
         lista += Opcion(
-            "Desinstalar", if (juego.uri.scheme == "file") "Quitar de Díptico" else "Borrar de la consola", Icono.BORRAR,
-            "Borra el juego y todo lo suyo (otros discos, carpeta, imágenes y notas de Díptico) sin entrar a los archivos. Tus partidas guardadas se conservan. Pide confirmar dos veces.",
+            "Desinstalar", if (juego.uri.scheme == "file") "Quitar de Origami" else "Borrar de la consola", Icono.BORRAR,
+            "Borra el juego y todo lo suyo (otros discos, carpeta, imágenes y notas de Origami) sin entrar a los archivos. Tus partidas guardadas se conservan. Pide confirmar dos veces.",
         ) { desinstalarJuego() }
         return lista
     }
@@ -2464,7 +2464,7 @@ object Diptico {
     internal fun estilosIconos(): List<String> = listOf("diptico", "insignia", "solido", "contorno", "neon", "pixel", "siglas") + Descargas.PAQUETES.map { it.id }
 
     fun nombreEstiloIconos(s: String) = when (s) {
-        "diptico" -> "Formatos de Díptico"
+        "diptico" -> "Formatos de Origami"
         "siglas" -> "Siglas"
         "insignia" -> "Insignias"
         "contorno" -> "Contornos"
@@ -2481,7 +2481,7 @@ object Diptico {
             estilosIconos().let { l ->
                 opcionLista(
                     "Íconos de consola", Icono.EMULADOR,
-                    "Los íconos de la fila de consolas, del carrusel de sistemas y de la pantalla de arriba. Estilos de Díptico (formatos, insignias, contornos, píxeles o siglas) o paquetes de RetroArch (se descargan una vez).",
+                    "Los íconos de la fila de consolas, del carrusel de sistemas y de la pantalla de arriba. Estilos de Origami (formatos, insignias, contornos, píxeles o siglas) o paquetes de RetroArch (se descargan una vez).",
                     l, l.map(::nombreEstiloIconos), e.estiloIconos,
                 ) { s ->
                     almacen.guardarTexto("estiloIconos", s)
@@ -2785,9 +2785,9 @@ object Diptico {
         },
         Opcion(
             "Cómo se ganan los logros", icono = Icono.INFO,
-            ayuda = "Los logros se ganan jugando en RetroArch (o en otros emuladores compatibles) con tu cuenta iniciada allá: en RetroArch ve a Ajustes › Logros. Díptico te muestra cuáles tienes y cuáles faltan en la ficha de cada juego.",
+            ayuda = "Los logros se ganan jugando en RetroArch (o en otros emuladores compatibles) con tu cuenta iniciada allá: en RetroArch ve a Ajustes › Logros. Origami te muestra cuáles tienes y cuáles faltan en la ficha de cada juego.",
         ) { avisar("En RetroArch: Ajustes › Logros, inicia sesión con tu misma cuenta") },
-        Opcion("Desconectar la cuenta", icono = Icono.BORRAR, apagada = e.usuarioRA.isBlank(), ayuda = "Saca tu cuenta de RetroAchievements de Díptico. Tus logros siguen en la página de RetroAchievements.") {
+        Opcion("Desconectar la cuenta", icono = Icono.BORRAR, apagada = e.usuarioRA.isBlank(), ayuda = "Saca tu cuenta de RetroAchievements de Origami. Tus logros siguen en la página de RetroAchievements.") {
             almacen.guardarTexto("usuarioRA", ""); almacen.guardarTexto("claveRA", "")
             actualizar { it.copy(usuarioRA = "", claveRA = "", perfilRA = null, logrosFicha = null) }
             avisar("Cuenta de RetroAchievements desconectada")
@@ -2861,7 +2861,7 @@ object Diptico {
     }
 
     fun nombrePaqueteSonidos(p: String) = when (p) {
-        "clasico" -> "Clásicos"; "bloques" -> "Bloques"; "retro" -> "Retro (8 bits)"; "burbuja" -> "Burbuja"; else -> "Los del tema"
+        "clasico" -> "Clásicos"; "bloques" -> "Bloques"; "retro" -> "Retro (8 bits)"; "burbuja" -> "Burbuja"; else -> if (origamiUI()) "Papel (Origami)" else "Los del tema"
     }
 
     internal fun cambiarPaqueteSonidos(d: Int) {
@@ -2880,11 +2880,11 @@ object Diptico {
 
     internal val LANZADORES_PC = listOf(
         LanzadorPC("GameHub Lite", listOf("gamehub.lite", "emuready.gamehub.lite"), Regex("gamehub ?lite", RegexOption.IGNORE_CASE),
-            "Juegos de Steam y locales. Díptico los abre directo con su número de Steam."),
+            "Juegos de Steam y locales. Origami los abre directo con su número de Steam."),
         LanzadorPC("GameHub", listOf("com.xiaoji.egggame"), Regex("^gamehub$", RegexOption.IGNORE_CASE),
             "La app de GameSir para juegos de PC. Agrégala a tus Ports para abrirla desde el estante."),
         LanzadorPC("GameNative", listOf("app.gamenative"), Regex("gamenative", RegexOption.IGNORE_CASE),
-            "Steam, Epic, GOG y Amazon. Díptico abre tus juegos de Steam directo con su número."),
+            "Steam, Epic, GOG y Amazon. Origami abre tus juegos de Steam directo con su número."),
         LanzadorPC("Winlator", listOf("com.winlator.cmod", "com.winlator", "com.cmodded.winlator", "com.winlator.vanilla"), Regex("winlator", RegexOption.IGNORE_CASE),
             "Juegos de Windows. En Winlator usa \"Exportar para frontend\" y deja los accesos en la carpeta \"windows\" de tus juegos."),
         LanzadorPC("WinNative", listOf("com.winnative.cmod"), Regex("winnative", RegexOption.IGNORE_CASE),
@@ -2963,14 +2963,14 @@ object Diptico {
 
     internal fun opcionesPC(e: Estado): List<Opcion> = buildList {
         val apps = appsInstaladasRapido()
-        add(Opcion("Agregar un juego de Steam", icono = Icono.BUSCAR, ayuda = "Escribe su nombre: Díptico lo busca en Steam y lo abre con GameNative o GameHub Lite (elige cuál en Emuladores › Valve Steam).") { abrirTexto("pc_steam") })
+        add(Opcion("Agregar un juego de Steam", icono = Icono.BUSCAR, ayuda = "Escribe su nombre: Origami lo busca en Steam y lo abre con GameNative o GameHub Lite (elige cuál en Emuladores › Valve Steam).") { abrirTexto("pc_steam") })
         for (g in e.resultadosSteam) add(Opcion("Agregar: ${g.titulo}", "Steam ${g.id}", Icono.DESCARGA, "Queda en tu estante de Steam, con portada, ficha y tiempo jugado.") {
             if (estado.value.juegosPC.none { it.id == g.id }) guardarJuegosPC(estado.value.juegosPC + g)
             actualizar { it.copy(resultadosSteam = emptyList()) }
             avisar("${g.titulo} agregado a tu estante de Steam")
             descargarFaltantesLuego()
         })
-        for (g in e.juegosPC) add(Opcion(g.titulo, "Quitar", Icono.BORRAR, "Juego de PC agregado desde Díptico (Steam ${g.id}). Elige para quitarlo de tu estante.") {
+        for (g in e.juegosPC) add(Opcion(g.titulo, "Quitar", Icono.BORRAR, "Juego de PC agregado desde Origami (Steam ${g.id}). Elige para quitarlo de tu estante.") {
             guardarJuegosPC(estado.value.juegosPC.filter { it.id != g.id })
             avisar("${g.titulo} quitado")
         })
@@ -3056,19 +3056,19 @@ object Diptico {
         val total = Turbo.memoriaTotalMb(app)
         return listOf(
             Opcion("Modo turbo al jugar", if (e.turbo) "Sí" else "No", Icono.CHISPA,
-                "Antes de abrir cada juego, Díptico libera memoria y se pone en reposo para que el juego tenga toda la consola.") {
+                "Antes de abrir cada juego, Origami libera memoria y se pone en reposo para que el juego tenga toda la consola.") {
                 alternar("turbo", { it.turbo }) { s0, v -> s0.copy(turbo = v) }
             },
             Opcion("Cerrar apps en segundo plano", if (e.turboCerrarApps) "Sí" else "No", Icono.APPS,
                 "Duerme las apps que quedaron abiertas de fondo. Nunca toca emuladores, la música que suena, el teclado ni las apps del sistema.",
                 apagada = !e.turbo) { alternar("turboCerrarApps", { it.turboCerrarApps }) { s0, v -> s0.copy(turboCerrarApps = v) } },
-            Opcion("Díptico en reposo mientras juegas", if (e.turboReposo) "Sí" else "No", Icono.NEGRO,
+            Opcion("Origami en reposo mientras juegas", if (e.turboReposo) "Sí" else "No", Icono.NEGRO,
                 "Sin animaciones, decoraciones ni difuminados mientras el juego está abierto: menos trabajo para la consola.",
                 apagada = !e.turbo) { alternar("turboReposo", { it.turboReposo }) { s0, v -> s0.copy(turboReposo = v) } },
             Opcion("No molestar mientras juegas", if (!Turbo.puedeNoMolestar(app) && e.turboNoMolestar) "Falta permiso" else if (e.turboNoMolestar) "Sí" else "No", Icono.CAMPANA,
                 "Silencia las notificaciones (deja pasar alarmas y prioritarias) y las devuelve como estaban al terminar. Android pide un permiso.",
                 apagada = !e.turbo) {
-                if (!Turbo.puedeNoMolestar(app)) { Turbo.pedirNoMolestar(app); avisar("Activa Díptico en la lista y vuelve") }
+                if (!Turbo.puedeNoMolestar(app)) { Turbo.pedirNoMolestar(app); avisar("Activa Origami en la lista y vuelve") }
                 alternar("turboNoMolestar", { it.turboNoMolestar }) { s0, v -> s0.copy(turboNoMolestar = v) }
             },
             Opcion("Optimizar ahora", e.turboUltimo.ifBlank { "Liberar memoria" }, Icono.DESCARGA, "Hace lo mismo que el turbo, ahora mismo.") { optimizarAhora() },
@@ -3184,7 +3184,7 @@ object Diptico {
         return listOf(
             Opcion(
                 "Cuándo se activa", nombreModo(e.sobremesaModo), Icono.VISTA,
-                "Al conectar la tele, Díptico se acomoda solo. Si tu tele no se detecta, elige \"Siempre\" mientras juegas en ella.",
+                "Al conectar la tele, Origami se acomoda solo. Si tu tele no se detecta, elige \"Siempre\" mientras juegas en ella.",
                 menos = { val v = modos[(modos.indexOf(estado.value.sobremesaModo) - 1).mod(modos.size)]; guardarSobremesa("sobremesaModo", v) { it.copy(sobremesaModo = v) } },
             ) { val v = modos[(modos.indexOf(estado.value.sobremesaModo) + 1).mod(modos.size)]; guardarSobremesa("sobremesaModo", v) { it.copy(sobremesaModo = v) } },
             Opcion(
@@ -3202,7 +3202,7 @@ object Diptico {
             ) { val v = margenes[(margenes.indexOf(estado.value.sobremesaMargen).coerceAtLeast(0) + 1).mod(margenes.size)]; guardarSobremesa("sobremesaMargen", v.toString()) { it.copy(sobremesaMargen = v) } },
             Opcion(
                 "Una sola pantalla en la tele", if (e.sobremesaUna) "Sí" else "No", Icono.UNA,
-                "Todo Díptico en la tele (como en una Odin), y la pantalla de abajo de la consola se apaga.",
+                "Todo Origami en la tele (como en una Odin), y la pantalla de abajo de la consola se apaga.",
             ) { val v = !estado.value.sobremesaUna; almacen.guardarBool("sobremesaUna", v); actualizar { it.copy(sobremesaUna = v) } },
             Opcion(
                 "Todos los efectos en la tele", if (e.sobremesaEfectos) "Sí" else "No", Icono.CHISPA,
@@ -3335,7 +3335,7 @@ object Diptico {
             add(
                 Opcion(
                     "Botón ${b.nombre}", BotonExtra.nombreAccion(b.accion), Icono.MANDO,
-                    "Qué hace ${b.nombre} en Díptico (← → para cambiar). Dentro de un juego el botón es del juego.",
+                    "Qué hace ${b.nombre} en Origami (← → para cambiar). Dentro de un juego el botón es del juego.",
                     menos = { cambiarAccionBoton(i, -1) },
                 ) { cambiarAccionBoton(i, 1) },
             )
@@ -3464,7 +3464,7 @@ object Diptico {
         almacen.guardarTexto("fluidez", f)
         actualizar { it.copy(fluidez = f) }
         aplicarFluidez()
-        if (!silencioso) avisar("Listo: Díptico acomodado para tu ${q.nombre}")
+        if (!silencioso) avisar("Listo: Origami acomodado para tu ${q.nombre}")
     }
 
     // ---------- Más fuentes de imágenes (IGDB, ScreenScraper, RAWG, TheGamesDB) ----------
@@ -3796,8 +3796,8 @@ object Diptico {
             when {
                 v != null -> {
                     if (Actualizador.avisarSiNueva(app, v)) Sonidos.aviso()
-                    if (nuevaParaLaApp || !silencioso) avisar("¡Díptico ${v.nombre} ya está disponible! Menú › Acerca de")
-                    avisoDippo("diptico", "Díptico ${v.nombre} ya está disponible", "Toca para verla y descargarla desde Acerca de.") { abrirActualizacion() }
+                    if (nuevaParaLaApp || !silencioso) avisar("¡Origami ${v.nombre} ya está disponible! Menú › Acerca de")
+                    avisoDippo("diptico", "Origami ${v.nombre} ya está disponible", "Toca para verla y descargarla desde Acerca de.") { abrirActualizacion() }
                 }
                 !silencioso && resultado.isFailure -> avisar("No pude consultar GitHub. Revisa tu conexión.")
                 !silencioso -> avisar("Ya tienes la versión más nueva")
@@ -3818,7 +3818,7 @@ object Diptico {
         if (Actualizador.esCopiaDePrueba()) { avisarFirmaDistinta(); return }
         if (!Actualizador.puedeInstalar(app)) {
             Actualizador.pedirPermisoInstalar(app)
-            avisar("Permite a Díptico instalar apps y vuelve a elegir Descargar")
+            avisar("Permite a Origami instalar apps y vuelve a elegir Descargar")
             return
         }
         actualizar { it.copy(descargaAct = 0f) }
@@ -3849,9 +3849,9 @@ object Diptico {
             add(Opcion("Descargar e instalar ${v.nombre}", valor, Icono.DESCARGA,
                 "La versión nueva se instala encima: tus juegos, portadas y ajustes se quedan. " + v.notas.replace("\n", " · ").take(160)) { descargarActualizacion() })
         } else add(Opcion("Buscar actualizaciones", if (e.buscandoAct) "Buscando…" else "Versión ${Actualizador.numeroActual(app)}", Icono.DESCARGA,
-            "Mira si hay una versión más nueva de Díptico en GitHub.") { buscarActualizacion() })
+            "Mira si hay una versión más nueva de Origami en GitHub.") { buscarActualizacion() })
         add(Opcion("Avisarme de versiones nuevas", if (e.actualizarSolo) "Sí" else "No", Icono.CAMPANA,
-            "Revisa al volver a Díptico y en segundo plano. Android decide cuándo corre la revisión y debe permitir las notificaciones.") {
+            "Revisa al volver a Origami y en segundo plano. Android decide cuándo corre la revisión y debe permitir las notificaciones.") {
             val n = !estado.value.actualizarSolo
             almacen.guardarBool("actualizarSolo", n)
             actualizar { it.copy(actualizarSolo = n) }
@@ -4966,7 +4966,7 @@ object Diptico {
         val f = e.formas[id] ?: FormaCfg()
         fun archivo(que: String, tipo: String = "image/*") = pedirArchivoPara("consola_$que:$id", tipo)
         return portada.map { it.copy(grupo = "Carpeta") } + listOf(
-            Opcion("Nombre", p.nombre ?: "Original", Icono.TITULO, "Cómo se llama esta consola en todo Díptico.") { abrirTexto("consola_nombre", p.nombre ?: "") }.copy(grupo = "Carpeta"),
+            Opcion("Nombre", p.nombre ?: "Original", Icono.TITULO, "Cómo se llama esta consola en todo Origami.") { abrirTexto("consola_nombre", p.nombre ?: "") }.copy(grupo = "Carpeta"),
             Opcion("Nombre o logo", if (id in e.extra.logoConsolas) "Logo" else "Nombre", Icono.ESTRELLA,
                 "Muestra el logo de la consola o su nombre escrito con la fuente del tema.") { alternarLogoConsola(id) }.copy(grupo = "Carpeta"),
             Opcion(

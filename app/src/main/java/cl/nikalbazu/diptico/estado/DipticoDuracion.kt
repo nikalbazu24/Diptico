@@ -203,7 +203,7 @@ fun Diptico.preguntar(texto: String, forzarWeb: Boolean = false) {
     }
     val motor = motorEfectivo(e)
     if (motor == "ninguno" || (motor == "local" && !IALocal.listo(app))) {
-        respuestaBisa(MensajeChat("ia", "Puedo ayudarte con tu biblioteca, tus notas y las funciones de Díptico. Para preguntas abiertas sobre guías o trucos, configura un motor.",
+        respuestaBisa(MensajeChat("ia", "Puedo ayudarte con tu biblioteca, tus notas y las funciones de Origami. Para preguntas abiertas sobre guías o trucos, configura un motor.",
             if (e.sesion == null) listOf(AccionChat("bisa_motor", "", "Configurar motor")) else emptyList()), texto)
         return
     }
@@ -263,7 +263,7 @@ fun Diptico.descargarIALocal() {
     if (trabajosMapa.containsKey("ialocal")) return
     val conModelo = IALocal.hayModelo(app)
     trabajo("ialocal", "Bajando la IA de DIPPO", if (conModelo) 0f else IALocal.bajado(app) / IALocal.TAMANO.toFloat())
-    avisar(if (conModelo) "Bajando el motor de la IA de DIPPO (13 MB)" else "Bajando la IA de DIPPO (1,6 GB). Puedes seguir usando Díptico.")
+    avisar(if (conModelo) "Bajando el motor de la IA de DIPPO (13 MB)" else "Bajando la IA de DIPPO (1,6 GB). Puedes seguir usando Origami.")
     scope.launch {
         val error = withContext(Dispatchers.IO) {
             MotorIA.descargar(app) { a -> if (conModelo) scope.launch { trabajo("ialocal", "Bajando el motor de la IA", a) } }

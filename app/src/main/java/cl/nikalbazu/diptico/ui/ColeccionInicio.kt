@@ -235,7 +235,7 @@ private fun InfoJuegoCV(e: Estado, j: Juego, c: Consola?, tamTitulo: Float, comp
     else TB(j.titulo, tamTitulo, titulo = true, lineas = 2, interlineado = tamTitulo, sombra = true, traducir = false)
     val resumen = resumenJuego(j, c)
     if (resumen.isNotBlank() && !compacta) TB(resumen, 26f, color = Color(0xFFD3D5EA).siOscuro(col), peso = FontWeight.SemiBold, lineas = 3, interlineado = 36f, traducir = false)
-    val chips = chipsJuego(e, j).ifEmpty { listOf("Aún sin jugar con Díptico") }
+    val chips = chipsJuego(e, j).ifEmpty { listOf("Aún sin jugar con Origami") }
     Row(horizontalArrangement = Arrangement.spacedBy(esc.d(12))) { chips.take(3).forEach { ChipDato(it, if (compacta) 18f else 22f) } }
     val pct = avance(e, j)
     val paso = e.datos[j.clave]?.paso.orEmpty()

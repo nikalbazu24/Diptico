@@ -94,7 +94,7 @@ internal fun Diptico.vigilarTuAno() {
             val anio = c.get(java.util.Calendar.YEAR)
             if (TuAno.tocaAvisar(c.get(java.util.Calendar.MONTH) + 1, anio, almacen.texto("tuAnoAvisado")) && estado.value.configurado && estado.value.sesion == null) {
                 almacen.guardarTexto("tuAnoAvisado", anio.toString())
-                cuandoHayaLugar("tu-ano") { avisar("🎁 Tu año $anio con Díptico está listo: ábrelo desde tu perfil o en Ajustes"); Sonidos.aviso() }
+                cuandoHayaLugar("tu-ano") { avisar("🎁 Tu año $anio con Origami está listo: ábrelo desde tu perfil o en Ajustes"); Sonidos.aviso() }
             }
             delay(6 * 3_600_000L)
         }
@@ -260,8 +260,8 @@ internal fun Diptico.opcionesPerfil(e: Estado): List<Opcion> {
     )
     if (e.extra.discordAvatar.isNotBlank()) lista += Opcion("Usar la foto de Discord", if (pf.fotoDiscord) "Sí" else "No", Icono.MUNDO,
         "Tu foto de perfil de Discord se ve en vez de tu foto o personaje, en la barra y en tu tarjeta.", grupo = "Tu imagen") { cambiarPerfil { it.copy(fotoDiscord = !it.fotoDiscord) } }
-    if (pf.foto.isNotBlank()) lista += Opcion("Quitar mi foto", "Volver al personaje", Icono.BORRAR, "Tu foto se quita de Díptico (la imagen original no se toca).", grupo = "Tu imagen") { cambiarPerfil { it.copy(foto = "") }; avisar("Foto quitada") }
-    lista += Opcion("Mi personaje", nombrePersonaje(pf.personaje), Icono.BISA, "Ocho amigos de Díptico para elegir. Se ve cuando no tienes foto.", grupo = "Tu imagen") { abrirGaleria("personajes") }
+    if (pf.foto.isNotBlank()) lista += Opcion("Quitar mi foto", "Volver al personaje", Icono.BORRAR, "Tu foto se quita de Origami (la imagen original no se toca).", grupo = "Tu imagen") { cambiarPerfil { it.copy(foto = "") }; avisar("Foto quitada") }
+    lista += Opcion("Mi personaje", nombrePersonaje(pf.personaje), Icono.BISA, "Ocho amigos de Origami para elegir. Se ve cuando no tienes foto.", grupo = "Tu imagen") { abrirGaleria("personajes") }
     lista += Opcion("Marco de la foto", "${marcoDe(pf.marco).nombre} · ${marcosDesbloqueados()} de ${MARCOS.size}", Icono.ESTRELLA,
         "Un aro de luz que se mueve alrededor de tu foto. Los marcos nuevos se desbloquean con logros de DIPPO.", grupo = "Tu imagen") { abrirGaleria("marcos") }
     lista += Opcion("Título", tituloDe(pf.titulo).ifBlank { "Sin título" }, Icono.TROFEO,

@@ -95,8 +95,8 @@ fun TourNovedades(e: Estado) {
                     Column(Modifier.weight(1f)) {
                         Etiqueta(
                             when {
-                                e.recorrido -> if (i == 0) "Recorrido por Díptico" else "Paso $i de ${paginas.size - 1}"
-                                i == 0 -> "Díptico ${Novedades.NOMBRE}"
+                                e.recorrido -> if (i == 0) "Recorrido por Origami" else "Paso $i de ${paginas.size - 1}"
+                                i == 0 -> "Origami ${Novedades.NOMBRE}"
                                 paginas.map { it.version }.filter { it.isNotBlank() }.distinct().size > 1 -> "${pg.version} · Novedad $i de ${paginas.size - 1}"
                                 else -> "Novedad $i de ${paginas.size - 1}"
                             },

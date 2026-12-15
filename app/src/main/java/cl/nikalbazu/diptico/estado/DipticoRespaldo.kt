@@ -59,7 +59,7 @@ internal fun Diptico.opcionesRespaldo(e: Estado): List<Opcion> {
         Opcion(
             "Respaldo en Google Drive", if (conDrive) "Cada día ✓" else "Elegir dónde", Icono.DESCARGA,
             "Guarda todos tus ajustes, colecciones, tiempo de juego, notas y notas de voz en un archivo en tu Google Drive (elige Drive en la ventana que se abre). " +
-                "Después Díptico lo actualiza solo una vez al día. Además, Android guarda una copia en tu cuenta de Google y la devuelve si reinstalas Díptico.",
+                "Después Origami lo actualiza solo una vez al día. Además, Android guarda una copia en tu cuenta de Google y la devuelve si reinstalas Origami.",
         ) { if (conDrive) respaldarAhora() else elegirDondeRespaldar() },
         if (conDrive) Opcion("Respaldar ahora", "Último: $cuando", Icono.CHECK, "Guarda el respaldo en ${e.respaldoNombre} en este momento.") { respaldarAhora() } else null,
         Opcion("Compartir tu colección", "Página bonita", Icono.MUNDO, "Arma una página con tus consolas, juegos, horas y favoritos (sin rutas ni datos de tus carpetas). Queda en Descargas › Díptico y la mandas por WhatsApp o correo; se abre en cualquier teléfono o PC.") { compartirColeccion() },
@@ -68,7 +68,7 @@ internal fun Diptico.opcionesRespaldo(e: Estado): List<Opcion> {
             "Respaldo de partidas",
             when { e.extra.carpetasPartidas.isEmpty() -> "Elegir carpeta"; e.extra.respaldoPartidas -> "Sí · ${e.extra.carpetasPartidas.size} carpeta(s)"; else -> "No" },
             Icono.COPIAR,
-            "Al terminar de jugar, Díptico copia los guardados que cambiaron en tus carpetas de partidas (por ejemplo RetroArch/saves). " +
+            "Al terminar de jugar, Origami copia los guardados que cambiaron en tus carpetas de partidas (por ejemplo RetroArch/saves). " +
                 "Guarda las últimas ${cl.nikalbazu.diptico.data.RespaldoPartidas.VERSIONES} por juego y la más nueva viaja en tu respaldo de Drive. " +
                 "Se recuperan desde las opciones de cada juego › Copias de partida.",
             grupo = "Partidas",
@@ -85,14 +85,14 @@ internal fun Diptico.opcionesRespaldo(e: Estado): List<Opcion> {
             pedirCarpeta?.invoke(Carpeta.PARTIDAS) ?: avisar("No pude abrir el selector de carpetas")
         },
         if (e.extra.carpetasPartidas.isNotEmpty()) Opcion("Quitar las carpetas de partidas", "${e.extra.carpetasPartidas.size}", Icono.BORRAR,
-            "Díptico deja de mirar esas carpetas. Las copias que ya hizo se quedan.", grupo = "Partidas") {
+            "Origami deja de mirar esas carpetas. Las copias que ya hizo se quedan.", grupo = "Partidas") {
             almacen.guardarTexto("carpetasPartidas", "")
             actualizar { it.copy(extra = it.extra.copy(carpetasPartidas = emptyList())) }
             avisar("Carpetas de partidas quitadas")
         } else null,
         Opcion(
             "Traer un respaldo", icono = Icono.PEGAR,
-            ayuda = "Elige un respaldo de Díptico (de Drive o de donde lo tengas) y recupera todo. Sirve para pasar tus cosas a otra consola. Reemplaza tus ajustes actuales.",
+            ayuda = "Elige un respaldo de Origami (de Drive o de donde lo tengas) y recupera todo. Sirve para pasar tus cosas a otra consola. Reemplaza tus ajustes actuales.",
         ) { pedirTraerRespaldo?.invoke() ?: avisar("No pude abrir el selector de archivos") },
     )
 }
@@ -171,7 +171,7 @@ fun Diptico.respaldoElegido(uri: Uri) {
     mostrarDialogo(
         Dialogo(
             "traer-respaldo", "¿Traer este respaldo?",
-            "Tus ajustes, colecciones, tiempos y notas actuales se reemplazan por los del respaldo. Después Díptico se reinicia. Si cambiaste de consola, vuelve a elegir tu carpeta de juegos.",
+            "Tus ajustes, colecciones, tiempos y notas actuales se reemplazan por los del respaldo. Después Origami se reinicia. Si cambiaste de consola, vuelve a elegir tu carpeta de juegos.",
             Icono.PEGAR, si = "Traer", no = "Cancelar",
         ),
     ) {
@@ -179,8 +179,8 @@ fun Diptico.respaldoElegido(uri: Uri) {
             val n = withContext(Dispatchers.IO) {
                 try { app.contentResolver.openInputStream(uri)?.use { Respaldo.restaurar(app, it) } ?: -1 } catch (_: Exception) { -1 }
             }
-            if (n < 0) { avisar("No pude validar o restaurar el respaldo de Díptico"); return@launch }
-            avisar("Respaldo recuperado: Díptico se reinicia")
+            if (n < 0) { avisar("No pude validar o restaurar el respaldo de Origami"); return@launch }
+            avisar("Respaldo recuperado: Origami se reinicia")
             delay(1500)
             reiniciarDiptico()
         }

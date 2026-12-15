@@ -36,7 +36,7 @@ val UTILES_DESCRIPCION = mapOf(
     "marcadorMesa" to "Puntos de dos equipos o jugadores para cualquier juego",
     "dados" to "Tira uno, dos o tres dados de 6 o de 20 caras",
     "regresiva" to "Los días que faltan para algo que esperas",
-    "nota" to "Una línea a la vista, escrita con el teclado de Díptico",
+    "nota" to "Una línea a la vista, escrita con el teclado de Origami",
     "clima" to "Temperatura, lluvia, máxima y mínima de hoy en tu ciudad",
     "feriados" to "El próximo feriado y los que vienen",
     "horaMundo" to "La hora aquí y en otras dos ciudades (para jugar en línea o esperar un estreno)",
@@ -49,14 +49,14 @@ val UTILES_ICONO = mapOf(
 )
 
 /** Categorías de la tienda: cada widget en la suya. */
-val CATEGORIAS_WIDGETS = listOf("Para ti", "Deportes", "Contadores", "Fechas", "Díptico", "Más")
+val CATEGORIAS_WIDGETS = listOf("Para ti", "Deportes", "Contadores", "Fechas", "Origami", "Más")
 fun categoriaWidget(tipo: String): String = when {
     tipo in setOf("marcador", "proximoPartido", "tabla") -> "Deportes"
     tipo in setOf("contador", "marcadorMesa", "dados", "temporizador", "cronometro") -> "Contadores"
     tipo in setOf("regresiva", "clima", "feriados", "horaMundo", "reloj", "fiesta") -> "Fechas"
     tipo in setOf("nota", "musica", "radio", "accesos", "notificaciones", "bateria", "equipo", "apps", "frase", "buscar") ||
         tipo == "imagen" || tipo == "video" -> "Más"
-    else -> "Díptico"
+    else -> "Origami"
 }
 /** Para ti: los nuevos y los más usados. */
 val PARA_TI = listOf("seguir", "marcador", "contador", "clima", "regresiva", "proximaPartida", "tuSemana", "dippoPropone", "musica")
@@ -140,7 +140,7 @@ internal fun Diptico.controlesUtil(e: Estado, tipo: String): List<Control> {
         ) { confWidget(tipo, clave, opciones[(k + 1).mod(opciones.size)].second) }
     }
     fun escribir(titulo: String, clave: String, valor: String) = Control(titulo, "accion", valor.ifEmpty { "Escribir" }, g, Icono.LAPIZ,
-        ayuda = "Se escribe con el teclado de Díptico.") { abrirTexto("wconf:$tipo:$clave", e.conf(tipo, clave)) }
+        ayuda = "Se escribe con el teclado de Origami.") { abrirTexto("wconf:$tipo:$clave", e.conf(tipo, clave)) }
     // «Mostrar»: un interruptor por cada parte del widget (se guarda «no» al apagarla).
     fun ver(titulo: String, clave: String) = Control(titulo, "interruptor", if (e.ver(tipo, clave)) "Sí" else "No", g) {
         confWidget(tipo, clave, if (estado.value.ver(tipo, clave)) "no" else "si")

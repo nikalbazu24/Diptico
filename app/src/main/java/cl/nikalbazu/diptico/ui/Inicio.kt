@@ -914,7 +914,7 @@ private fun WidgetVista(e: Estado, tipo: String, an: Int, al: Int) {
                     Etiqueta("Jugados hace poco", p.tenue, 11f)
                     Spacer(Modifier.height(esc.d(8)))
                 }
-                if (recientes.isEmpty()) Detalle("Todavía no juegas nada con Díptico", 14f)
+                if (recientes.isEmpty()) Detalle("Todavía no juegas nada con Origami", 14f)
                 if (variante == 1) { ListaJuegosWidget(recientes); return@Column }
                 Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
                     for (j in recientes) {

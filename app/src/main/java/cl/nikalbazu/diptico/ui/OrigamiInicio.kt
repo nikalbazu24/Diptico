@@ -232,7 +232,8 @@ fun OrigamiAbajo(e: Estado, deFondo: Boolean = false) {
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_ABAJO.x + 156f), esc.d(alto - DIPPO_ABAJO.y + 20f)), maxAncho = 400f)
         }
         if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(370), esc.d(alto - 68f)))
-        if (v.menu !in Origami.VENTANAS) GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
+        // Abajo la guía va sin «Sistema» (ya está en las pestañas) para no chocar con la lengüeta de Tu espacio.
+        if (v.menu !in Origami.VENTANAS) GuiaOrigami((if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v)).filter { it.first != "≡" },
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
         }
         // La ventana de DIPPO o del perfil está arriba: aquí solo se atenúa y se deja la guía de botones.

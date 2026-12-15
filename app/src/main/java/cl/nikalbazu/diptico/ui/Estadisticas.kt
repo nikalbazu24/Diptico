@@ -63,7 +63,7 @@ fun PanelEstadisticas(e: Estado) {
                     Cifra("${jugados.size}", "juegos jugados", Modifier.weight(1f))
                     Cifra("$sesiones", "partidas", Modifier.weight(1f))
                 }
-                if (jugados.isEmpty()) Detalle("Todavía no juegas con Díptico. Cuando lo hagas, aquí verás tus horas, tus juegos favoritos y más.", 15f)
+                if (jugados.isEmpty()) Detalle("Todavía no juegas con Origami. Cuando lo hagas, aquí verás tus horas, tus juegos favoritos y más.", 15f)
                 if (porConsola.isNotEmpty()) {
                     Etiqueta("Horas por consola", Coral, 12f)
                     val maximo = porConsola.first().value.coerceAtLeast(1)

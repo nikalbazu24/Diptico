@@ -64,7 +64,7 @@ fun BoxScope.VentanaDippo(e: Estado, v: OrigamiVista, doble: Boolean) {
         if (m == "perfil_logros") Origami.cambiar { it.copy(menu = "perfil", menuIndice = 0) } else Origami.cerrarMenu()
     })
     Column(
-        Modifier.align(Alignment.Center).offset(y = -esc.d(if (doble) 10 else 24)).width(esc.d(if (doble) 1160 else 1440))
+        Modifier.align(Alignment.Center).offset(y = -esc.d(if (doble) 10 else 20)).width(esc.d(if (doble) 1160 else 1780))
             .graphicsLayer { shadowElevation = 40f * esc.factor * density; shape = formaHoja(0.008f); clip = true }
             .background(OrigamiColor.porcelana)
             .clickable(nada, null) {}
@@ -82,15 +82,15 @@ fun BoxScope.VentanaDippo(e: Estado, v: OrigamiVista, doble: Boolean) {
 @Composable
 private fun CabeceraComun(doble: Boolean, kicker: String, titulo: String, sub: String, cara: @Composable () -> Unit, extra: @Composable () -> Unit = {}) {
     val esc = LocalEscala.current
-    Row(Modifier.fillMaxWidth().height(esc.d(if (doble) 104 else 120)), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(esc.d(if (doble) 104 else 120)).clip(CircleShape).background(OrigamiColor.grafito), contentAlignment = Alignment.Center) { cara() }
+    Row(Modifier.fillMaxWidth().height(esc.d(if (doble) 104 else 136)), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(esc.d(if (doble) 104 else 136)).clip(CircleShape).background(OrigamiColor.grafito), contentAlignment = Alignment.Center) { cara() }
         Column(Modifier.padding(start = esc.d(28)).weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(esc.d(28), esc.d(4)).background(OrigamiColor.naranja))
-                OT(kicker, 14f, color = Color(0xFF8A7E70), fam = "mono", peso = FontWeight.Medium, espaciado = 3f, modifier = Modifier.padding(start = esc.d(12)))
+                OT(kicker, if (doble) 14f else 18f, color = Color(0xFF8A7E70), fam = "mono", peso = FontWeight.Medium, espaciado = 3f, modifier = Modifier.padding(start = esc.d(12)))
             }
-            OT(titulo, if (doble) 34f else 40f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false, modifier = Modifier.padding(top = esc.d(8)))
-            OT(sub, 16f, color = Color(0xFF6D6357), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(6)))
+            OT(titulo, if (doble) 34f else 52f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false, modifier = Modifier.padding(top = esc.d(8)))
+            OT(sub, if (doble) 16f else 21f, color = Color(0xFF6D6357), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(6)))
         }
         extra()
     }
@@ -101,7 +101,7 @@ private fun CabeceraDippo(e: Estado, v: OrigamiVista, doble: Boolean) {
     val nombre = e.extra.perfil.apodo.trim()
     val j = Origami.destacado(e)
     CabeceraComun(doble, "MENÚ DE DIPPO", if (nombre.isEmpty()) "¿En qué te ayudo?" else "¿En qué te ayudo, $nombre?",
-        if (j != null) "Ahora: ${j.titulo}" else "Tu biblioteca está lista", { DippoOrigami(e, v, if (doble) 84f else 96f) })
+        if (j != null) "Ahora: ${j.titulo}" else "Tu biblioteca está lista", { DippoOrigami(e, v, if (doble) 84f else 110f) })
 }
 
 @Composable
@@ -112,7 +112,7 @@ private fun CabeceraPerfil(e: Estado, doble: Boolean, logros: Boolean) {
     val nombre = e.nombre.trim().ifEmpty { pf.apodo.trim() }.ifEmpty { "Tu perfil" }
     val sub = listOfNotNull(pf.apodo.trim().takeIf { it.isNotEmpty() }?.let { "@$it" }, tituloDe(pf.titulo).takeIf { it.isNotEmpty() },
         r?.consola?.takeIf { it.isNotEmpty() }).joinToString(" · ").ifEmpty { "Tu imagen, tus datos, tus logros y tus cuentas" }
-    CabeceraComun(doble, if (logros) "TU PERFIL · LOGROS DE DIPPO" else "TU PERFIL", nombre, sub, { FotoPerfil(pf, if (doble) 92f else 104f, anillo = false) }) {
+    CabeceraComun(doble, if (logros) "TU PERFIL · LOGROS DE DIPPO" else "TU PERFIL", nombre, sub, { FotoPerfil(pf, if (doble) 92f else 120f, anillo = false) }) {
         if (r != null) Row(horizontalArrangement = Arrangement.spacedBy(esc.d(if (doble) 22 else 34))) {
             DatoPerfil(if (pf.mostrarHoras) "${r.segundos / 3600} h" else "—", "JUGADAS")
             DatoPerfil("${r.juegosJugados}", "JUEGOS")
@@ -125,8 +125,8 @@ private fun CabeceraPerfil(e: Estado, doble: Boolean, logros: Boolean) {
 @Composable
 private fun DatoPerfil(valor: String, etiqueta: String) {
     Column {
-        OT(valor, 32f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false)
-        OT(etiqueta, 12f, color = Color(0xFF8A7E70), fam = "mono", espaciado = 1.6f, modifier = Modifier.padding(top = LocalEscala.current.d(2)))
+        OT(valor, 42f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false)
+        OT(etiqueta, 16f, color = Color(0xFF8A7E70), fam = "mono", espaciado = 1.6f, modifier = Modifier.padding(top = LocalEscala.current.d(2)))
     }
 }
 
@@ -138,10 +138,10 @@ private fun ColumnasVentana(grupos: List<GrupoDippo>, elegido: Int, doble: Boole
         grupos.forEach { g ->
             val desde = base
             base += g.opciones.size
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
-                Row(Modifier.height(esc.d(30)), verticalAlignment = Alignment.CenterVertically) {
-                    IconoOrigami(g.icono, 22f, color = OrigamiColor.naranja)
-                    OT(g.nombre.uppercase(), 14f, color = Color(0xFF6D6357), fam = "mono", peso = FontWeight.Medium, espaciado = 2.5f,
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(if (doble) 12 else 16))) {
+                Row(Modifier.height(esc.d(if (doble) 30 else 38)), verticalAlignment = Alignment.CenterVertically) {
+                    IconoOrigami(g.icono, if (doble) 22f else 28f, color = OrigamiColor.naranja)
+                    OT(g.nombre.uppercase(), if (doble) 14f else 19f, color = Color(0xFF6D6357), fam = "mono", peso = FontWeight.Medium, espaciado = 2.5f,
                         modifier = Modifier.padding(start = esc.d(10)))
                 }
                 g.opciones.forEachIndexed { k, o -> TarjetaDippo(o, desde + k == elegido, desde + k, doble) }
@@ -166,14 +166,14 @@ private fun RejillaLogros(e: Estado, elegido: Int, doble: Boolean) {
                     val ganado = l.id in hechos
                     val foco = i == elegido
                     Column(
-                        Modifier.weight(1f).height(esc.d(92))
+                        Modifier.weight(1f).height(esc.d(if (doble) 92 else 124))
                             .graphicsLayer { shape = formaHoja(0.02f); clip = true }
                             .background(if (foco) OrigamiColor.naranja else if (ganado) Color(0xFFF4C9B4) else Color(0xFFE6DAC8))
                             .clickable { Origami.cambiar { it.copy(menuIndice = i) } }
                             .padding(horizontal = esc.d(18), vertical = esc.d(12)),
                     ) {
-                        OT(l.titulo, if (doble) 17f else 19f, color = OrigamiColor.tinta, peso = FontWeight.SemiBold, fam = "texto", lineas = 1)
-                        OT(if (foco) l.descripcion else if (ganado) "Ganado" else "$valor de ${l.meta}", 13f, color = Color(0xFF5E554A), fam = "mono",
+                        OT(l.titulo, if (doble) 17f else 26f, color = OrigamiColor.tinta, peso = FontWeight.SemiBold, fam = "texto", lineas = 1)
+                        OT(if (foco) l.descripcion else if (ganado) "Ganado" else "$valor de ${l.meta}", if (doble) 13f else 18f, color = Color(0xFF5E554A), fam = "mono",
                             lineas = 1, modifier = Modifier.padding(top = esc.d(4)))
                         Box(Modifier.padding(top = esc.d(10)).fillMaxWidth().height(esc.d(6)).background(Color(0x26221F1C))) {
                             Box(Modifier.fillMaxWidth((valor.toFloat() / l.meta).coerceIn(0f, 1f)).height(esc.d(6))
@@ -193,17 +193,17 @@ private fun TarjetaDippo(o: OpcionOrigami, foco: Boolean, i: Int, doble: Boolean
     val sube by animateFloatAsState(if (foco) 1f else 0f, tween(duracionMovimiento(160)), label = "tarjeta-dippo")
     val tinta = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta
     Row(
-        Modifier.fillMaxWidth().height(esc.d(92))
+        Modifier.fillMaxWidth().height(esc.d(if (doble) 92 else 120))
             .graphicsLayer { translationY = -4f * sube * esc.factor * density; shadowElevation = 10f * sube * esc.factor * density; shape = formaHoja(0.02f); clip = true }
             .background(if (foco) OrigamiColor.naranja else Color(0xFFE6DAC8))
             .clickable { Origami.cambiar { it.copy(menuIndice = i) }; o.accion() }
-            .padding(horizontal = esc.d(if (doble) 14 else 18)),
+            .padding(horizontal = esc.d(if (doble) 14 else 22)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (o.icono.isNotEmpty()) IconoOrigami(o.icono, if (doble) 26f else 30f, color = tinta)
+        if (o.icono.isNotEmpty()) IconoOrigami(o.icono, if (doble) 26f else 38f, color = tinta)
         Column(Modifier.padding(start = esc.d(if (doble) 12 else 14)).weight(1f)) {
-            OT(o.titulo, if (doble) 18f else 20f, color = tinta, peso = FontWeight.SemiBold, fam = "texto", lineas = 2)
-            if (o.valor.isNotEmpty()) OT(o.valor, 13f, color = if (foco) Color(0xFF2A160A) else Color(0xFF6D6357), fam = "mono",
+            OT(o.titulo, if (doble) 18f else 27f, color = tinta, peso = FontWeight.SemiBold, fam = "texto", lineas = 2)
+            if (o.valor.isNotEmpty()) OT(o.valor, if (doble) 13f else 18f, color = if (foco) Color(0xFF2A160A) else Color(0xFF6D6357), fam = "mono",
                 traducir = false, modifier = Modifier.padding(top = esc.d(3)))
         }
     }

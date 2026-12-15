@@ -45,6 +45,8 @@ data class OrigamiSecVista(
     /** Fila abierta con su submenú (-1 = ninguna) y la fila enfocada dentro. */
     val sisSub: Int = -1,
     val subFila: Int = 0,
+    /** Una sección de ajustes que no es ficha (Idioma, Música…), abierta desde una opción: su nombre de [Seccion]. */
+    val sisOtra: String = "",
     // Ficha
     val ficha: String? = null,
     /** "b" botones o "d" datos. */
@@ -204,9 +206,57 @@ object OrigamiSec {
 
     // ———————————————————————————— Sistema ————————————————————————————
 
-    fun fichasSistema(): List<Seccion> = Diptico.seccionesMenu()
+    fun fichasSistema(): List<Seccion> = Diptico.seccionesMenu().filter { limpiarOrigami(Diptico.opcionesSeccion(it)).isNotEmpty() }
 
-    fun ajustesSistema(): List<Opcion> = fichasSistema().getOrNull(_vista.value.sis)?.let { Diptico.opcionesSeccion(it) } ?: emptyList()
+    fun ajustesSistema(): List<Opcion> {
+        val otra = _vista.value.sisOtra.takeIf { it.isNotEmpty() }?.let { runCatching { Seccion.valueOf(it) }.getOrNull() }
+        if (otra != null) return limpiarOrigami(Diptico.opcionesSeccion(otra))
+        return fichasSistema().getOrNull(_vista.value.sis)?.let { limpiarOrigami(Diptico.opcionesSeccion(it)) } ?: emptyList()
+    }
+
+    /** Abre una sección de ajustes dentro de Sistema (en Origami no se abre el menú de antes). */
+    fun abrirEnSistema(sec: Seccion?) {
+        if (Diptico.estado.value.panel == Panel.MENU) Diptico.actualizar { it.copy(panel = Panel.NINGUNO) }
+        if (Origami.vista.value.seccion != 5) Origami.irASeccion(5)
+        Origami.cambiar { it.copy(zona = "sec", espacio = false, menu = null) }
+        if (sec == null) return
+        val i = fichasSistema().indexOf(sec)
+        if (i >= 0) cambiar { it.copy(sis = i, sisFila = 0, sisSub = -1, sisOtra = "") }
+        else cambiar { it.copy(sisOtra = sec.name, sisFila = 0, sisSub = -1, subFila = 0) }
+    }
+
+    /**
+     * Ajustes que en Origami no hacen nada (eran del diseño de antes: temas, cajas, grilla, widgets, dock, recorrido,
+     * conversación con DIPPO, centro de control…). Se ocultan en Sistema; sus datos guardados no se tocan.
+     */
+    private val NO_ORIGAMI = setOf(
+        "Acomodar el inicio", "Agregar widgets", "Estudio de widgets", "Hablar con DIPPO", "Conversar con DIPPO", "Hablar", "Borrar la conversación",
+        "Responder con voz", "Tienda de temas", "Temas de la comunidad", "Temas de fiestas", "Tema", "Cámbiame el tema", "Mezclar mi tema", "Mezcla",
+        "Mi tema · fondo", "Configurar por tema", "Música según el tema", "Animar decoraciones", "Modo de efectos", "Modo", "Mis colores", "Color",
+        "Alto contraste", "Tamaño de letra", "Escala de la interfaz", "Fondo", "Fondo del inicio", "Estilo del inicio", "Columnas de la grilla",
+        "Filas de la grilla", "Tamaño de los juegos", "Tamaño de las cajas", "Forma de las cajas", "Imagen de las cajas", "Cajas en «Todos»",
+        "Carpeta «Todos los juegos»", "Detrás de cada consola", "Usar el inicio nuevo", "Volver a mi distribución anterior", "Estante arriba, juego abajo",
+        "Juego arriba, estante abajo", "Elegir las apps del dock", "Dock de apps", "Editar accesos", "Agregar un acceso personalizado",
+        "Accesos de la cortina", "Ajustes rápidos", "Recorrido por Origami", "Repetir el tutorial", "Ver las novedades de esta versión",
+        "Animación de entrada", "Bienvenida al encender", "Páginas", "Colores de la consola", "Colores del juego · Universo", "Imagen en el inicio",
+        "Imagen grande (hero)", "Imagen del ícono de carpeta", "Restaurar portada de carpeta", "Acceso directo en el inicio", "Menú simple",
+        "Burbuja flotante", "Logo de la consola en las cajas", "Lugar en la lista", "Estudio de Cajas", "DIPPO en el inicio", "Saludo e ideas al llegar",
+        "Juego de sonidos", "Imagen en todas las cajas", "Galería de artes",
+    )
+
+    /** Quita de una lista (y de sus submenús) lo que no aplica en Origami; un submenú que queda vacío también sale. */
+    fun limpiarOrigami(l: List<Opcion>): List<Opcion> {
+        if (!origamiUI()) return l
+        return l.filter { it.titulo !in NO_ORIGAMI && !it.titulo.startsWith("Cajas de ") }.mapNotNull { o ->
+            val sub = o.sub ?: return@mapNotNull o
+            val s = limpiarOrigami(sub)
+            when {
+                s.isEmpty() -> null
+                o.titulo.startsWith("Más opciones") -> o.copy(sub = s, valor = "${s.size} ›")
+                else -> o.copy(sub = s)
+            }
+        }
+    }
 
     /** Lo que se ve en la lista: las opciones de la ficha o, con un submenú abierto, las de ese submenú. */
     fun filasVisibles(): List<Opcion> {
@@ -241,7 +291,7 @@ object OrigamiSec {
 
     fun abrirSistemaEn(s: Seccion) {
         val i = fichasSistema().indexOf(s).coerceAtLeast(0)
-        cambiar { it.copy(sis = i, sisFila = -1, sisSub = -1) }
+        cambiar { it.copy(sis = i, sisFila = -1, sisSub = -1, sisOtra = "") }
         Origami.irASeccion(5)
     }
 
@@ -380,7 +430,7 @@ object OrigamiSec {
         val k = (i + d).coerceIn(0, (n - 1).coerceAtLeast(0))
         if (k == i) { Sonidos.borde(); return }
         Sonidos.mover()
-        cambiar { when (s) { 1 -> it.copy(u = k); 2 -> it.copy(c = k); 4 -> it.copy(est = k); else -> it.copy(sis = k, sisFila = -1, sisSub = -1) } }
+        cambiar { when (s) { 1 -> it.copy(u = k); 2 -> it.copy(c = k); 4 -> it.copy(est = k); else -> it.copy(sis = k, sisFila = -1, sisSub = -1, sisOtra = "") } }
     }
 
     /** Mueve el foco en una lista de juegos con [cols] columnas. Devuelve false si se sale por arriba o por la izquierda. */
@@ -518,6 +568,7 @@ object OrigamiSec {
             s == 2 && v.cDentro -> { Sonidos.atras(); cambiar { it.copy(cDentro = false) }; true }
             s == 4 && v.estOpc >= 0 -> { Sonidos.atras(); cambiar { it.copy(estOpc = -1) }; true }
             s == 5 && v.sisSub >= 0 -> { Sonidos.atras(); cambiar { it.copy(sisFila = it.sisSub, sisSub = -1) }; true }
+            s == 5 && v.sisOtra.isNotEmpty() -> { Sonidos.atras(); cambiar { it.copy(sisOtra = "", sisFila = -1) }; true }
             s == 5 && v.sisFila >= 0 -> { Sonidos.atras(); cambiar { it.copy(sisFila = -1) }; true }
             else -> false
         }

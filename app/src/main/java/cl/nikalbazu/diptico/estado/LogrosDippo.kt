@@ -40,7 +40,7 @@ object LogrosDippo {
         Logro("voz", "Te escucho", "Háblale a DIPPO 5 veces con tu voz.", Icono.MICROFONO, 5) { _, c -> c.n("voz") },
         Logro("pistas", "Sin spoilers", "Pídele 3 pistas a DIPPO.", Icono.INFO, 3) { _, c -> c.n("pistas") },
         Logro("ideas", "Le hice caso", "Acepta 5 ideas de DIPPO (su globito o sus botones).", Icono.CHISPA, 5) { _, c -> c.n("ideas") },
-        Logro("primera", "¡A jugar!", "Juega tu primera partida con Díptico.", Icono.JUGAR, 1) { e, _ -> partidas(e) },
+        Logro("primera", "¡A jugar!", "Juega tu primera partida con Origami.", Icono.JUGAR, 1) { e, _ -> partidas(e) },
         Logro("cien", "Maratón", "Juega 100 partidas.", Icono.MANDO, 100) { e, _ -> partidas(e) },
         Logro("diez_h", "10 horas juntos", "Suma 10 horas jugando.", Icono.RELOJ, 10) { e, _ -> horas(e) },
         Logro("cien_h", "100 horas juntos", "Suma 100 horas jugando.", Icono.RELOJ, 100) { e, _ -> horas(e) },

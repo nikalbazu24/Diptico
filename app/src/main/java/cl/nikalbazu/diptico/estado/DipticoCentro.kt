@@ -209,7 +209,7 @@ internal fun Diptico.noMolestarActivo(): Boolean = try {
 } catch (_: Exception) { false }
 
 fun Diptico.alternarNoMolestar() {
-    if (!Turbo.puedeNoMolestar(app)) { Turbo.pedirNoMolestar(app); avisar("Activa Díptico en la lista y vuelve"); return }
+    if (!Turbo.puedeNoMolestar(app)) { Turbo.pedirNoMolestar(app); avisar("Activa Origami en la lista y vuelve"); return }
     val nm = app.getSystemService(android.app.NotificationManager::class.java) ?: return
     val activar = !noMolestarActivo()
     try { nm.setInterruptionFilter(if (activar) android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY else android.app.NotificationManager.INTERRUPTION_FILTER_ALL) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
@@ -256,8 +256,8 @@ internal fun Diptico.opcionesConsola(e: Estado): List<Opcion> = listOf(
     Opcion("Ajustes rápidos", "Wi-Fi, Bluetooth, brillo…", Icono.AJUSTES, "Wi-Fi, Bluetooth, volumen, brillo, turbo y apps de la consola. Desliza hacia abajo desde la esquina derecha de arriba, o mantén Start.") { abrirCentro("ajustes") },
     Opcion("Notificaciones", "${Avisos.lista.value.size}", Icono.CAMPANA, "Tus notificaciones. Desliza hacia abajo desde la esquina izquierda de arriba, o toca la campana.") { abrirCentro("avisos") },
     Opcion(
-        "Notificaciones en Díptico", if (Medios.tienePermiso(app)) "Activadas ✓" else "Dar permiso", Icono.CAMPANA,
-        "Para ver las notificaciones de tus apps dentro de Díptico, Android pide activar el \"acceso a notificaciones\".",
+        "Notificaciones en Origami", if (Medios.tienePermiso(app)) "Activadas ✓" else "Dar permiso", Icono.CAMPANA,
+        "Para ver las notificaciones de tus apps dentro de Origami, Android pide activar el \"acceso a notificaciones\".",
     ) { if (!Medios.tienePermiso(app)) Medios.pedirPermiso(app) else avisar("Las notificaciones ya están activadas") },
     Opcion(
         "Avisos emergentes", if (e.avisosEmergentes) "Sí" else "No", Icono.CAMPANA,
@@ -268,8 +268,8 @@ internal fun Diptico.opcionesConsola(e: Estado): List<Opcion> = listOf(
         actualizar { it.copy(avisosEmergentes = v) }
     },
     Opcion(
-        "Díptico como inicio", if (e.esInicio) "Listo ✓" else "Hacerlo ahora", Icono.ESTRELLA,
-        "Así el botón Inicio, el encendido y la salida de cada juego te traen siempre a Díptico, en las dos pantallas.",
+        "Origami como inicio", if (e.esInicio) "Listo ✓" else "Hacerlo ahora", Icono.ESTRELLA,
+        "Así el botón Inicio, el encendido y la salida de cada juego te traen siempre a Origami, en las dos pantallas.",
     ) { hacerInicio() },
     Opcion("Ajustes de inicio de Android", icono = Icono.AJUSTES, ayuda = "Para cambiar la app de inicio a mano.") {
         abrirIntent(Intent(android.provider.Settings.ACTION_HOME_SETTINGS), "No pude abrir los ajustes de inicio")

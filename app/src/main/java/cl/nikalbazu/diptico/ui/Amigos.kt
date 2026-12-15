@@ -163,7 +163,7 @@ private fun ContenidoAmigos(e: Estado, modifier: Modifier) {
             }
             !SocialDiscord.disponible -> Column(Modifier.fillMaxWidth().padding(esc.d(16)), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
                 Texto("Tus amigos", 13f, color = Color.White.copy(alpha = 0.7f), peso = FontWeight.Bold, lineas = 1)
-                Texto("La lista de amigos llega con el kit oficial de Discord, que estamos sumando a Díptico.", 12.5f, color = Color.White.copy(alpha = 0.75f))
+                Texto("La lista de amigos llega con el kit oficial de Discord, que estamos sumando a Origami.", 12.5f, color = Color.White.copy(alpha = 0.75f))
             }
             amigos.isEmpty() -> Column(Modifier.fillMaxWidth().padding(esc.d(16)), verticalArrangement = Arrangement.spacedBy(esc.d(10))) {
                 Texto(when (conexion) {

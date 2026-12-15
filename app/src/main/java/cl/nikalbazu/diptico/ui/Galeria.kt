@@ -133,7 +133,7 @@ fun PanelGaleria(e: Estado, conPrevia: Boolean = false) {
             }
             if (e.galeria == "ia") {
                 Spacer(Modifier.height(esc.d(6)))
-                Detalle("Cada persona usa su propia IA: nadie gasta los créditos de otro al compartir Díptico.", 12f, lineas = 2)
+                Detalle("Cada persona usa su propia IA: nadie gasta los créditos de otro al compartir Origami.", 12f, lineas = 2)
             }
             Spacer(Modifier.height(esc.d(10)))
             val cols = when (e.galeria) {
@@ -631,7 +631,7 @@ fun ExplicaIA(id: String) {
         "local" -> listOf(
             "En tu consola", "Gratis para siempre, sin internet y privada: nada sale de tu consola.",
             "Es más simple que las de la nube, no busca guías en internet y ocupa 1,6 GB.",
-            "Elígela y se baja sola. Puedes seguir usando Díptico mientras baja.",
+            "Elígela y se baja sola. Puedes seguir usando Origami mientras baja.",
         )
         "gemini" -> listOf(
             "Gemini · Google", "Muy lista, rápida y con un nivel gratis: basta tu cuenta de Google. Puede buscar en internet.",
@@ -644,9 +644,9 @@ fun ExplicaIA(id: String) {
             "Entra a platform.openai.com/api-keys, crea una clave, agrega saldo en Billing y pégala aquí.",
         )
         else -> listOf(
-            "Automático", "Díptico elige solo: primero la IA de tu consola y, si no está, la primera IA de la nube con clave.",
+            "Automático", "Origami elige solo: primero la IA de tu consola y, si no está, la primera IA de la nube con clave.",
             "Si no tienes ninguna lista, DIPPO te pedirá elegir una.",
-            "Ideal si compartes Díptico: cada persona usa lo que tenga.",
+            "Ideal si compartes Origami: cada persona usa lo que tenga.",
         )
     }
     Column(Modifier.fillMaxWidth(0.86f), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {

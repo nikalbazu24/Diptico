@@ -393,6 +393,13 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f45_thor_ventana_buscar_abajo() = foto("origami_45_thor_ventana_buscar_abajo", Rol.INFERIOR, base().copy(panel = Panel.BUSCAR, busqueda = "le"))
 
+    // ——— en la Thor, lo que tiene texto va arriba ———
+    @Test fun f46_thor_ventana_buscar_arriba() = foto("origami_46_thor_ventana_buscar_arriba", Rol.SUPERIOR, base().copy(panel = Panel.BUSCAR, busqueda = "le"))
+    @Test fun f47_thor_sistema_arriba() = fotoSec("origami_47_thor_sistema_arriba", Rol.SUPERIOR, base(), 5, OrigamiSecVista(sis = 0, sisFila = 1))
+    @Test fun f48_thor_ventana_paso_arriba() = foto("origami_48_thor_ventana_paso_arriba", Rol.SUPERIOR, base().copy(panel = Panel.PASO))
+    @Test fun f49_thor_perfil_arriba() = foto("origami_49_thor_perfil_arriba", Rol.SUPERIOR, vista = OrigamiVista(menu = "perfil", menuIndice = 1))
+    @Test fun f50_thor_estadisticas_arriba() = foto("origami_50_thor_estadisticas_arriba", Rol.SUPERIOR, base().copy(panel = Panel.ESTADISTICAS))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

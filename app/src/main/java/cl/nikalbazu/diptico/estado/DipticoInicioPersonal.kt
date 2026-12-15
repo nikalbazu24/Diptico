@@ -59,8 +59,8 @@ internal fun Diptico.opcionesInicio(e: Estado): List<Opcion> = listOf(
     Opcion("Preparar clip de esta partida", "Pedir permiso de Android", Icono.CONTINUAR, "Después de bloquear la consola Android puede finalizar la captura. Este botón prepara una nueva para la siguiente retoma.", apagada = e.sesion == null || !e.clipRetoma) { pedirPermisoRetoma(false) },
     Opcion("Retomar después de", "${e.esperaRetoma} segundos", Icono.RELOJ, "Tiempo mínimo con la pantalla apagada para mostrar el recordatorio al abrir la consola.") { cambiarEsperaRetoma() },
     Opcion(
-        "Al abrir Díptico", nombreArranque(e.arranque), Icono.INTRO,
-        "Con qué parte Díptico cada vez que se abre: como lo dejaste, las carátulas, tus widgets, tus consolas o directo en tu último juego.",
+        "Al abrir Origami", nombreArranque(e.arranque), Icono.INTRO,
+        "Con qué parte Origami cada vez que se abre: como lo dejaste, las carátulas, tus widgets, tus consolas o directo en tu último juego.",
         menos = { cambiarArranque(-1) },
     ) { cambiarArranque(1) },
     Opcion(
@@ -106,7 +106,7 @@ internal fun Diptico.opcionesInicio(e: Estado): List<Opcion> = listOf(
 ) + opcionesGrilla(e) + if (!Medios.tienePermiso(app)) listOf(
     Opcion(
         "Permiso para el widget de música", "Dar permiso", Icono.MUSICA,
-        "Para mostrar y controlar lo que suena en Spotify, YouTube Music u otra app, Android pide activar el \"acceso a notificaciones\" de Díptico.",
+        "Para mostrar y controlar lo que suena en Spotify, YouTube Music u otra app, Android pide activar el \"acceso a notificaciones\" de Origami.",
     ) { Medios.pedirPermiso(app) },
 ) else emptyList()
 
