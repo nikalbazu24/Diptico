@@ -137,7 +137,8 @@ fun BoxScope.SeccionAbajo(e: Estado, v: OrigamiVista) {
 @Composable
 private fun BoxScope.FondoSeccion(seccion: Int) {
     Box(Modifier.matchParentSize().drawWithCache {
-        val g = Brush.radialGradient(listOf(Color(0xFF2A2D31), Color(0xFF141618)), Offset(size.width * .68f, size.height * .38f), size.width * .8f)
+        val base = OrigamiColor.grafito
+        val g = Brush.radialGradient(listOf(lerp(base, Color.White, .08f), lerp(base, Color.Black, .25f)), Offset(size.width * .68f, size.height * .38f), size.width * .8f)
         onDrawBehind { drawRect(g); drawRect(pincelGrano(), alpha = .06f, blendMode = BlendMode.Overlay) }
     })
 }

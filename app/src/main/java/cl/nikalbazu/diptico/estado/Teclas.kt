@@ -753,8 +753,8 @@ object Teclas {
                 if (ev.repeatCount == 0) startLargo = false
                 else if (!startLargo && ev.eventTime - ev.downTime > 550) {
                     startLargo = true
-                    // Origami no tiene centro de control (todavía no aporta): mantener Start no abre nada.
-                    if (!origamiUI()) Diptico.abrirCentro()
+                    // Origami (3.0.6): mantener Start abre tu perfil (Start corto sigue abriendo Sistema).
+                    if (!origamiUI()) Diptico.abrirCentro() else if (e.panel == Panel.NINGUNO && e.sesion == null) Origami.abrirPerfil()
                 }
                 return true
             }

@@ -756,14 +756,14 @@ object OrigamiSec {
     /** Lo que dice la guía de botones en las pestañas. */
     fun guia(e: Estado): List<Pair<String, String>> {
         val v = _vista.value
-        if (v.ficha != null) return listOf("A" to (if (v.fz == "b") BOTONES_FICHA[v.fi.coerceIn(0, 3)] else "—"), "B" to "Cerrar", "L1·R1" to "Otro juego", "Y" to "Favorito")
+        if (v.ficha != null) return listOf("A" to (if (v.fz == "b") BOTONES_FICHA[v.fi.coerceIn(0, 3)] else "—"), "B" to "Cerrar", "L1·R1" to "Otro juego", "Y" to "Editar")
         return when (Origami.vista.value.seccion) {
             1 -> when {
                 !v.dentro -> listOf("A" to "Entrar", "B" to "Volver", "L1·R1" to "Universo", "≡" to "Sistema")
                 v.barra >= 0 -> listOf("A" to "Elegir", "B" to "Volver", "≡" to "Sistema")
-                else -> listOf("A" to "Ficha", "B" to "Volver", "L1·R1" to "Vista", "Y" to "Favorito", "≡" to "Sistema")
+                else -> listOf("A" to "Ficha", "B" to "Volver", "L1·R1" to "Vista", "Y" to "Editar", "≡" to "Sistema")
             }
-            2 -> if (v.cDentro) listOf("A" to "Ficha", "B" to "Volver", "Y" to "Favorito", "≡" to "Sistema") else listOf("A" to "Abrir", "B" to "Volver", "≡" to "Sistema")
+            2 -> if (v.cDentro) listOf("A" to "Ficha", "B" to "Volver", "Y" to "Editar", "≡" to "Sistema") else listOf("A" to "Abrir", "B" to "Volver", "≡" to "Sistema")
             3 -> listOf("A" to "Ver más", "B" to "Volver", "≡" to "Sistema")
             4 -> if (v.estOpc >= 0) listOf("A" to "Aplicar", "B" to "Volver") else listOf("A" to "Cambiar", "B" to "Volver", "≡" to "Sistema")
             5 -> if (v.sisFila >= 0) listOf("A" to "Usar", "B" to "Volver", "≡" to "Sistema") else listOf("A" to "Abrir", "B" to "Volver", "≡" to "Sistema")

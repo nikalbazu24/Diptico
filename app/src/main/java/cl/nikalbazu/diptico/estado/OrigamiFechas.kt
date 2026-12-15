@@ -48,6 +48,23 @@ object OrigamiFechas {
         else -> Temas.fiestas.firstOrNull { it.id == modo } ?: hoy
     }
 
+    /**
+     * El fondo de Origami en la fiesta (3.0.6): cambia la estética entera, no solo el acento. Las grandes tienen el suyo
+     * (Navidad: azul invierno; Año Nuevo: noche; Fiestas Patrias: azul; Halloween: morado noche…); las demás tiñen
+     * el fondo de siempre con su color, sin perder lo oscuro para que todo se siga leyendo.
+     */
+    fun fondo(f: Fiesta, base: Long): Long = when (f.id) {
+        "navidad" -> 0xFF132A47
+        "anionuevo" -> 0xFF0F1633
+        "fiestaspatrias", "independencia" -> 0xFF15234A
+        "halloween" -> 0xFF22142E
+        "sanvalentin" -> 0xFF2E1622
+        "nino" -> 0xFF113232
+        "muertos" -> 0xFF2A1630
+        "lunar", "diwali" -> 0xFF2E1414
+        else -> lerp(Color(base), Color(f.tema.acento), .16f).toArgb().toLong() and 0xFFFFFFFFL
+    }
+
     /** Los tres colores de la fiesta. */
     fun colores(f: Fiesta): List<Color> = listOf(Color(f.tema.acento), Color(f.tema.acento2), Color(f.tema.acento3))
 

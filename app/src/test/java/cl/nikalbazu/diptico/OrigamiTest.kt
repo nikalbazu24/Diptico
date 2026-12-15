@@ -143,10 +143,11 @@ class OrigamiTest {
         assertFalse(v.espacio)
     }
 
-    @Test fun yCortoEsFavoritoYMantenerYAbreElMenuDeDippo() {
+    @Test fun yCortoAbreElEditorYMantenerYAbreElMenuDeDippo() {
         Diptico.fijarParaPrueba(base().copy(juegoSel = "ps2/2"))
         tecla(KeyEvent.KEYCODE_BUTTON_Y)
-        assertTrue(e.datos["ps2/2"]?.favorito == true)
+        assertTrue(e.extra.editorJuego && e.panel == Panel.FICHA && e.fichaDe == "ps2/2")
+        Diptico.cerrarPanel()
         val t = android.os.SystemClock.uptimeMillis()
         Teclas.manejar(KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_Y, 0))
         Teclas.manejar(KeyEvent(t, t + 600, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_Y, 5))
@@ -475,6 +476,8 @@ class OrigamiTest {
         Diptico.fijarParaPrueba(base())
         Diptico.abrirEditorJuego("gba/1")
         tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals("galeria", EditorJuego.vista.value.zona)
+        tecla(KeyEvent.KEYCODE_DPAD_UP)
         assertEquals("marco", EditorJuego.vista.value.zona)
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
         tecla(KeyEvent.KEYCODE_BUTTON_X)

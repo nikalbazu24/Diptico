@@ -1,3 +1,26 @@
+# Origami 3.0.6 — Fiestas y editor más simple
+
+**Cambiado**
+- **Y abre el editor del juego** (sus opciones: nombre, imágenes, emulador, música…) en el Inicio, en Universos, en Colecciones y en la ficha. **Mantener Y** sigue abriendo el menú de DIPPO.
+- **Tu perfil con el mando: mantener Start** (Start corto sigue abriendo Sistema). También se abre tocando «Tu perfil» arriba a la derecha.
+- Se quitó el botón «Editar juego» de arriba (abajo sigue estando, y ahora se usa Y).
+- **Editor de imágenes más intuitivo**, en tres pasos numerados:
+  1. Dónde se ve (el formato).
+  2. Elige la imagen: aparecen solas las imágenes que encuentran **tus fuentes vinculadas** (ScreenScraper, SteamGridDB, IGDB, Wikipedia y las demás que tengas en Sistema), más «Tus archivos». Tocas una, o la eliges con ◀ ▶ y A, y queda puesta en ese formato. Si el juego no tenía una imagen de ese tipo, queda también como la del juego.
+  3. Enmárcala: arrastras, pellizcas o usas la cruceta (X acerca, Y aleja).
+- **Las fiestas cambian la estética entera:** el fondo de Origami toma el color de la fecha (Navidad: azul invierno; Año Nuevo: noche; Fiestas Patrias: azul; Halloween: morado noche; y las demás, un tinte de su color).
+- **Nieve más suave:** menos copos, más chicos y más lentos, para que no estorbe.
+- **El saludo de la fiesta va al lado del logo de Origami**, en una cinta compacta.
+
+**Qué probar en la Thor**
+1. Hoy es Navidad: el fondo debe verse azul y la nieve, suave. El saludo debe salir al lado del logo.
+2. Apreta Y sobre un juego del Inicio: debe abrirse el editor. Mantén Y: debe abrirse el menú de DIPPO.
+3. Mantén Start: debe abrirse tu perfil.
+4. En el editor elige «Inicio»: en «2 · Elige la imagen» deben aparecer imágenes de tus fuentes. Elige una y enmárcala.
+5. Si no aparece nada, revisa en Sistema que tengas fuentes configuradas (ScreenScraper o SteamGridDB) y cuéntame.
+
+---
+
 # Origami 3.0.5 — A tu gusto
 
 Todo lo del boceto aprobado, más el perfil nuevo, las carpetas que ya no se quedan pegadas y el «volver» que te deja donde estabas.

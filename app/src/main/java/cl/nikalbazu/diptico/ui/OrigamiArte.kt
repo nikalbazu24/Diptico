@@ -315,7 +315,8 @@ fun FondoOrigami(modifier: Modifier = Modifier, abajo: Boolean = false) {
             listOf(P(0f, 520f, 70f, 470f, 95f, 488f, 0f, 560f), P(0f, 860f, 170f, 760f, 215f, 790f, 60f, 1080f, 0f, 1080f))
         val claras = List(4) { i -> val x = (520f + i * 360f) * (W / k / 1920f); P(x, 1080f, x + 340f, 704f, x + 420f, 704f, x + 80f, 1080f) }
         val filo = P(600f * (W / k / 1920f), 1080f, 940f * (W / k / 1920f), 704f, 952f * (W / k / 1920f), 704f, 612f * (W / k / 1920f), 1080f)
-        val mineral = Brush.radialGradient(listOf(Color(0xFF22252A), OrigamiColor.grafito, Color(0xFF141618)), Offset(W * .4f, H * .3f), W * .9f)
+        val g = OrigamiColor.grafito
+        val mineral = Brush.radialGradient(listOf(lerp(g, Color.White, .06f), g, lerp(g, Color.Black, .3f)), Offset(W * .4f, H * .3f), W * .9f)
         onDrawBehind {
             drawRect(mineral)
             drawRect(pincelPapel(), alpha = .05f, blendMode = BlendMode.Multiply)

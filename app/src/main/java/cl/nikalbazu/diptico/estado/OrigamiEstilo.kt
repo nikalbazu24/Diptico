@@ -30,7 +30,9 @@ object OrigamiEstilo {
     /** El acento: el de la fecha especial si hay una (Fiestas Patrias, Navidad…), o el elegido en Origami Studio. */
     val colorAcento: Long get() = OrigamiFechas.activa?.let { OrigamiFechas.acento(it) } ?: colorAcentoElegido
     val colorAcentoElegido: Long get() = ACENTOS.firstOrNull { it.first == acento }?.third ?: ACENTOS[0].third
-    val colorFondo: Long get() = FONDOS[fondo] ?: FONDOS.getValue("grafito")
+    /** El fondo de siempre o, en una fecha especial, el de la fiesta (Navidad azul invierno, Halloween noche morada…). */
+    val colorFondo: Long get() = OrigamiFechas.activa?.let { OrigamiFechas.fondo(it, FONDOS[fondo] ?: FONDOS.getValue("grafito")) }
+        ?: FONDOS[fondo] ?: FONDOS.getValue("grafito")
 
     /** Cuánto se nota el papel (multiplica la textura). */
     val fuerzaPapel: Float get() = when (textura) { "suaves" -> .5f; "intensas" -> 1.5f; else -> 1f }

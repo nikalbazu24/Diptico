@@ -116,18 +116,19 @@ fun BoxScope.PapelPicadoFiesta(f: Fiesta, cantidad: Int = 24) {
 fun CintaFiesta(f: Fiesta, modifier: Modifier = Modifier) {
     val esc = LocalEscala.current
     val colores = remember(f.id) { OrigamiFechas.colores(f) }
+    // 3.0.6: va al lado del logo de Origami, en una sola cinta compacta.
     Row(
-        modifier.widthIn(max = esc.d(620))
-            .graphicsLayer { shadowElevation = 14f * esc.factor * density; shape = formaHoja(.02f); clip = true }
-            .background(OrigamiColor.porcelana).padding(horizontal = esc.d(22), vertical = esc.d(14)),
+        modifier.height(esc.d(64)).widthIn(max = esc.d(640))
+            .graphicsLayer { shadowElevation = 12f * esc.factor * density; shape = formaHoja(.02f); clip = true }
+            .background(OrigamiColor.porcelana).padding(horizontal = esc.d(18)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(esc.d(3))) {
-            colores.forEach { Box(Modifier.size(esc.d(10), esc.d(14)).background(it)) }
+        Column(verticalArrangement = Arrangement.spacedBy(esc.d(2))) {
+            colores.forEach { Box(Modifier.size(esc.d(8), esc.d(12)).background(it)) }
         }
-        Column(Modifier.padding(start = esc.d(18))) {
-            OT("HOY · ${f.nombre.uppercase()}", 15f, color = Color(0xFF6D6357), fam = "mono", espaciado = 2.5f, traducir = false)
-            OTItalica(f.tema.mensaje.ifBlank { f.nombre }, 30f, color = OrigamiColor.tinta, lineas = 2, modifier = Modifier.padding(top = esc.d(4)))
+        Column(Modifier.padding(start = esc.d(14))) {
+            OT("HOY · ${f.nombre.uppercase()}", 12f, color = Color(0xFF6D6357), fam = "mono", espaciado = 2.2f, traducir = false)
+            OTItalica(f.tema.mensaje.ifBlank { f.nombre }, 23f, color = OrigamiColor.tinta, lineas = 1)
         }
     }
 }
@@ -174,7 +175,7 @@ private class ParticulaO(val x: Float, val y: Float, val vel: Float, val tam: Fl
 fun BoxScope.ParticulasFiesta(f: Fiesta, efecto: String = efectoDe(f)) {
     val mov = LocalMovimiento.current
     val colores = remember(f.id) { OrigamiFechas.colores(f) }
-    val cuantas = when (efecto) { "nieve" -> 110; "estrellas" -> 70; "fuegos" -> 5; "volantines" -> 6; "murcielagos" -> 9; "globos" -> 14; "faroles" -> 16; else -> 30 }
+    val cuantas = when (efecto) { "nieve" -> 38; "estrellas" -> 70; "fuegos" -> 5; "volantines" -> 6; "murcielagos" -> 9; "globos" -> 14; "faroles" -> 16; else -> 30 }
     val ps = remember(f.id, efecto) {
         val r = Random(f.id.hashCode() xor efecto.hashCode())
         List(cuantas) { k -> ParticulaO(r.nextFloat(), r.nextFloat(), .02f + r.nextFloat() * .05f, r.nextFloat(), r.nextFloat() * 6.28f, (r.nextFloat() - .5f) * 90f, k % 3) }
@@ -195,12 +196,13 @@ fun BoxScope.ParticulasFiesta(f: Fiesta, efecto: String = efectoDe(f)) {
         }
         when (efecto) {
             "nieve" -> ps.forEachIndexed { i, p ->
-                val r = (3f + p.tam * 7f) * u
-                val y = ((p.y + s * (p.vel * .6f + .02f)) % 1.08f - .04f) * H
-                val x = (p.x + sin(s * .8f + p.fase) * .012f) * W
-                drawCircle(Color.White.copy(alpha = .22f), r * 2.2f, Offset(x, y))
-                drawCircle(Color.White.copy(alpha = .9f), r, Offset(x, y))
-                if (i % 9 == 0) forma("muerdago", x, y, r * 6f, s * p.giro, colores[1].copy(alpha = .85f))
+                // Nieve suave (3.0.6): pocos copos, chicos y lentos, para que no estorbe.
+                val r = (1.6f + p.tam * 3.2f) * u
+                val y = ((p.y + s * (p.vel * .35f + .012f)) % 1.08f - .04f) * H
+                val x = (p.x + sin(s * .6f + p.fase) * .01f) * W
+                drawCircle(Color.White.copy(alpha = .14f), r * 2f, Offset(x, y))
+                drawCircle(Color.White.copy(alpha = .7f), r, Offset(x, y))
+                if (i % 13 == 0) forma("muerdago", x, y, r * 7f, s * p.giro * .5f, colores[1].copy(alpha = .7f))
             }
             "petalos", "hojas" -> ps.forEach { p ->
                 val y = ((p.y + s * p.vel) % 1.1f - .05f) * H

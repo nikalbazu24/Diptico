@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0.5-99"
-    const val NOMBRE = "3.0.5 · A tu gusto"
+    const val ID = "origami-3.0.6-100"
+    const val NOMBRE = "3.0.6 · Fiestas y editor más simple"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -695,12 +695,17 @@ object Novedades {
             Pagina("Edita cada juego", "Volvió el editor del juego: nombre, portada, imagen grande, logo, encuadres, emulador, música y caja, con una vista previa en vivo. Ábrelo con «Editar» en la ficha, en la pantalla de abajo o en el menú del juego.", Icono.LAPIZ, 0xFFFF5722, "Editar"),
             Pagina("Graba tu juego", "Nueva rápida «Grabar»: graba la pantalla de arriba con el sonido del juego. Tócala otra vez para detener; el video queda en Películas › Origami.", Icono.JUGAR, 0xFFE5483B, "Grabar"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0.5-99", "3.0.5 · A tu gusto", listOf(
             Pagina("Cada imagen en su lugar", "El editor del juego ahora tiene formatos: Inicio, Cine, Galería, Ficha, Portada y Logo. Cada uno con su imagen y su encuadre: muévela sin límites, acércala, gírala y elige qué se ve donde sobra.", Icono.PORTADA, 0xFFFF5722, "Editar"),
             Pagina("Cine a pantalla completa", "La vista Cine llena la pantalla con la imagen del juego, ya sin pixelarse. En Estudio › Fondo de Cine eliges otro fondo: papel, portada desenfocada o una imagen tuya.", Icono.PANTALLAS, 0xFFFF5722, "Cine"),
             Pagina("Abajo, lo que sirve", "La pantalla de abajo cambia según donde estés arriba: vistas y filtros en Universos, tu actividad, el Estudio, el Sistema o la ficha. El juego elegido solo sale en el Inicio.", Icono.PANTALLAS, 0xFFFF5722, "Abajo"),
             Pagina("DIPPO de papel", "DIPPO es ahora un pulpito de papel plegado. En Estudio › Look de DIPPO eliges sus colores, su cara, un accesorio y si cambia solo de noche o en las fechas especiales.", Icono.CHISPA, 0xFFFF5722, "DIPPO"),
             Pagina("Cada fecha con su efecto", "Nieve en Navidad, fuegos artificiales en Año Nuevo, volantines en Fiestas Patrias, murciélagos en Halloween, corazones, globos, faroles y más.", Icono.ESTRELLA, 0xFFFF5722, "Fechas"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Y abre el editor", "Apreta Y sobre cualquier juego para editarlo: nombre, imágenes, emulador y más. Mantener Y sigue abriendo el menú de DIPPO, y mantener Start abre tu perfil.", Icono.LAPIZ, 0xFFFF5722, "Y"),
+            Pagina("Imágenes de tus fuentes", "En el editor, cada formato muestra al tiro las imágenes que encuentran tus fuentes (ScreenScraper, SteamGridDB y más). Eliges una, la enmarcas y listo.", Icono.PORTADA, 0xFFFF5722, "Editar"),
+            Pagina("Las fiestas se notan", "En las fechas especiales cambia el fondo de Origami (Navidad, azul invierno), la nieve es más suave y el saludo va al lado del logo.", Icono.ESTRELLA, 0xFFFF5722, "Fechas"),
         )),
     )
 

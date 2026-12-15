@@ -3,8 +3,12 @@ package cl.nikalbazu.diptico.estado
 import android.view.KeyEvent
 import cl.nikalbazu.diptico.audio.Sonidos
 import cl.nikalbazu.diptico.data.Juego
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /*
  * Editor del juego (Origami 3.0.5). Es Panel.FICHA con `extra.editorJuego` (la tienda de imágenes, el teclado y el
@@ -15,8 +19,15 @@ import kotlinx.coroutines.flow.StateFlow
  * Dibujo: ui/OrigamiEditorJuego.kt. El mando entra por [teclaEditorJuego] antes que el de los paneles.
  */
 
-/** [zona] en Imágenes: "formatos" (la lista), "marco" (mover y acercar la imagen), "acciones" (los botones) o "fuente". */
-data class VistaEditorJuego(val pestana: Int = 0, val fmt: Int = 0, val zona: String = "formatos", val accion: Int = 0, val fuente: Int = 0)
+/**
+ * [zona] en Imágenes: "formatos" (la lista), "galeria" (las imágenes de tus fuentes), "marco" (mover y acercar la imagen),
+ * "acciones" (los botones) o "fuente". [foto] es la imagen elegida en la galería (0 = tus archivos).
+ */
+data class VistaEditorJuego(val pestana: Int = 0, val fmt: Int = 0, val zona: String = "formatos", val accion: Int = 0, val fuente: Int = 0, val foto: Int = 1)
+
+/** Las imágenes encontradas en tus fuentes (ScreenScraper, SteamGridDB, IGDB, Wikipedia…) para un juego y un tipo. */
+data class GaleriaEditor(val clave: String = "", val tipo: String = "", val imagenes: List<cl.nikalbazu.diptico.data.ImagenWeb> = emptyList(),
+    val buscando: Boolean = false, val bajando: String = "")
 
 object EditorJuego {
     private val _vista = MutableStateFlow(VistaEditorJuego())
@@ -55,6 +66,52 @@ object EditorJuego {
 
     fun abrir() { _vista.value = VistaEditorJuego(); proporcionImagen = 0f }
 
+    private val _galeria = MutableStateFlow(GaleriaEditor())
+    val galeria: StateFlow<GaleriaEditor> get() = _galeria
+    private var busqueda: Job? = null
+    private val cache = HashMap<String, List<cl.nikalbazu.diptico.data.ImagenWeb>>()
+
+    /** Qué tipo de imagen se busca para un formato: la grande para Inicio, Cine, Galería y Ficha; si no, portada o logo. */
+    fun tipoBusqueda(f: FormatoImagen) = f.base
+
+    /** Busca en tus fuentes vinculadas las imágenes del tipo del formato (una vez por juego y tipo; queda guardado). */
+    fun buscarGaleria(j: Juego, tipo: String) {
+        val g = _galeria.value
+        if (g.clave == j.clave && g.tipo == tipo && (g.buscando || g.imagenes.isNotEmpty())) return
+        cache["${j.clave}|$tipo"]?.let { _galeria.value = GaleriaEditor(j.clave, tipo, it); return }
+        busqueda?.cancel()
+        _galeria.value = GaleriaEditor(j.clave, tipo, buscando = true)
+        busqueda = Diptico.scope.launch {
+            val l = withContext(Dispatchers.IO) { runCatching { Diptico.candidatosEditor(j, tipo) }.onFailure { Fallas.anotar(it) }.getOrDefault(emptyList()) }
+                .filter { it.url.startsWith("http") }.distinctBy { it.url }.take(30)
+            cache["${j.clave}|$tipo"] = l
+            if (_galeria.value.clave == j.clave && _galeria.value.tipo == tipo) _galeria.value = GaleriaEditor(j.clave, tipo, l)
+        }
+    }
+
+    /**
+     * Usa una imagen de la galería en el formato elegido: la baja, la pone en ese formato (con el encuadre de cero) y, si
+     * el juego no tenía una imagen de ese tipo, también queda como la del juego (así se ve en todas partes).
+     */
+    fun usarDeGaleria(j: Juego, img: cl.nikalbazu.diptico.data.ImagenWeb) {
+        val f = formatoActual()
+        val tipo = tipoBusqueda(f)
+        if (_galeria.value.bajando.isNotEmpty()) return
+        _galeria.value = _galeria.value.copy(bajando = img.url)
+        Diptico.avisar("Bajando la imagen…")
+        Diptico.scope.launch {
+            val archivo = withContext(Dispatchers.IO) { runCatching { cl.nikalbazu.diptico.data.Descargas.bajarElegida(Diptico.app, j, tipo, img.url) }.getOrNull() }
+            _galeria.value = _galeria.value.copy(bajando = "")
+            if (archivo == null) { Diptico.avisar("No pude bajar esa imagen. Prueba otra."); return@launch }
+            val u = android.net.Uri.fromFile(archivo).toString()
+            Marcos.cambiar(j.clave, f.id) { it.copy(fuente = u, x = 0f, y = 0f, zoom = 1f, giro = 0f) }
+            val sinBase = when (tipo) { "arte" -> j.arte == null; "logo" -> j.logo == null; else -> j.portada == null }
+            if (sinBase) Diptico.cambiarDatos(j.clave) { when (tipo) { "arte" -> it.copy(arte = u); "logo" -> it.copy(logo = u); else -> it.copy(portada = u) } }
+            Sonidos.aceptar()
+            Diptico.avisar("Listo: ${img.fuente.ifBlank { "imagen" }} en ${f.nombre}. Ahora puedes enmarcarla")
+        }
+    }
+
     fun usarAccion(clave: String, id: String) {
         val f = formatoActual()
         when (id) {
@@ -82,7 +139,7 @@ object EditorJuego {
 
     fun elegirFuente(j: Juego, id: String) {
         val f = formatoActual()
-        cambiar { it.copy(zona = "acciones") }
+        cambiar { it.copy(zona = "galeria") }
         when (id) {
             "tienda" -> Diptico.buscarCandidatos(f.base)
             "tuya" -> Diptico.pedirImagen("marco:${j.clave}|${f.id}")
@@ -171,9 +228,27 @@ fun Diptico.teclaEditorJuego(ev: KeyEvent): Boolean {
                 val k = (v.fmt + dy).coerceIn(0, Marcos.FORMATOS.size - 1)
                 if (k != v.fmt) { Sonidos.mover(); EditorJuego.proporcionImagen = 0f; EditorJuego.cambiar { it.copy(fmt = k) } } else Sonidos.borde()
             }
-            dx > 0 || esA -> if ((esA && arriba) || (dx > 0 && abajo)) { Sonidos.abrir(); EditorJuego.cambiar { it.copy(zona = "marco") } }
+            dx > 0 || esA -> if ((esA && arriba) || (dx > 0 && abajo)) { Sonidos.abrir(); EditorJuego.cambiar { it.copy(zona = "galeria") } }
             esB -> if (arriba) cerrarPanel()
             else -> return false
+        }
+        "galeria" -> {
+            val g = EditorJuego.galeria.value
+            val n = 1 + g.imagenes.size
+            when {
+                dx != 0 -> if (abajo) {
+                    val k = (v.foto + dx).coerceIn(0, n - 1)
+                    if (k != v.foto) { Sonidos.mover(); EditorJuego.cambiar { it.copy(foto = k) } } else if (dx < 0) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "formatos") } } else Sonidos.borde()
+                }
+                dy < 0 -> if (abajo) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "marco") } }
+                dy > 0 -> if (abajo) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "acciones") } }
+                esA -> if (arriba) {
+                    if (v.foto == 0) pedirImagen("marco:${j.clave}|${EditorJuego.formatoActual().id}")
+                    else g.imagenes.getOrNull(v.foto - 1)?.let { EditorJuego.usarDeGaleria(j, it) }
+                }
+                esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "formatos") } }
+                else -> return false
+            }
         }
         "marco" -> when {
             dx != 0 || dy != 0 -> if (abajo) {
@@ -183,8 +258,8 @@ fun Diptico.teclaEditorJuego(ev: KeyEvent): Boolean {
             }
             code == KeyEvent.KEYCODE_BUTTON_X -> if (abajo) EditorJuego.acercar(j.clave, 1.06f)
             code == KeyEvent.KEYCODE_BUTTON_Y -> if (abajo) EditorJuego.acercar(j.clave, 1f / 1.06f)
-            esA -> if (arriba) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "acciones") } }
-            esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "formatos") } }
+            esA -> if (arriba) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "galeria") } }
+            esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "galeria") } }
             else -> return false
         }
         "acciones" -> when {
@@ -192,10 +267,10 @@ fun Diptico.teclaEditorJuego(ev: KeyEvent): Boolean {
                 val k = (v.accion + dx).coerceIn(0, EditorJuego.ACCIONES.size - 1)
                 if (k != v.accion) { Sonidos.mover(); EditorJuego.cambiar { it.copy(accion = k) } } else Sonidos.borde()
             }
-            dy < 0 -> if (abajo) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "marco") } }
+            dy < 0 -> if (abajo) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "galeria") } }
             dy > 0 -> if (abajo) Sonidos.borde()
             esA -> if (arriba) EditorJuego.usarAccion(j.clave, EditorJuego.ACCIONES[v.accion])
-            esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "marco") } }
+            esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "galeria") } }
             else -> return false
         }
         "fuente" -> {
@@ -203,7 +278,7 @@ fun Diptico.teclaEditorJuego(ev: KeyEvent): Boolean {
             when {
                 dy != 0 -> if (abajo) { Sonidos.mover(); EditorJuego.cambiar { it.copy(fuente = (it.fuente + dy).coerceIn(0, l.size - 1)) } }
                 esA -> if (arriba) l.getOrNull(v.fuente)?.let { EditorJuego.elegirFuente(j, it.first) }
-                esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "acciones") } }
+                esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "galeria") } }
                 dx != 0 -> Unit
                 else -> return false
             }
@@ -211,3 +286,16 @@ fun Diptico.teclaEditorJuego(ev: KeyEvent): Boolean {
     }
     return true
 }
+
+
+/** Las imágenes de un juego desde las fuentes que tienes vinculadas (las mismas de la tienda de imágenes). */
+internal fun Diptico.candidatosEditor(j: Juego, tipo: String): List<cl.nikalbazu.diptico.data.ImagenWeb> {
+    val e = estado.value
+    val crudo = todosCrudos().firstOrNull { it.clave == j.clave } ?: return emptyList()
+    val c = cl.nikalbazu.diptico.data.Consolas.porId(crudo.consolaId) ?: return emptyList()
+    val wiki = runCatching { e.ficha ?: cl.nikalbazu.diptico.data.Fichas.buscar(app, j.titulo, c.bonito) }.getOrNull()
+    return cl.nikalbazu.diptico.data.Descargas.candidatos(app, crudo, c, tipo, j.titulo, e.claveSgdb, wiki, e.raspadores)
+}
+
+/** Una imagen tuya para un formato del juego (la elige el selector de archivos de Android). */
+fun Diptico.pedirImagenMarco(clave: String, formato: String) = pedirImagen("marco:$clave|$formato")

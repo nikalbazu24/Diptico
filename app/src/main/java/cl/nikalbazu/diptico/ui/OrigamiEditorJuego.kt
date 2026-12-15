@@ -88,8 +88,9 @@ private fun guiaEditor(e: Estado, v: VistaEditorJuego): List<Pair<String, String
         val conLista = Diptico.opcionesFicha().getOrNull(e.indice)?.alternativas?.isNotEmpty() == true
         add("A" to (if (conLista) "Siguiente" else "Cambiar")); if (conLista) add("◀ ▶" to "Elegir"); add("L1·R1" to "Imágenes"); add("B" to "Listo")
     }
-    v.zona == "marco" -> listOf("✛" to "Mover", "X" to "Acercar", "Y" to "Alejar", "A" to "Botones", "B" to "Formatos")
-    v.zona == "acciones" -> listOf("◀ ▶" to "Elegir", "A" to "Usar", "B" to "Imagen")
+    v.zona == "galeria" -> listOf("◀ ▶" to "Imagen", "A" to "Usar esta", "▲" to "Enmarcar", "▼" to "Ajustes", "B" to "Formatos")
+    v.zona == "marco" -> listOf("✛" to "Mover", "X" to "Acercar", "Y" to "Alejar", "A" to "Listo", "B" to "Volver")
+    v.zona == "acciones" -> listOf("◀ ▶" to "Elegir", "A" to "Usar", "B" to "Volver")
     v.zona == "fuente" -> listOf("A" to "Usar esta", "B" to "Volver")
     else -> listOf("▲ ▼" to "Formato", "A" to "Enmarcar", "L1·R1" to "Datos", "B" to "Listo")
 }
@@ -114,7 +115,7 @@ private fun PestanaImagenes(j: Juego, v: VistaEditorJuego) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(esc.d(34))) {
         // Dónde se ve.
         Column(Modifier.width(esc.d(330)).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
-            RotuloOrigami("Dónde se ve", px = 16f, color = TintaEditor)
+            RotuloOrigami("1 · Dónde se ve", px = 16f, color = TintaEditor)
             Spacer(Modifier.height(esc.d(4)))
             Marcos.FORMATOS.forEachIndexed { i, x ->
                 val el = i == v.fmt
@@ -140,8 +141,8 @@ private fun PestanaImagenes(j: Juego, v: VistaEditorJuego) {
         // El marco grande.
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.Bottom) {
-                OT("${f.nombre} · ${f.donde}", 25f, color = OrigamiColor.tinta, peso = FontWeight.Bold, lineas = 1, modifier = Modifier.weight(1f))
-                OT("Imagen: ${Marcos.nombreFuente(m, f)}", 15f, color = TintaEditor, fam = "mono", lineas = 1)
+                OT("3 · Enmárcala: ${f.nombre}", 23f, color = OrigamiColor.tinta, peso = FontWeight.Bold, lineas = 1, modifier = Modifier.weight(1f))
+                OT("Arrastra, pellizca o usa la cruceta", 15f, color = TintaEditor, fam = "mono", lineas = 1)
             }
             Box(Modifier.padding(top = esc.d(12)).fillMaxWidth().weight(1f).clip(RoundedCornerShape(esc.d(8))).drawBehind { cuadriculaPapel() },
                 contentAlignment = Alignment.Center) {
@@ -175,7 +176,8 @@ private fun PestanaImagenes(j: Juego, v: VistaEditorJuego) {
                 }
                 if (v.zona == "fuente") ElegirFuente(j, v, Modifier.align(Alignment.Center))
             }
-            AccionesMarco(j, v, m ?: Marco(), Modifier.padding(top = esc.d(14)))
+            GaleriaFuentes(j, f, v, Modifier.padding(top = esc.d(12)))
+            AccionesMarco(j, v, m ?: Marco(), Modifier.padding(top = esc.d(10)))
         }
         // Así queda en los demás.
         Column(Modifier.width(esc.d(360)).fillMaxHeight()) {
@@ -194,6 +196,68 @@ private fun PestanaImagenes(j: Juego, v: VistaEditorJuego) {
                             OT(x.nombre, 14f, color = TintaEditor, fam = "mono", modifier = Modifier.padding(top = esc.d(4)))
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 2 · Elige la imagen: lo que encontraron tus fuentes vinculadas (ScreenScraper, SteamGridDB, IGDB, Wikipedia…) para el
+ * tipo de este formato, más «Tus archivos» al principio. Tocar una (o A) la pone en este formato.
+ */
+@Composable
+private fun GaleriaFuentes(j: Juego, f: FormatoImagen, v: VistaEditorJuego, modifier: Modifier) {
+    val esc = LocalEscala.current
+    val tipo = EditorJuego.tipoBusqueda(f)
+    LaunchedEffect(j.clave, tipo) { EditorJuego.buscarGaleria(j, tipo) }
+    val g by EditorJuego.galeria.collectAsState()
+    val foco = v.zona == "galeria"
+    val st = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(v.foto, foco) { if (foco) st.animateScrollToItem((v.foto - 2).coerceAtLeast(0)) }
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RotuloOrigami("2 · Elige la imagen", px = 16f, color = if (foco) OrigamiColor.naranja else TintaEditor, modifier = Modifier.weight(1f))
+            OT(when {
+                g.bajando.isNotEmpty() -> "BAJANDO…"
+                g.buscando -> "BUSCANDO EN TUS FUENTES…"
+                g.imagenes.isEmpty() -> "SIN RESULTADOS · REVISA TUS FUENTES EN SISTEMA"
+                else -> "${g.imagenes.size} DE TUS FUENTES"
+            }, 13f, color = TintaEditor, fam = "mono", espaciado = 1.5f)
+        }
+        val alto = 112f
+        val anchoMini = if (f.proporcion >= 1f) alto * minOf(f.proporcion, 2f) else alto * f.proporcion
+        androidx.compose.foundation.lazy.LazyRow(Modifier.padding(top = esc.d(8)).fillMaxWidth().height(esc.d(alto + 30f)), state = st,
+            horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
+            item {
+                val el = foco && v.foto == 0
+                Column(Modifier.clickable { EditorJuego.cambiar { it.copy(zona = "galeria", foto = 0) }; Diptico.pedirImagenMarco(j.clave, f.id) }) {
+                    Box(Modifier.size(esc.d(alto), esc.d(alto)).clip(RoundedCornerShape(esc.d(6))).background(if (el) OrigamiColor.naranja else OrigamiColor.tinta),
+                        contentAlignment = Alignment.Center) {
+                        OT("+", 46f, color = if (el) Color(0xFF1A0F08) else OrigamiColor.porcelana, peso = FontWeight.Bold)
+                    }
+                    OT("Tus archivos", 13f, color = TintaEditor, fam = "mono", lineas = 1, modifier = Modifier.padding(top = esc.d(4)))
+                }
+            }
+            itemsIndexed(g.imagenes, key = { _, x -> x.url }) { i, img ->
+                val el = foco && v.foto == i + 1
+                Column(Modifier.width(esc.d(anchoMini)).clickable { EditorJuego.cambiar { it.copy(zona = "galeria", foto = i + 1) }; EditorJuego.usarDeGaleria(j, img) }) {
+                    Box(Modifier.size(esc.d(anchoMini), esc.d(alto)).clip(RoundedCornerShape(esc.d(6)))
+                        .background(if (f.transparente) OrigamiColor.grafito else Color(0xFFD8CCB9))
+                        .border(esc.d(if (el) 5 else 0), OrigamiColor.naranja, RoundedCornerShape(esc.d(6)))) {
+                        val mini = rememberImagen(android.net.Uri.parse(img.miniatura.ifBlank { img.url }), 320)
+                        if (mini != null) androidx.compose.foundation.Image(mini, img.nombre, Modifier.fillMaxSize(),
+                            contentScale = if (f.transparente) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop)
+                        if (g.bajando == img.url) Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+                            OT("…", 30f, color = Color.White)
+                        }
+                    }
+                    OT(img.fuente, 13f, color = if (el) OrigamiColor.naranja else TintaEditor, fam = "mono", lineas = 1, traducir = false, modifier = Modifier.padding(top = esc.d(4)))
+                }
+            }
+            if (g.buscando) item {
+                Box(Modifier.size(esc.d(alto * 1.6f), esc.d(alto)).clip(RoundedCornerShape(esc.d(6))).background(Color(0xFFE3D6C3)), contentAlignment = Alignment.Center) {
+                    OT("Buscando…", 18f, color = TintaEditor, fam = "texto")
                 }
             }
         }
@@ -227,12 +291,12 @@ private fun AccionesMarco(j: Juego, v: VistaEditorJuego, m: Marco, modifier: Mod
         EditorJuego.ACCIONES.forEachIndexed { i, id ->
             val foco = v.zona == "acciones" && v.accion == i
             val principal = id == "imagen"
-            Box(Modifier.height(esc.d(48)).clip(CircleShape)
+            Box(Modifier.height(esc.d(42)).clip(CircleShape)
                 .background(if (foco) OrigamiColor.naranja else if (principal) OrigamiColor.tinta else Color.Transparent)
                 .border(esc.d(2), if (foco) OrigamiColor.naranja else if (principal) OrigamiColor.tinta else LineaEditor, CircleShape)
                 .clickable { EditorJuego.cambiar { it.copy(zona = "acciones", accion = i) }; EditorJuego.usarAccion(j.clave, id) }
-                .padding(horizontal = esc.d(18)), contentAlignment = Alignment.Center) {
-                OT(EditorJuego.nombreAccion(id, m), 17f, color = if (foco) Color(0xFF1A0F08) else if (principal) OrigamiColor.porcelana else OrigamiColor.tinta,
+                .padding(horizontal = esc.d(14)), contentAlignment = Alignment.Center) {
+                OT(EditorJuego.nombreAccion(id, m), 15f, color = if (foco) Color(0xFF1A0F08) else if (principal) OrigamiColor.porcelana else OrigamiColor.tinta,
                     peso = FontWeight.SemiBold, lineas = 1)
             }
         }

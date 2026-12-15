@@ -580,7 +580,7 @@ object Origami {
             return true
         }
         val sv = OrigamiSec.vista.value
-        // Y (favorito o menú de DIPPO) sirve igual en la ficha y en las pestañas.
+        // Y corto (3.0.6): abre el editor del juego (sus opciones: nombre, imágenes, emulador…). Mantener Y: menú de DIPPO.
         if (code == KeyEvent.KEYCODE_BUTTON_Y) {
             if (abajo) {
                 if (ev.repeatCount == 0) { yLargo = false; if (!v.dippoOculto) cambiar { it.copy(cargandoDippo = true) } }
@@ -589,9 +589,9 @@ object Origami {
             if (arriba) {
                 cambiar { it.copy(cargandoDippo = false) }
                 if (!yLargo) when {
-                    sv.ficha != null -> Diptico.alternarFavorito(sv.ficha)
-                    v.seccion != 0 && v.zona == "sec" -> OrigamiSec.yCorto(e)
-                    v.seccion == 0 -> alternarFavorito()
+                    sv.ficha != null -> Diptico.abrirEditorJuego(sv.ficha)
+                    v.seccion != 0 && v.zona == "sec" -> OrigamiSec.juegoEnfocado(e)?.let { Diptico.abrirEditorJuego(it.clave) }
+                    v.seccion == 0 -> destacado(e)?.let { Diptico.abrirEditorJuego(it.clave) }
                 }
                 yLargo = false
             }

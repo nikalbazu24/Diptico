@@ -119,14 +119,13 @@ fun OrigamiUnica(e: Estado, deFondo: Boolean = false) {
         if (!enSeccion && prog > 0f) Box(Modifier.offset(esc.d(330), esc.d(84)).fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
             EspacioOrigami(e, v, Modifier.offset(esc.d(26), esc.d(12)))
         }
-        if (!enSeccion && sv.ficha == null && !v.espacio) FiestaEnInicio(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(170), y = esc.d(92)))
+        if (!enSeccion && sv.ficha == null && !v.espacio) FiestaEnInicio(Modifier.offset(esc.d(300), esc.d(22)))
         // La ficha del juego tapa el escenario; las pestañas siguen a la vista.
         if (sv.ficha != null) FichaUnica(e)
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
         Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
             EstadoSistemaOrigami()
-            BotonEditarOrigami(e)
             PerfilOrigami(e)
         }
         FoldOrigami(v, paso = 118f, Modifier.offset(y = esc.d(122)))
@@ -186,12 +185,11 @@ fun OrigamiArriba(e: Estado, deFondo: Boolean = false) {
             EspacioOrigami(e, v, Modifier.offset(esc.d(190), esc.d(120)))
         }
         // Fechas especiales (Fiestas Patrias, Navidad…): papel picado y la cinta con el saludo.
-        if (!enSeccion && sv.ficha == null) FiestaEnInicio(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(170), y = esc.d(96)))
+        if (!enSeccion && sv.ficha == null) FiestaEnInicio(Modifier.offset(esc.d(300), esc.d(22)))
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
         Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
             EstadoSistemaOrigami()
-            BotonEditarOrigami(e)
             PerfilOrigami(e)
         }
         }
@@ -685,6 +683,6 @@ private fun guia(e: Estado, v: OrigamiVista): List<Pair<String, String>> = when 
     v.zona == "hero" -> listOf("A" to if (v.indice == 0) (if (Origami.destacado(e)?.let { Origami.jugado(e, it) } == true) "Continuar" else "Jugar") else "Opciones",
         "B" to "Atrás", "≡" to "Sistema")
     v.zona == "rapidas" -> listOf("A" to Origami.RAPIDAS[v.indice.coerceIn(0, 3)], "B" to "Atrás", "≡" to "Sistema")
-    v.espacio -> listOf("A" to "Abrir", "B" to "Jugar", "Y" to "DIPPO", "≡" to "Sistema")
-    else -> listOf("A" to "Jugar", "B" to "Atrás", "Y" to "DIPPO", "≡" to "Sistema")
+    v.espacio -> listOf("A" to "Abrir", "B" to "Jugar", "Y" to "Editar", "≡" to "Sistema")
+    else -> listOf("A" to "Jugar", "B" to "Atrás", "Y" to "Editar", "≡" to "Sistema")
 }
