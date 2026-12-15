@@ -56,6 +56,7 @@ import cl.nikalbazu.diptico.estado.Notas
 /** «¿Dónde quedaste?»: el panel de nota usa el mismo movimiento sutil de toda la app. */
 @Composable
 fun TarjetaQuedaste(e: Estado) {
+    if (cl.nikalbazu.diptico.estado.origamiUI()) { QuedasteOrigami(e); return }
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val j = e.seleccionado ?: return

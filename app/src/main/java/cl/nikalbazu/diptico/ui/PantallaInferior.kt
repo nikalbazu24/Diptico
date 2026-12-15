@@ -118,12 +118,12 @@ fun PantallaInferior(e: Estado, miDisplay: Int) {
             }
         }
         // En Origami con dos pantallas, estas ventanas (con mucho texto) se abren en la de arriba: aquí quedan los atajos.
-        if (!(cl.nikalbazu.diptico.estado.origamiUI() && !e.unaPantalla && e.panel in PANELES_SOLO_ARRIBA)) Paneles(e, conAyuda = false)
+        if (!(cl.nikalbazu.diptico.estado.origamiUI() && !e.unaPantalla && e.sesion == null && e.panel in PANELES_SOLO_ARRIBA)) Paneles(e, conAyuda = false)
     }
 }
 
 /** Las ventanas que en Origami (dos pantallas) viven solo arriba, sobre una hoja de papel. */
-val PANELES_SOLO_ARRIBA = setOf(Panel.BUSCAR, Panel.PASO, Panel.CLAVE, Panel.CARPETAS, Panel.ESTADISTICAS, Panel.PORTS, Panel.ESTUDIO)
+val PANELES_SOLO_ARRIBA = setOf(Panel.BUSCAR, Panel.APPS, Panel.PASO, Panel.CLAVE, Panel.CARPETAS, Panel.ESTADISTICAS, Panel.PORTS, Panel.ESTUDIO)
 
 /** Esa ventana dibujada en la pantalla de arriba: el Inicio de Origami desenfocado detrás y la hoja encima. */
 @Composable
@@ -136,6 +136,7 @@ fun PanelArribaOrigami(e: Estado) {
         HojaOrigami(true) {
             when (e.panel) {
                 Panel.BUSCAR -> BuscarOrigami(e)
+                Panel.APPS -> AppsOrigami(e)
                 Panel.CARPETAS -> PanelCarpetas(e)
                 Panel.ESTADISTICAS -> PanelEstadisticas(e)
                 Panel.PORTS -> PanelPorts(e)
@@ -216,7 +217,7 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
                 }
                 else -> ConsolaVivaCV(e)
             }
-            Panel.APPS -> PanelApps(e)
+            Panel.APPS -> if (cl.nikalbazu.diptico.estado.origamiUI()) AppsOrigami(e) else PanelApps(e)
             Panel.ASISTENTE -> if (e.sesion == null) PanelAsistente(e) else Box(Modifier.fillMaxSize())
             Panel.TRABAJOS, Panel.NINGUNO -> Box(Modifier.fillMaxSize())
         }

@@ -347,3 +347,190 @@ fun AvisoOrigami(texto: String?, modifier: Modifier, abajo: Float) {
         }
     }
 }
+
+// ———————————————————————————— Abriendo un juego ————————————————————————————
+
+/**
+ * La pantalla de carga de Origami: el escenario de papel del juego entra, el título se escribe encima y una línea naranja
+ * se pliega de izquierda a derecha. Al final todo se funde a negro (justo cuando se abre el emulador).
+ */
+@Composable
+fun CargaOrigami(e: Estado, miPantalla: Int, unica: Boolean) {
+    val carga = e.extra.carga ?: return
+    val j = androidx.compose.runtime.remember(carga.clave) { e.juegosPorClave[carga.clave] } ?: return
+    val principal = unica || miPantalla == carga.displayId
+    val t = androidx.compose.runtime.remember(carga.inicio) { Animatable(0f) }
+    LaunchedEffect(carga.inicio) {
+        val ya = (System.currentTimeMillis() - carga.inicio).coerceIn(0L, CARGA_MS)
+        t.snapTo(ya.toFloat() / CARGA_MS)
+        t.animateTo(1f, tween((CARGA_MS - ya).toInt().coerceAtLeast(1), easing = LinearEasing))
+    }
+    fun tramo(v: Float, a: Float, b: Float) = ((v - a) / (b - a)).coerceIn(0f, 1f)
+    Box(Modifier.fillMaxSize().background(OrigamiColor.grafito).sinCerrar()) {
+        val v = t.value
+        LienzoBoceto(1920f, 1080f) {
+            val esc = LocalEscala.current
+            val alto = LocalAltoLienzo.current
+            if (principal) {
+                val p = paletaOrigami(j)
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = tramo(v, 0f, .2f); val s = 1.06f - .06f * tramo(v, 0f, .6f); scaleX = s; scaleY = s }) {
+                    EscenaOrigami(j, p, Modifier.fillMaxSize(), figuraX = .66f, figuraAncho = .46f)
+                    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        0f to Color(0xE6111416), .55f to Color(0x66111416), 1f to Color.Transparent)))
+                    GranoOrigami(Modifier.fillMaxSize())
+                }
+                Column(Modifier.offset(esc.d(150), esc.d(alto * .32f)).width(esc.d(980)).graphicsLayer {
+                    alpha = tramo(v, .12f, .3f); translationX = (1f - tramo(v, .12f, .34f)) * -40f * esc.factor * density
+                }) {
+                    RotuloOrigami("Abriendo")
+                    OTItalica(j.titulo.uppercase(), if (j.titulo.length > 22) 76f else 96f, lineas = 2, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(22)))
+                    val c = Consolas.porId(j.consolaId)
+                    OT(listOfNotNull(c?.bonito, Origami.emuladorDe(e, j)?.let { "con $it" }).joinToString(" · "), 28f, color = Color(0xFFD6CCBD), fam = "mono",
+                        traducir = false, modifier = Modifier.padding(top = esc.d(22)))
+                    // La línea que se pliega: cuatro tramos de papel que se van abriendo.
+                    Row(Modifier.padding(top = esc.d(46)), horizontalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                        repeat(4) { k ->
+                            val f = tramo(v, .2f + k * .14f, .34f + k * .14f)
+                            Box(Modifier.size(esc.d(150), esc.d(10)).graphicsLayer { scaleX = f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, .5f) }
+                                .background(if (k % 2 == 0) OrigamiColor.naranja else OrigamiColor.porcelana))
+                        }
+                    }
+                }
+                MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
+            } else {
+                // La otra pantalla: solo la marca, quieta, mientras se abre el juego.
+                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                    MarcaOrigami()
+                    OT(j.titulo, 30f, color = Color(0xFFD6CCBD), traducir = false, modifier = Modifier.padding(top = esc.d(24)))
+                }
+            }
+        }
+        // Fundido a negro al final.
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = tramo(v, .82f, 1f) }.background(Color.Black))
+    }
+}
+
+// ———————————————————————————— ¿Dónde quedaste? ————————————————————————————
+
+/** Al terminar de jugar: cuatro hojas grandes para dejar anotado dónde quedaste (o pasar de largo). */
+@Composable
+fun QuedasteOrigami(e: Estado) {
+    val j = e.seleccionado ?: return
+    val d = e.datos[j.clave]
+    val tieneVoz = j.clave in e.notasVoz
+    val mapa = e.mapas[j.clave]
+    val grab = e.grabando > 0L
+    Box(Modifier.fillMaxSize().background(Color(0x99101113)).clickable(interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource(), indication = null) { Diptico.cerrarQuedaste() }) {
+        LienzoBoceto(1400f, 1080f) {
+            val esc = LocalEscala.current
+            Column(
+                Modifier.align(Alignment.Center).width(esc.d(1180))
+                    .graphicsLayer { shadowElevation = 40f * esc.factor * density; shape = formaHoja(.008f); clip = true }
+                    .background(OrigamiColor.porcelana).sinCerrar().padding(horizontal = esc.d(56), vertical = esc.d(48)),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(esc.d(96), esc.d(124)).graphicsLayer { shape = formaHoja(.03f); clip = true }) { CaratulaOrigami(j, Modifier.fillMaxSize()) }
+                    Column(Modifier.padding(start = esc.d(30)).weight(1f)) {
+                        RotuloOrigami(if (e.quedastePregunta) "Terminaste de jugar" else "Tu próximo paso", px = 18f, color = TintaSuave)
+                        OTItalica("¿DÓNDE QUEDASTE?", 60f, color = OrigamiColor.tinta, modifier = Modifier.padding(top = esc.d(8)))
+                        OT(j.titulo, 24f, color = TintaSuave, fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(6)))
+                    }
+                }
+                if (!d?.paso.isNullOrBlank()) Row(Modifier.padding(top = esc.d(22)).fillMaxWidth().background(Superficie).padding(horizontal = esc.d(20), vertical = esc.d(14))) {
+                    OT("Antes anotaste:", 22f, color = TintaSuave, fam = "texto")
+                    OT(d?.paso.orEmpty(), 22f, color = OrigamiColor.tinta, peso = FontWeight.Bold, fam = "texto", traducir = false, modifier = Modifier.padding(start = esc.d(10)))
+                }
+                Row(Modifier.padding(top = esc.d(28)), horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
+                    val formas = listOf(
+                        Triple("M26 5l5 5-15 15-6 1 1-6z", "Escribir", "Una nota corta"),
+                        Triple("M18 4a5 5 0 0 1 5 5v8a5 5 0 0 1-10 0V9a5 5 0 0 1 5-5zM9 16a9 9 0 0 0 18 0M18 25v6", if (grab) "Grabando" else "Nota de voz",
+                            if (grab) "A para terminar" else if (tieneVoz) "Reemplaza la anterior" else "Hasta 1 minuto"),
+                        Triple("M18 32s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17zM18 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "En el mapa", if (mapa != null) "Mover el pin" else "Elige la imagen"),
+                        Triple("M8 18h20M20 10l8 8-8 8", "Pasar de largo", "Ahora no"),
+                    )
+                    formas.forEachIndexed { i, (ic, t, s) ->
+                        val foco = e.quedasteSel == i
+                        Column(
+                            Modifier.weight(1f).height(esc.d(220))
+                                .graphicsLayer { translationY = if (foco) -6f * esc.factor * density else 0f; shadowElevation = (if (foco) 14f else 4f) * esc.factor * density; shape = formaHoja(.02f); clip = true }
+                                .background(if (foco) OrigamiColor.naranja else if (i == 1 && grab) Color(0xFFE5484D) else Superficie)
+                                .clickable { Diptico.elegirQuedaste(i) }.padding(esc.d(24)),
+                        ) {
+                            IconoOrigami(ic, 50f, if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta)
+                            Spacer(Modifier.weight(1f))
+                            OT(t, 30f, color = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.Bold)
+                            OT(s, 19f, color = if (foco) Color(0xFF2A160A) else TintaSuave, fam = "mono", lineas = 2, modifier = Modifier.padding(top = esc.d(6)))
+                        }
+                    }
+                }
+                GuiaHoja(listOfNotNull("← →" to "Elegir", "A" to "Usar", if (tieneVoz) "Y" to "Escuchar" else null,
+                    if (e.quedastePregunta) "X" to "No preguntar más" else null, "B" to "Cerrar"), Modifier.padding(top = esc.d(30)).align(Alignment.End))
+            }
+        }
+    }
+}
+
+// ———————————————————————————— Tus apps ————————————————————————————
+
+/** Las apps de la consola en una hoja: pestañas (Todas, Fijadas, Juegos) y una grilla de íconos grandes. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun AppsOrigami(e: Estado) {
+    val apps = remember(e.appsTodas, e.appsFijadas, e.appsPestana, e.ordenApps) { Diptico.appsVisibles(e) }
+    Box(Modifier.fillMaxSize()) {
+        LienzoBoceto(HOJA_ANCHO, HOJA_ALTO, Modifier.sinCerrar()) {
+            val esc = LocalEscala.current
+            Column(Modifier.fillMaxSize().padding(horizontal = esc.d(56), vertical = esc.d(44))) {
+                CabeceraHoja("Apps de la consola", "Tus apps") {
+                    Column(horizontalAlignment = Alignment.End) {
+                        OT(if (e.cargandoTodas) "…" else "${e.appsTodas.size}", 64f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false)
+                        OT("${e.appsFijadas.size} FIJADAS", 17f, color = TintaSuave, fam = "mono", espaciado = 3f)
+                    }
+                }
+                Row(Modifier.padding(top = esc.d(24)), horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
+                    Diptico.PESTANAS_APPS.forEachIndexed { i, t -> PastillaHoja(t, i == e.appsPestana) { Diptico.elegirPestanaApps(i) } }
+                }
+                Box(Modifier.padding(top = esc.d(22)).fillMaxWidth().height(esc.d(2)).background(Linea))
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = esc.d(20))) {
+                    val anchoU = maxWidth.value / esc.factor
+                    val cols = (anchoU / 190f).toInt().coerceIn(4, 10)
+                    SideEffect { Teclas.columnasApps = cols }
+                    val grilla = rememberLazyGridState()
+                    LaunchedEffect(e.indice, e.appsPestana) { if (apps.isNotEmpty()) grilla.mostrar(e.indice) }
+                    if (apps.isEmpty()) Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                        OTItalica(if (e.cargandoTodas) "BUSCANDO TUS APPS" else "NADA POR AQUÍ", 44f, color = OrigamiColor.tinta)
+                        OT(if (e.appsPestana == 1) "Fija tus apps favoritas con Y y aparecen aquí." else if (e.cargandoTodas) "Un momento…" else "No hay apps en esta pestaña.",
+                            24f, color = TintaSuave, fam = "texto", modifier = Modifier.padding(top = esc.d(10)))
+                    }
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(cols), state = grilla, modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(esc.d(14)), verticalArrangement = Arrangement.spacedBy(esc.d(14)),
+                    ) {
+                        itemsIndexed(apps, key = { _, a -> a.paquete }) { i, a ->
+                            val elegida = i == e.indice
+                            Column(
+                                Modifier.graphicsLayer { shape = formaHoja(.02f); clip = true }
+                                    .background(if (elegida) OrigamiColor.naranja else Color.Transparent)
+                                    .combinedClickable(onLongClick = { Diptico.actualizar { it.copy(indice = i) }; Diptico.abrirOpcionesApp(a.paquete) }) { Diptico.tocarApp(i) }
+                                    .padding(vertical = esc.d(16), horizontal = esc.d(8)),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Box {
+                                    IconoApp(a.paquete, 92f)
+                                    if (a.paquete in e.appsFijadas) Box(Modifier.align(Alignment.TopEnd).size(esc.d(24)).clip(CircleShape).background(OrigamiColor.tinta)
+                                        .border(esc.d(3), OrigamiColor.porcelana, CircleShape))
+                                }
+                                OT(a.nombre, 20f, color = if (elegida) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = if (elegida) FontWeight.Bold else FontWeight.SemiBold,
+                                    lineas = 2, traducir = false, modifier = Modifier.padding(top = esc.d(10)))
+                            }
+                        }
+                    }
+                }
+                if (e.appsMoviendo != null) OT("Moviendo app · toca su lugar · A o B para terminar", 22f, color = OrigamiColor.tinta, fam = "texto",
+                    modifier = Modifier.padding(top = esc.d(16)).clickable { Diptico.cerrarOpcionesApp() })
+                else GuiaHoja(listOf("A" to "Abrir", "X" to "Opciones", "Y" to "Fijar", "B" to "Cerrar"), Modifier.padding(top = esc.d(18)).align(Alignment.End))
+            }
+        }
+        if (e.appsMenu != null) MenuApp(e)
+    }
+}

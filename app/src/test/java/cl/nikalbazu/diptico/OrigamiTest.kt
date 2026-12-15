@@ -412,6 +412,8 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f55_thor_teclado_abajo() = foto("origami_55_thor_teclado_abajo", Rol.INFERIOR, base().copy(panel = Panel.PASO, borrador = "Volver al puente"))
 
+    @Test fun f56_thor_quedaste_abajo_inicio() = foto("origami_56_quedaste", Rol.UNICA, una.copy(quedaste = true, quedastePregunta = true, quedasteSel = 1))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

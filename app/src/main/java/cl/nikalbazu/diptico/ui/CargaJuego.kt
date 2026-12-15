@@ -55,6 +55,7 @@ private fun suave(x: Float) = FastOutSlowInEasing.transform(x)
  */
 @Composable
 fun PantallaCarga(e: Estado, miPantalla: Int, unica: Boolean) {
+    if (cl.nikalbazu.diptico.estado.origamiUI()) { CargaOrigami(e, miPantalla, unica); return }
     // La caja con la forma de su consola (no la forma «para todas» del estante).
     androidx.compose.runtime.CompositionLocalProvider(LocalFormas provides e.formas) { ContenidoCarga(e, miPantalla, unica) }
 }
