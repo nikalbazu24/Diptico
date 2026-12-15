@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0.4-98"
-    const val NOMBRE = "3.0.4 · Compañera, grabar y editar"
+    const val ID = "origami-3.0.5-99"
+    const val NOMBRE = "3.0.5 · A tu gusto"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -689,11 +689,18 @@ object Novedades {
             Pagina("Origami entero arriba", "En la Thor, la pantalla grande muestra Origami completo, con sus pestañas, igual que en una consola de una pantalla y con su misma escala.", Icono.PANTALLAS, 0xFFFF5722, "Dos pantallas"),
             Pagina("La compañera de abajo", "La pantalla chica, hecha a su medida, muestra el juego elegido con su botón Continuar, tu próximo paso, seis atajos grandes, el teclado cuando escribes y botones para responder o cerrar lo que esté abierto arriba.", Icono.CHISPA, 0xFFFF5722, "Origami"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0.4-98", "3.0.4 · Compañera, grabar y editar", listOf(
             Pagina("El juego, de reojo", "Mientras juegas, la pantalla de abajo atenuada muestra el logo del juego en grande (o su nombre si no tiene logo), la hora y el tiempo de partida en chico, y tus cinco rápidas.", Icono.PANTALLAS, 0xFFFF5722, "En partida"),
             Pagina("Un toque y se enciende", "Al tocar la pantalla de abajo se enciende con su brillo normal, y no se vuelve a oscurecer mientras tengas algo abierto.", Icono.CHISPA, 0xFFFF5722, "Toca"),
             Pagina("Edita cada juego", "Volvió el editor del juego: nombre, portada, imagen grande, logo, encuadres, emulador, música y caja, con una vista previa en vivo. Ábrelo con «Editar» en la ficha, en la pantalla de abajo o en el menú del juego.", Icono.LAPIZ, 0xFFFF5722, "Editar"),
             Pagina("Graba tu juego", "Nueva rápida «Grabar»: graba la pantalla de arriba con el sonido del juego. Tócala otra vez para detener; el video queda en Películas › Origami.", Icono.JUGAR, 0xFFE5483B, "Grabar"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Cada imagen en su lugar", "El editor del juego ahora tiene formatos: Inicio, Cine, Galería, Ficha, Portada y Logo. Cada uno con su imagen y su encuadre: muévela sin límites, acércala, gírala y elige qué se ve donde sobra.", Icono.PORTADA, 0xFFFF5722, "Editar"),
+            Pagina("Cine a pantalla completa", "La vista Cine llena la pantalla con la imagen del juego, ya sin pixelarse. En Estudio › Fondo de Cine eliges otro fondo: papel, portada desenfocada o una imagen tuya.", Icono.PANTALLAS, 0xFFFF5722, "Cine"),
+            Pagina("Abajo, lo que sirve", "La pantalla de abajo cambia según donde estés arriba: vistas y filtros en Universos, tu actividad, el Estudio, el Sistema o la ficha. El juego elegido solo sale en el Inicio.", Icono.PANTALLAS, 0xFFFF5722, "Abajo"),
+            Pagina("DIPPO de papel", "DIPPO es ahora un pulpito de papel plegado. En Estudio › Look de DIPPO eliges sus colores, su cara, un accesorio y si cambia solo de noche o en las fechas especiales.", Icono.CHISPA, 0xFFFF5722, "DIPPO"),
+            Pagina("Cada fecha con su efecto", "Nieve en Navidad, fuegos artificiales en Año Nuevo, volantines en Fiestas Patrias, murciélagos en Halloween, corazones, globos, faroles y más.", Icono.ESTRELLA, 0xFFFF5722, "Fechas"),
         )),
     )
 

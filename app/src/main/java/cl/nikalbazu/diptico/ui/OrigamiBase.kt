@@ -277,11 +277,12 @@ fun EstadoSistemaOrigami(modifier: Modifier = Modifier) {
     val hora = rememberHora()
     val bateria = rememberBateria()
     val cargando = rememberCargando()
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
+    // 3.0.5: más grande y sobre una pastilla oscura, para leerse sobre cualquier imagen.
+    Row(modifier.height(esc.d(64)).clip(RoundedCornerShape(esc.d(32))).background(Color(0xA60D0F10)).padding(horizontal = esc.d(24)),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(22))) {
         if (bateria in 0..100) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
-                OT("$bateria%", 26f, peso = FontWeight.Medium, traducir = false)
-                Canvas(Modifier.size(esc.d(46), esc.d(24))) {
+                Canvas(Modifier.size(esc.d(58), esc.d(30))) {
                     val k = size.width / 46f
                     drawRoundRect(OrigamiColor.blanco, Offset(1.5f * k, 1.5f * k), Size(38f * k, 21f * k), CornerRadius(4f * k), style = Stroke(2.6f * k))
                     drawRoundRect(OrigamiColor.blanco, Offset(41.5f * k, 8f * k), Size(3.5f * k, 8f * k), CornerRadius(1.5f * k))
@@ -289,9 +290,11 @@ fun EstadoSistemaOrigami(modifier: Modifier = Modifier) {
                         Size((31f * bateria / 100f).coerceAtLeast(2f) * k, 14f * k), CornerRadius(2f * k))
                     if (cargando) scale(k, k, Offset.Zero) { drawPath(camino("M22 4 15 13h5l-2 7 8-10h-5z"), OrigamiColor.grafito) }
                 }
+                OT("$bateria%", 32f, peso = FontWeight.SemiBold, fam = "mono", traducir = false)
             }
+            Box(Modifier.size(esc.d(6)).clip(CircleShape).background(OrigamiColor.blanco.copy(alpha = .4f)))
         }
-        OT(hora, 26f, peso = FontWeight.Medium, traducir = false)
+        OT(hora, 32f, peso = FontWeight.SemiBold, fam = "mono", traducir = false)
     }
 }
 
@@ -333,7 +336,8 @@ fun GuiaOrigami(botones: List<Pair<String, String>>, modifier: Modifier = Modifi
 fun DippoOrigami(e: Estado, v: OrigamiVista, tam: Float, modifier: Modifier = Modifier) {
     val esc = LocalEscala.current
     val mueve = LocalMovimiento.current
-    val colores = remember(e.extra.dippoColor) { coloresDippoAhora(e.extra.dippoColor) }
+    // Los colores salen de Estudio › Look de DIPPO (estado de Compose: cambian en vivo).
+    val colores = coloresDippoAhora()
     var parpadeo by remember { mutableFloatStateOf(1f) }
     var presionado by remember { mutableFloatStateOf(0f) }
     val saludo = remember { Animatable(0f) }
@@ -369,7 +373,7 @@ fun DippoOrigami(e: Estado, v: OrigamiVista, tam: Float, modifier: Modifier = Mo
     ) {
         Canvas(Modifier.matchParentSize().graphicsLayer { translationY = -respira * 4f * esc.factor * density }) {
             val k = size.width / 26f
-            translate(k * 1f, 0f) { dibujarDippo(k, colores, cara, parpadeo = parpadeo, saludo = saludo.value) }
+            translate(k * 1f, 0f) { dibujarDippo(k, colores, cara, parpadeo = parpadeo, saludo = saludo.value, ola = respira * 2f - 1f) }
             if (anillo) drawCircle(OrigamiColor.naranja, size.minDimension * .52f, center, style = Stroke(3f * esc.factor * density))
         }
     }

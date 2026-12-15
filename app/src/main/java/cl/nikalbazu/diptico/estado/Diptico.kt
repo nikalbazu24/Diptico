@@ -2837,34 +2837,19 @@ object Diptico {
                 e.ficha?.enlace?.let { url -> add(Opcion("Artículo completo en Wikipedia", icono = Icono.WEB, ayuda = "Abre el artículo de Wikipedia de este juego en el navegador.") { abrirWeb(url) }) }
             }
             3 -> listOfNotNull(
-                // Editor del juego (Origami): cómo se llama y cómo se ve, después cómo se juega, y al final la vitrina.
-                Opcion("Nombre", d.titulo ?: j.titulo, Icono.TITULO, ayuda = "El nombre que se muestra en Origami. El archivo del juego no se cambia.") { abrirTexto("titulo", d.titulo ?: j.titulo) }.copy(grupo = "Nombre e imágenes"),
-                Opcion("Portada", if (d.portada != null) "Propia ✓" else "Elegir", Icono.PORTADA, ayuda = "La carátula del juego. Elígela en la tienda de imágenes (comunidad, ScreenScraper, SteamGridDB…) o desde tus archivos.") { buscarCandidatos("portada") }.copy(grupo = "Nombre e imágenes"),
-                Opcion("Imagen grande", if (d.arte != null) "Propia ✓" else "Elegir", Icono.PORTADA, ayuda = "La imagen ancha que se ve de fondo en el Inicio y en la ficha.") { buscarCandidatos("arte") }.copy(grupo = "Nombre e imágenes"),
-                Opcion("Logo", if (d.logo != null) "Propio ✓" else "Elegir", Icono.ESTRELLA, ayuda = "El logo que aparece sobre la imagen grande y en la pantalla de abajo mientras juegas, en vez del nombre escrito.") { buscarCandidatos("logo") }.copy(grupo = "Nombre e imágenes"),
-                Opcion("Encuadrar la portada", if (e.encuadres.containsKey("${j.clave}|portada")) "Ajustado ✓" else "Centrada", Icono.PORTADA,
-                    ayuda = "Corre y acerca la portada para que se vea lo importante.") { abrirEncuadre("portada") }.copy(grupo = "Nombre e imágenes"),
-                Opcion("Encuadrar la imagen grande", if (e.encuadres.containsKey("${j.clave}|arte")) "Ajustado ✓" else "Centrada", Icono.PORTADA,
-                    ayuda = "Corre y acerca la imagen grande para que se vea lo importante.") { abrirEncuadre("arte") }.copy(grupo = "Nombre e imágenes"),
+                // Editor del juego (Origami 3.0.5), pestaña «Datos»: lo que no es imagen. Las imágenes, sus formatos y su
+                // encuadre libre están en la pestaña «Imágenes» (EditorJuego + ui/OrigamiEditorJuego.kt).
+                Opcion("Nombre", d.titulo ?: j.titulo, Icono.TITULO, ayuda = "El nombre que se muestra en Origami. El archivo del juego no se cambia.") { abrirTexto("titulo", d.titulo ?: j.titulo) }.copy(grupo = "El juego"),
                 consola?.takeIf { !it.sinEmulador }?.let {
-                    opcionEmuladorJuego(j, it, "Emulador de este juego").copy(grupo = "Juego y emulador")
+                    opcionEmuladorJuego(j, it, "Emulador de este juego").copy(grupo = "El juego")
                 },
-                Opcion("Música del juego", if (d.musica != null) "Elegida ✓" else "Elegir canción", Icono.MUSICA, ayuda = "Una canción que suena en Origami cuando este juego está elegido.") { pedirArchivoPara("musica", "audio/*") }.copy(grupo = "Juego y emulador"),
-                Opcion("Estudio de Cajas", when {
-                    e.extra.caras[j.clave]?.let { it.frente != null && it.reverso != null } == true -> "Caja completa ✓"
-                    e.extra.caras[j.clave]?.tiene == true -> "Parte de la caja ✓"
-                    else -> "Con la portada"
-                }, Icono.PORTADA,
-                    "La caja 3D a tu gusto: caras (frente, lomo, reverso y disco) con su procedencia, forma física, color, material y variantes guardadas. Todo queda en el equipo.",
-                    grupo = "La vitrina") { abrirCajaJuego(j.clave) },
+                Opcion("Música del juego", if (d.musica != null) "Elegida ✓" else "Elegir canción", Icono.MUSICA, ayuda = "Una canción que suena en Origami cuando este juego está elegido.") { pedirArchivoPara("musica", "audio/*") }.copy(grupo = "El juego"),
                 Opcion(if (d.favorito) "Quitar de favoritos" else "Marcar como favorito", icono = Icono.CORAZON, ayuda = "Los favoritos se ven primero con el filtro Favoritos.") { alternarFavorito(j.clave) }.copy(grupo = "Más"),
                 Opcion("Buscar todo automático", icono = Icono.DESCARGA, ayuda = "Busca en internet portada, imagen grande y logo para este juego, de una vez.") { descargarUno(j) }.copy(grupo = "Más"),
-                Opcion("Volver a lo original", "Quita lo personalizado", Icono.BORRAR, ayuda = "Quita el título, las imágenes, la música y los encuadres propios de este juego.") {
+                Opcion("Volver a lo original", "Quita lo personalizado", Icono.BORRAR, ayuda = "Quita el nombre, las imágenes, la música y cómo enmarcaste cada formato.") {
                     cambiarDatos(j.clave) { it.copy(titulo = null, portada = null, arte = null, logo = null, musica = null) }
-                    val cajaAntes = estado.value.extra.caras[j.clave]
-                    guardarCaras(j.clave, null)
-                    scope.launch(Dispatchers.IO) { CajasLocales.borrarSinUso(app, cajaAntes, estado.value.extra.caras.values) }
                     guardarEncuadres(estado.value.encuadres - "${j.clave}|portada" - "${j.clave}|arte")
+                    Marcos.quitarDe(j.clave)
                     avisar("Listo, ${j.titulo} volvió a como era")
                 },
             )

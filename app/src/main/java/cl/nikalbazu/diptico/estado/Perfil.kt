@@ -107,8 +107,9 @@ data class Perfil(
 
 /** Los personajes que se pueden elegir como foto de perfil (id y nombre). Todos son originales de Díptico. */
 val PERSONAJES: List<Pair<String, String>> = listOf(
-    "gato" to "Misu", "robot" to "Robotín", "bicho" to "Moquito", "dragon" to "Dragoncito",
-    "fantasma" to "Fantasmita", "caballero" to "Caballerito", "zorro" to "Zorrito", "pixel" to "Pixelito",
+    // 3.0.5: personajes de papel de Origami (mismos identificadores de antes, así nadie pierde su elección).
+    "gato" to "Michi", "robot" to "Grulla", "bicho" to "Rana", "dragon" to "Dragón",
+    "fantasma" to "Ballena", "caballero" to "Pingüino", "zorro" to "Zorro", "pixel" to "Koi",
 )
 
 /** Un marco para la foto. Si tiene [logro], se desbloquea al ganar ese logro de DIPPO. */

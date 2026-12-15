@@ -411,11 +411,79 @@ class OrigamiTest {
         assertTrue(e.extra.editorJuego)
         assertEquals("gba/1", e.fichaDe)
         val titulos = Diptico.opcionesFicha().map { it.titulo }
-        assertTrue(titulos.containsAll(listOf("Nombre", "Portada", "Imagen grande", "Logo", "Encuadrar la portada", "Música del juego", "Volver a lo original")))
+        assertTrue(titulos.containsAll(listOf("Nombre", "Música del juego", "Volver a lo original")))
+        assertFalse(titulos.contains("Estudio de Cajas"))
         // ← → no cambian de pestaña en el editor.
         Diptico.cambiarPestanaFicha(1)
         assertEquals(3, Diptico.estado.value.pestanaFicha)
         OrigamiSec.cerrarFicha()
+    }
+
+    // ——— 3.0.5 ———
+    @Test fun f82_editor_datos() {
+        EditorJuego.cambiar { it.copy(pestana = 1) }
+        try { foto("origami_82_editor_datos", Rol.UNICA, editor(una).copy(indice = 1)) } finally { EditorJuego.abrir() }
+    }
+    @Test fun f83_editor_marco_libre() {
+        Marcos.poner("gba/1", "inicio", Marco(x = .12f, y = -.05f, zoom = 1.5f, giro = 8f, relleno = "papel"))
+        EditorJuego.cambiar { it.copy(zona = "acciones", accion = 2) }
+        try { foto("origami_83_editor_marco", Rol.UNICA, editor(una)) } finally { Marcos.quitarDe("gba/1"); EditorJuego.abrir() }
+    }
+    @Test fun f84_editor_fuente() {
+        EditorJuego.cambiar { it.copy(fmt = 4, zona = "fuente", fuente = 1) }
+        try { foto("origami_84_editor_fuente", Rol.UNICA, editor(una)) } finally { EditorJuego.abrir() }
+    }
+    @Config(qualifiers = ABAJO)
+    @Test fun f85_compania_universo() = fotoSec("origami_85_compania_universo", Rol.INFERIOR, base(), 1, OrigamiSecVista(u = 0, dentro = true, a = 1, modo = "cine"))
+    @Config(qualifiers = ABAJO)
+    @Test fun f86_compania_sistema() = fotoSec("origami_86_compania_sistema", Rol.INFERIOR, base(), 5, OrigamiSecVista(sis = 1))
+    @Config(qualifiers = ABAJO)
+    @Test fun f87_compania_estudio() = fotoSec("origami_87_compania_estudio", Rol.INFERIOR, base(), 4, OrigamiSecVista(est = 2))
+    @Config(qualifiers = ABAJO)
+    @Test fun f88_compania_ficha() = fotoSec("origami_88_compania_ficha", Rol.INFERIOR, base(), 1, OrigamiSecVista(ficha = "gba/1"))
+    @Test fun f89_look_dippo() = fotoSec("origami_89_look_dippo", Rol.UNICA, una, 4,
+        OrigamiSecVista(est = OrigamiSec.CATEGORIAS.indexOf("look"), estOpc = 0, lookFila = 0))
+    @Test fun f90_anio_nuevo_fuegos() {
+        OrigamiFechas.fijarParaPrueba("anionuevo", null)
+        try { foto("origami_90_anio_nuevo", Rol.UNICA, una) } finally { OrigamiFechas.fijarParaPrueba("auto", null) }
+    }
+    @Test fun f91_halloween_murcielagos() {
+        OrigamiFechas.fijarParaPrueba("halloween", null)
+        try { foto("origami_91_halloween", Rol.UNICA, una) } finally { OrigamiFechas.fijarParaPrueba("auto", null) }
+    }
+    @Test fun f92_cine_fondo_papel() {
+        Marcos.ponerFondoCine("papel")
+        try { fotoSec("origami_92_cine_papel", Rol.UNICA, una, 1, OrigamiSecVista(u = 0, dentro = true, modo = "cine", a = 1)) } finally { Marcos.ponerFondoCine("juego") }
+    }
+
+    @Test fun alSalirDeUnaPestanaLaCarpetaNoQuedaPegada() {
+        Diptico.fijarParaPrueba(base())
+        Origami.irASeccion(1)
+        OrigamiSec.entrarUniverso()
+        OrigamiSec.cambiar { it.copy(a = 3) }
+        Origami.irASeccion(0)
+        Origami.irASeccion(1)
+        assertFalse(OrigamiSec.vista.value.dentro)
+        // Al volver a entrar, el foco está donde quedó.
+        OrigamiSec.entrarUniverso()
+        assertEquals(3, OrigamiSec.vista.value.a)
+        OrigamiSec.alRaiz()
+        assertFalse(OrigamiSec.vista.value.dentro)
+    }
+
+    @Test fun elEditorMueveYAcercaLaImagenConElMando() {
+        Diptico.fijarParaPrueba(base())
+        Diptico.abrirEditorJuego("gba/1")
+        tecla(KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals("marco", EditorJuego.vista.value.zona)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        tecla(KeyEvent.KEYCODE_BUTTON_X)
+        val m = Marcos.de("gba/1", "inicio")
+        assertNotNull(m)
+        assertTrue(m!!.x > 0f && m.zoom > 1f)
+        Marcos.quitarDe("gba/1")
+        EditorJuego.abrir()
+        Diptico.cerrarPanel()
     }
 
     @Test fun conAlgoAbiertoLaPantallaDeAbajoNoSeVuelveAApagar() {

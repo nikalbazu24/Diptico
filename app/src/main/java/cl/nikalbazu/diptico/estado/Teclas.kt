@@ -120,6 +120,8 @@ object Teclas {
             return true
         }
         if (e.extra.carga != null) { if (arriba && esB(code)) Diptico.cancelarCarga(); return true }
+        // El editor del juego (Origami 3.0.5) tiene su propio mando: formatos, mover la imagen, botones y pestañas.
+        if (e.panel == Panel.FICHA && e.extra.editorJuego && e.dialogo == null && !e.conTeclado && Diptico.teclaEditorJuego(ev)) return true
         // Partida en curso con una pantalla (sin nada abierto encima): cruceta elige, A usa, Select o mantener B terminan.
         if (e.partidaEnPausa && e.panel == Panel.NINGUNO && !e.conTeclado && e.dialogo == null) {
             if (abajo) when (code) {

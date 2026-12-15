@@ -1,18 +1,109 @@
 package cl.nikalbazu.diptico.estado
 
+import android.view.KeyEvent
 import cl.nikalbazu.diptico.audio.Sonidos
+import cl.nikalbazu.diptico.data.Juego
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /*
- * Editor del juego (Origami): nombre, portada, imagen grande, logo, encuadres, emulador, música, caja, favorito y volver
- * a lo original. Es la pestaña «Personalizar» de la ficha (Panel.FICHA, pestaña 3, opcionesFicha()) con su propio dibujo
- * (ui/OrigamiEditorJuego.kt). Así la tienda de imágenes, el encuadre y el teclado vuelven solos al editor al cerrarse.
+ * Editor del juego (Origami 3.0.5). Es Panel.FICHA con `extra.editorJuego` (la tienda de imágenes, el teclado y el
+ * selector de archivos vuelven solos aquí) y tiene dos pestañas:
+ *   · Imágenes: los formatos (Inicio, Cine, Galería, Ficha, Portada, Logo). Cada uno con su imagen y su encuadre libre
+ *     (Marcos): mover sin límites, acercar, girar, brillo, espejo y lo que sobra. Se ve en vivo en todos los formatos.
+ *   · Datos: nombre, emulador, música, favorito, buscar todo y volver a lo original (opcionesFicha() pestaña 3).
+ * Dibujo: ui/OrigamiEditorJuego.kt. El mando entra por [teclaEditorJuego] antes que el de los paneles.
  */
+
+/** [zona] en Imágenes: "formatos" (la lista), "marco" (mover y acercar la imagen), "acciones" (los botones) o "fuente". */
+data class VistaEditorJuego(val pestana: Int = 0, val fmt: Int = 0, val zona: String = "formatos", val accion: Int = 0, val fuente: Int = 0)
+
+object EditorJuego {
+    private val _vista = MutableStateFlow(VistaEditorJuego())
+    val vista: StateFlow<VistaEditorJuego> get() = _vista
+    fun cambiar(f: (VistaEditorJuego) -> VistaEditorJuego) { _vista.value = f(_vista.value) }
+
+    /** Ancho/alto de la imagen que se está enmarcando (la pantalla lo avisa al cargarla); sirve para «Que se vea entera». */
+    @Volatile var proporcionImagen = 0f
+
+    val ACCIONES = listOf("imagen", "llenar", "entera", "centrar", "girarIzq", "girarDer", "espejo", "brilloMenos", "brilloMas", "relleno", "original")
+
+    fun nombreAccion(id: String, m: Marco): String = when (id) {
+        "imagen" -> "Cambiar imagen"
+        "llenar" -> "Llenar"
+        "entera" -> "Que se vea entera"
+        "centrar" -> "Centrar"
+        "girarIzq" -> "Girar ↺"
+        "girarDer" -> "Girar ↻"
+        "espejo" -> if (m.espejo) "Espejo ✓" else "Espejo"
+        "brilloMenos" -> "Brillo −"
+        "brilloMas" -> "Brillo +"
+        "relleno" -> "Lo que sobra: " + (Marcos.RELLENOS.firstOrNull { it.first == m.relleno }?.second ?: "Desenfocado")
+        else -> "Como venía"
+    }
+
+    fun formatoActual() = Marcos.FORMATOS[_vista.value.fmt.coerceIn(0, Marcos.FORMATOS.size - 1)]
+
+    /** De dónde puede salir la imagen de un formato: las del juego, la tienda o una tuya. */
+    fun fuentes(j: Juego): List<Pair<String, String>> = buildList {
+        add("arte" to "Imagen grande del juego")
+        add("portada" to "Portada del juego")
+        if (j.logo != null) add("logo" to "Logo del juego")
+        add("tienda" to "Buscar otra en la tienda de imágenes…")
+        add("tuya" to "Una imagen tuya (de tus archivos)…")
+    }
+
+    fun abrir() { _vista.value = VistaEditorJuego(); proporcionImagen = 0f }
+
+    fun usarAccion(clave: String, id: String) {
+        val f = formatoActual()
+        when (id) {
+            "imagen" -> { Sonidos.abrir(); cambiar { it.copy(zona = "fuente", fuente = 0) }; return }
+            "llenar" -> Marcos.cambiar(clave, f.id) { it.copy(zoom = 1f, x = 0f, y = 0f) }
+            "entera" -> {
+                val pi = proporcionImagen
+                val z = if (pi > 0f) minOf(f.proporcion / pi, pi / f.proporcion) else .7f
+                Marcos.cambiar(clave, f.id) { it.copy(zoom = z.coerceIn(.1f, 1f), x = 0f, y = 0f) }
+            }
+            "centrar" -> Marcos.cambiar(clave, f.id) { it.copy(x = 0f, y = 0f) }
+            "girarIzq" -> Marcos.cambiar(clave, f.id) { it.copy(giro = ((it.giro - 15f + 540f) % 360f) - 180f) }
+            "girarDer" -> Marcos.cambiar(clave, f.id) { it.copy(giro = ((it.giro + 15f + 540f) % 360f) - 180f) }
+            "espejo" -> Marcos.cambiar(clave, f.id) { it.copy(espejo = !it.espejo) }
+            "brilloMenos" -> Marcos.cambiar(clave, f.id) { it.copy(brillo = (it.brillo - .1f).coerceIn(.3f, 1.8f)) }
+            "brilloMas" -> Marcos.cambiar(clave, f.id) { it.copy(brillo = (it.brillo + .1f).coerceIn(.3f, 1.8f)) }
+            "relleno" -> Marcos.cambiar(clave, f.id) { m ->
+                val l = Marcos.RELLENOS.map { it.first }
+                m.copy(relleno = l[(l.indexOf(m.relleno) + 1).mod(l.size)])
+            }
+            "original" -> { Marcos.poner(clave, f.id, null); Diptico.avisar("${f.nombre}: como venía") }
+        }
+        Sonidos.aceptar()
+    }
+
+    fun elegirFuente(j: Juego, id: String) {
+        val f = formatoActual()
+        cambiar { it.copy(zona = "acciones") }
+        when (id) {
+            "tienda" -> Diptico.buscarCandidatos(f.base)
+            "tuya" -> Diptico.pedirImagen("marco:${j.clave}|${f.id}")
+            else -> { Sonidos.aceptar(); Marcos.cambiar(j.clave, f.id) { it.copy(fuente = if (id == f.base) "" else id, x = 0f, y = 0f, zoom = 1f, giro = 0f) } }
+        }
+    }
+
+    /** Mueve la imagen en fracciones del ancho del marco (sin límites). */
+    fun mover(clave: String, dx: Float, dy: Float) = Marcos.cambiar(clave, formatoActual().id) { it.copy(x = it.x + dx, y = it.y + dy) }
+
+    fun acercar(clave: String, factor: Float) = Marcos.cambiar(clave, formatoActual().id) { it.copy(zoom = (it.zoom * factor).coerceIn(.1f, 6f)) }
+
+    fun girar(clave: String, grados: Float) = Marcos.cambiar(clave, formatoActual().id) { it.copy(giro = it.giro + grados) }
+}
 
 /** Abre el editor de un juego. En Origami la ficha de antes ya no se usa, así que se entra directo (sin pasar por abrirFicha). */
 fun Diptico.abrirEditorJuego(clave: String) {
     val e = estado.value
     if (e.juegos.none { it.clave == clave }) return
     Sonidos.abrir()
+    EditorJuego.abrir()
     actualizar {
         it.copy(panel = Panel.FICHA, pestanaFicha = 3, indice = 0, fichaDe = clave,
             ficha = if (it.fichaDe == clave) it.ficha else null, fichaImagenes = if (it.fichaDe == clave) it.fichaImagenes else emptyList(),
@@ -20,7 +111,7 @@ fun Diptico.abrirEditorJuego(clave: String) {
     }
 }
 
-/** A sobre una opción del editor: las que tienen alternativas pasan a la siguiente; el resto hace lo suyo. */
+/** A sobre una opción de Datos: las que tienen alternativas pasan a la siguiente; el resto hace lo suyo. */
 fun Diptico.usarOpcionEditor(i: Int) {
     val o = opcionesFicha().getOrNull(i) ?: return
     if (o.apagada) return
@@ -29,7 +120,7 @@ fun Diptico.usarOpcionEditor(i: Int) {
     if (!alt.isNullOrEmpty() && elegir != null) elegir((o.elegida + 1).mod(alt.size)) else o.accion()
 }
 
-/** ← → en el editor: cambia la alternativa de la opción elegida (el emulador, por ejemplo). */
+/** ← → en Datos: cambia la alternativa de la opción elegida (el emulador, por ejemplo). */
 fun Diptico.ladoEditorJuego(d: Int) {
     val e = estado.value
     val o = opcionesFicha().getOrNull(e.indice) ?: return
@@ -38,4 +129,85 @@ fun Diptico.ladoEditorJuego(d: Int) {
     if (alt.isNullOrEmpty() || elegir == null) return
     Sonidos.mover()
     elegir((o.elegida.coerceAtLeast(0) + d).mod(alt.size))
+}
+
+/**
+ * El mando en el editor. L1/R1 cambian de pestaña. En Imágenes: ↑↓ eligen el formato y → (o A) entra a la imagen;
+ * ahí la cruceta la mueve, X la acerca, Y la aleja y A baja a los botones. B siempre vuelve un paso (y al final cierra).
+ */
+fun Diptico.teclaEditorJuego(ev: KeyEvent): Boolean {
+    val e = estado.value
+    val j = e.juegos.firstOrNull { it.clave == e.fichaDe } ?: return false
+    val code = ev.keyCode
+    val abajo = ev.action == KeyEvent.ACTION_DOWN
+    val arriba = ev.action == KeyEvent.ACTION_UP
+    val esA = code == KeyEvent.KEYCODE_BUTTON_A || code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+    val esB = code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE
+    val dx = when (code) { KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
+    val dy = when (code) { KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1; else -> 0 }
+    val v = EditorJuego.vista.value
+    if (code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_BUTTON_R1) {
+        if (abajo && ev.repeatCount == 0) {
+            Sonidos.pagina()
+            EditorJuego.cambiar { it.copy(pestana = 1 - it.pestana, zona = "formatos") }
+            actualizar { it.copy(indice = 0) }
+        }
+        return true
+    }
+    if (v.pestana == 1) {
+        val n = opcionesFicha().size
+        when {
+            dy != 0 -> { if (abajo) { val k = (e.indice + dy).coerceIn(0, (n - 1).coerceAtLeast(0)); if (k != e.indice) { Sonidos.mover(); actualizar { it.copy(indice = k) } } else Sonidos.borde() } }
+            dx != 0 -> { if (abajo && ev.repeatCount == 0) ladoEditorJuego(dx) }
+            esA -> { if (arriba) usarOpcionEditor(e.indice) }
+            esB -> { if (arriba) cerrarPanel() }
+            else -> return false
+        }
+        return true
+    }
+    when (v.zona) {
+        "formatos" -> when {
+            dy != 0 -> if (abajo) {
+                val k = (v.fmt + dy).coerceIn(0, Marcos.FORMATOS.size - 1)
+                if (k != v.fmt) { Sonidos.mover(); EditorJuego.proporcionImagen = 0f; EditorJuego.cambiar { it.copy(fmt = k) } } else Sonidos.borde()
+            }
+            dx > 0 || esA -> if ((esA && arriba) || (dx > 0 && abajo)) { Sonidos.abrir(); EditorJuego.cambiar { it.copy(zona = "marco") } }
+            esB -> if (arriba) cerrarPanel()
+            else -> return false
+        }
+        "marco" -> when {
+            dx != 0 || dy != 0 -> if (abajo) {
+                // Más rápido mientras se mantiene apretada.
+                val paso = .012f * (1f + minOf(ev.repeatCount, 24) * .2f)
+                EditorJuego.mover(j.clave, dx * paso, dy * paso)
+            }
+            code == KeyEvent.KEYCODE_BUTTON_X -> if (abajo) EditorJuego.acercar(j.clave, 1.06f)
+            code == KeyEvent.KEYCODE_BUTTON_Y -> if (abajo) EditorJuego.acercar(j.clave, 1f / 1.06f)
+            esA -> if (arriba) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "acciones") } }
+            esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "formatos") } }
+            else -> return false
+        }
+        "acciones" -> when {
+            dx != 0 -> if (abajo) {
+                val k = (v.accion + dx).coerceIn(0, EditorJuego.ACCIONES.size - 1)
+                if (k != v.accion) { Sonidos.mover(); EditorJuego.cambiar { it.copy(accion = k) } } else Sonidos.borde()
+            }
+            dy < 0 -> if (abajo) { Sonidos.mover(); EditorJuego.cambiar { it.copy(zona = "marco") } }
+            dy > 0 -> if (abajo) Sonidos.borde()
+            esA -> if (arriba) EditorJuego.usarAccion(j.clave, EditorJuego.ACCIONES[v.accion])
+            esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "marco") } }
+            else -> return false
+        }
+        "fuente" -> {
+            val l = EditorJuego.fuentes(j)
+            when {
+                dy != 0 -> if (abajo) { Sonidos.mover(); EditorJuego.cambiar { it.copy(fuente = (it.fuente + dy).coerceIn(0, l.size - 1)) } }
+                esA -> if (arriba) l.getOrNull(v.fuente)?.let { EditorJuego.elegirFuente(j, it.first) }
+                esB -> if (arriba) { Sonidos.atras(); EditorJuego.cambiar { it.copy(zona = "acciones") } }
+                dx != 0 -> Unit
+                else -> return false
+            }
+        }
+    }
+    return true
 }

@@ -1,12 +1,15 @@
 package cl.nikalbazu.diptico.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,14 +27,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import cl.nikalbazu.diptico.data.Consolas
@@ -39,12 +46,11 @@ import cl.nikalbazu.diptico.data.Juego
 import cl.nikalbazu.diptico.estado.*
 
 /*
- * Editor del juego (Origami), sobre la hoja de papel (lienzo 1750 × 950, igual que las otras ventanas):
- *  · izquierda (600 de ancho): «Así se ve», la vista previa en vivo con la imagen grande + logo (o el nombre), la portada
- *    y el logo sobre grafito, para ver al tiro lo que cambias;
- *  · derecha: las opciones por grupo (Nombre e imágenes, Juego y emulador, La vitrina, Más). La elegida va en naranja
- *    con su ayuda debajo; las que tienen alternativas (el emulador) muestran ‹ › y cambian con ← →.
- * La lógica es opcionesFicha() pestaña 3: la tienda de imágenes, el encuadre y el teclado vuelven solos aquí.
+ * Editor del juego (Origami 3.0.5), sobre la hoja de papel (1750 × 950, como las otras ventanas):
+ *   Imágenes · a la izquierda los formatos (dónde se ve cada imagen, con su proporción real); al centro la imagen dentro
+ *              de su marco, que se arrastra, se acerca con dos dedos y se gira, con los botones debajo; a la derecha,
+ *              en vivo, cómo queda en los demás formatos.
+ *   Datos    · nombre, emulador, música, favorito, buscar todo y volver a lo original.
  */
 
 private val TintaEditor = Color(0xFF6D6357)
@@ -53,88 +59,234 @@ private val LineaEditor = Color(0x26221F1C)
 @Composable
 fun EditorJuegoOrigami(e: Estado) {
     val j = e.juegos.firstOrNull { it.clave == e.fichaDe } ?: return
-    val ops = Diptico.opcionesFicha()
+    val v by EditorJuego.vista.collectAsState()
     val c = Consolas.porId(j.consolaId)
     Box(Modifier.fillMaxSize().testTag("origami-editor-juego")) {
         LienzoBoceto(HOJA_ANCHO, HOJA_ALTO, Modifier.sinCerrar()) {
             val esc = LocalEscala.current
-            Column(Modifier.fillMaxSize().padding(start = esc.d(56), end = esc.d(56), top = esc.d(44), bottom = esc.d(36))) {
+            Column(Modifier.fillMaxSize().padding(start = esc.d(56), end = esc.d(56), top = esc.d(40), bottom = esc.d(32))) {
                 CabeceraHoja("Editar juego${c?.let { " · ${it.bonito}" } ?: ""}", j.titulo) {
-                    PastillaHoja("Listo", activa = true) { Diptico.cerrarPanel() }
-                }
-                Box(Modifier.padding(top = esc.d(22)).fillMaxWidth().height(esc.d(2)).background(LineaEditor))
-                Row(Modifier.weight(1f).fillMaxWidth().padding(top = esc.d(26)), horizontalArrangement = Arrangement.spacedBy(esc.d(44))) {
-                    VistaPreviaJuego(e, j, Modifier.width(esc.d(600)).fillMaxHeight())
-                    ListaEditor(e, ops, Modifier.weight(1f).fillMaxHeight())
-                }
-                val conLista = ops.getOrNull(e.indice)?.alternativas?.isNotEmpty() == true
-                GuiaHoja(buildList {
-                    add("A" to (if (conLista) "Siguiente" else "Cambiar"))
-                    if (conLista) add("◀ ▶" to "Elegir")
-                    add("B" to "Listo")
-                }, Modifier.align(Alignment.End).padding(top = esc.d(18)))
-            }
-        }
-    }
-}
-
-/** «Así se ve»: la imagen grande con el logo encima (como en el Inicio), la portada y el logo solo. */
-@Composable
-private fun VistaPreviaJuego(e: Estado, j: Juego, modifier: Modifier) {
-    val esc = LocalEscala.current
-    val logo = rememberImagen(j.logo, 700)
-    Column(modifier) {
-        RotuloOrigami("Así se ve", px = 17f, color = TintaEditor)
-        Box(Modifier.padding(top = esc.d(14)).size(esc.d(600), esc.d(338))
-            .graphicsLayer { shadowElevation = 14f * esc.factor * density; shape = formaHoja(.012f); clip = true }
-            .background(OrigamiColor.grafito)) {
-            if (j.arte != null || j.portada != null) ArteJuego(j, preferirArte = false, maxLado = 900, imagen = "arte", modifier = Modifier.fillMaxSize())
-            else CaratulaOrigami(j, Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3101113)), startY = 120f)))
-            Box(Modifier.align(Alignment.BottomStart).padding(esc.d(26))) {
-                if (logo != null) {
-                    val prop = logo.width.toFloat() / logo.height.coerceAtLeast(1)
-                    val w = minOf(330f, 120f * prop)
-                    Image(logo, j.titulo, Modifier.size(esc.d(w), esc.d(w / prop)), contentScale = ContentScale.Fit)
-                } else OTItalica(j.titulo.uppercase(), if (j.titulo.length > 22) 34f else 44f, lineas = 2, sombra = Color(0x88000000),
-                    modifier = Modifier.width(esc.d(540)))
-            }
-            if (j.arte == null) EtiquetaVistaPrevia("SIN IMAGEN GRANDE · SE USA LA PORTADA", Modifier.align(Alignment.TopStart).padding(esc.d(16)))
-        }
-        Row(Modifier.padding(top = esc.d(22)).fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(22))) {
-            Column(Modifier.width(esc.d(196)).fillMaxHeight()) {
-                Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer { shadowElevation = 10f * esc.factor * density; shape = formaHoja(.02f); clip = true }) {
-                    CaratulaOrigami(j, Modifier.fillMaxSize())
-                }
-                OT("PORTADA", 15f, color = TintaEditor, fam = "mono", espaciado = 2.4f, modifier = Modifier.padding(top = esc.d(10)))
-            }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer { shape = formaHoja(.02f); clip = true }.background(OrigamiColor.grafito)
-                    .padding(esc.d(20)), contentAlignment = Alignment.Center) {
-                    if (logo != null) Image(logo, j.titulo, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                    else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        OT("Sin logo", 24f, color = Color(0xFFBFB5A7), peso = FontWeight.Bold)
-                        OT("Se muestra el nombre escrito", 17f, color = Color(0xFF8C847A), fam = "texto", modifier = Modifier.padding(top = esc.d(4)))
+                    Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10)), verticalAlignment = Alignment.CenterVertically) {
+                        PestanaEditor("Imágenes", v.pestana == 0) { EditorJuego.cambiar { it.copy(pestana = 0) } }
+                        PestanaEditor("Datos", v.pestana == 1) { EditorJuego.cambiar { it.copy(pestana = 1) }; Diptico.actualizar { it.copy(indice = 0) } }
+                        Spacer(Modifier.width(esc.d(16)))
+                        PastillaHoja("Listo", activa = true) { Diptico.cerrarPanel() }
                     }
                 }
-                OT("LOGO", 15f, color = TintaEditor, fam = "mono", espaciado = 2.4f, modifier = Modifier.padding(top = esc.d(10)))
+                Box(Modifier.padding(top = esc.d(18)).fillMaxWidth().height(esc.d(2)).background(LineaEditor))
+                Box(Modifier.weight(1f).fillMaxWidth().padding(top = esc.d(22))) {
+                    if (v.pestana == 0) PestanaImagenes(j, v) else PestanaDatos(e, j)
+                }
+                GuiaHoja(guiaEditor(e, v), Modifier.align(Alignment.End).padding(top = esc.d(14)))
             }
         }
-        val d = e.datos[j.clave]
-        val propios = listOfNotNull(
-            "nombre".takeIf { d?.titulo != null }, "portada".takeIf { d?.portada != null }, "imagen grande".takeIf { d?.arte != null },
-            "logo".takeIf { d?.logo != null }, "música".takeIf { d?.musica != null }, "emulador".takeIf { d?.emulador != null },
-        )
-        OT(if (propios.isEmpty()) "Todo está como venía." else "Cambiaste: ${propios.joinToString(", ")}.", 18f, color = TintaEditor, fam = "texto",
-            lineas = 2, modifier = Modifier.padding(top = esc.d(14)))
+    }
+}
+
+private fun guiaEditor(e: Estado, v: VistaEditorJuego): List<Pair<String, String>> = when {
+    v.pestana == 1 -> buildList {
+        val conLista = Diptico.opcionesFicha().getOrNull(e.indice)?.alternativas?.isNotEmpty() == true
+        add("A" to (if (conLista) "Siguiente" else "Cambiar")); if (conLista) add("◀ ▶" to "Elegir"); add("L1·R1" to "Imágenes"); add("B" to "Listo")
+    }
+    v.zona == "marco" -> listOf("✛" to "Mover", "X" to "Acercar", "Y" to "Alejar", "A" to "Botones", "B" to "Formatos")
+    v.zona == "acciones" -> listOf("◀ ▶" to "Elegir", "A" to "Usar", "B" to "Imagen")
+    v.zona == "fuente" -> listOf("A" to "Usar esta", "B" to "Volver")
+    else -> listOf("▲ ▼" to "Formato", "A" to "Enmarcar", "L1·R1" to "Datos", "B" to "Listo")
+}
+
+@Composable
+private fun PestanaEditor(texto: String, puesta: Boolean, alTocar: () -> Unit) {
+    val esc = LocalEscala.current
+    Box(Modifier.height(esc.d(56)).clip(CircleShape).background(if (puesta) OrigamiColor.tinta else Color.Transparent)
+        .border(esc.d(2), if (puesta) OrigamiColor.tinta else LineaEditor, CircleShape).clickable(onClick = alTocar).padding(horizontal = esc.d(26)),
+        contentAlignment = Alignment.Center) {
+        OT(texto, 22f, color = if (puesta) OrigamiColor.porcelana else OrigamiColor.tinta, peso = FontWeight.Bold)
+    }
+}
+
+// ———————————————————————————— Imágenes ————————————————————————————
+
+@Composable
+private fun PestanaImagenes(j: Juego, v: VistaEditorJuego) {
+    val esc = LocalEscala.current
+    val f = EditorJuego.formatoActual()
+    val m = Marcos.de(j.clave, f.id)
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(esc.d(34))) {
+        // Dónde se ve.
+        Column(Modifier.width(esc.d(330)).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+            RotuloOrigami("Dónde se ve", px = 16f, color = TintaEditor)
+            Spacer(Modifier.height(esc.d(4)))
+            Marcos.FORMATOS.forEachIndexed { i, x ->
+                val el = i == v.fmt
+                val foco = el && v.zona == "formatos"
+                Row(Modifier.fillMaxWidth().height(esc.d(84)).graphicsLayer { shape = formaHoja(.012f); clip = true }
+                    .background(if (foco) OrigamiColor.naranja else if (el) OrigamiColor.tinta else Color(0xFFE6DAC8))
+                    .clickable { EditorJuego.proporcionImagen = 0f; EditorJuego.cambiar { it.copy(fmt = i, zona = "formatos") } }
+                    .padding(horizontal = esc.d(18)), verticalAlignment = Alignment.CenterVertically) {
+                    val tinta = if (foco) Color(0xFF1A0F08) else if (el) OrigamiColor.porcelana else OrigamiColor.tinta
+                    // La forma del formato, en chico.
+                    Box(Modifier.width(esc.d(48)), contentAlignment = Alignment.Center) {
+                        val w = if (x.proporcion >= 1f) 46f else 46f * x.proporcion
+                        Box(Modifier.size(esc.d(w), esc.d(w / x.proporcion)).border(esc.d(2.5f), tinta, RoundedCornerShape(esc.d(3))))
+                    }
+                    Column(Modifier.padding(start = esc.d(14)).weight(1f)) {
+                        OT(x.nombre, 23f, color = tinta, peso = FontWeight.Bold, lineas = 1)
+                        OT(x.donde, 14f, color = tinta.copy(alpha = .75f), fam = "texto", lineas = 1)
+                    }
+                    if (Marcos.de(j.clave, x.id) != null) Box(Modifier.size(esc.d(12)).clip(CircleShape).background(if (foco) Color(0xFF1A0F08) else OrigamiColor.naranja))
+                }
+            }
+        }
+        // El marco grande.
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                OT("${f.nombre} · ${f.donde}", 25f, color = OrigamiColor.tinta, peso = FontWeight.Bold, lineas = 1, modifier = Modifier.weight(1f))
+                OT("Imagen: ${Marcos.nombreFuente(m, f)}", 15f, color = TintaEditor, fam = "mono", lineas = 1)
+            }
+            Box(Modifier.padding(top = esc.d(12)).fillMaxWidth().weight(1f).clip(RoundedCornerShape(esc.d(8))).drawBehind { cuadriculaPapel() },
+                contentAlignment = Alignment.Center) {
+                BoxWithConstraints(Modifier.fillMaxSize().padding(esc.d(22)), contentAlignment = Alignment.Center) {
+                    val wMax = maxWidth; val hMax = maxHeight
+                    val w = if (wMax / hMax > f.proporcion) hMax * f.proporcion else wMax
+                    val foco = v.zona == "marco"
+                    Box(Modifier.size(w, w / f.proporcion)
+                        .graphicsLayer { shadowElevation = 18f * density }
+                        .border(esc.d(if (foco) 5 else 3), if (foco) OrigamiColor.naranja else OrigamiColor.tinta)
+                        .background(if (f.transparente) OrigamiColor.grafito else Color.Black)
+                        .pointerInput(j.clave, f.id) {
+                            detectTransformGestures { _, pan, zoom, giro ->
+                                EditorJuego.cambiar { it.copy(zona = "marco") }
+                                Marcos.cambiar(j.clave, f.id) { x ->
+                                    x.copy(x = x.x + pan.x / size.width, y = x.y + pan.y / size.width, zoom = (x.zoom * zoom).coerceIn(.1f, 6f), giro = x.giro + giro)
+                                }
+                            }
+                        }) {
+                        ImagenMarco(j, f.id, Modifier.fillMaxSize(), maxLado = 1600)
+                        AvisarProporcion(j, f)
+                        // Tercios, para acomodar lo importante.
+                        Box(Modifier.fillMaxSize().drawBehind {
+                            val c = Color.White.copy(alpha = .28f)
+                            for (k in 1..2) {
+                                drawLine(c, Offset(size.width * k / 3f, 0f), Offset(size.width * k / 3f, size.height), 1.5f)
+                                drawLine(c, Offset(0f, size.height * k / 3f), Offset(size.width, size.height * k / 3f), 1.5f)
+                            }
+                        })
+                    }
+                }
+                if (v.zona == "fuente") ElegirFuente(j, v, Modifier.align(Alignment.Center))
+            }
+            AccionesMarco(j, v, m ?: Marco(), Modifier.padding(top = esc.d(14)))
+        }
+        // Así queda en los demás.
+        Column(Modifier.width(esc.d(360)).fillMaxHeight()) {
+            RotuloOrigami("Así queda en los demás", px = 16f, color = TintaEditor)
+            Spacer(Modifier.height(esc.d(10)))
+            val otros = Marcos.FORMATOS.filter { it.id != f.id }
+            otros.chunked(2).forEach { fila ->
+                Row(Modifier.padding(bottom = esc.d(12)), horizontalArrangement = Arrangement.spacedBy(esc.d(12)), verticalAlignment = Alignment.Bottom) {
+                    fila.forEach { x ->
+                        Column(Modifier.width(esc.d(174)).clickable { EditorJuego.proporcionImagen = 0f; EditorJuego.cambiar { it.copy(fmt = Marcos.FORMATOS.indexOf(x)) } }) {
+                            val ancho = if (x.proporcion >= 1f) 174f else 96f
+                            Box(Modifier.size(esc.d(ancho), esc.d(ancho / x.proporcion)).clip(RoundedCornerShape(esc.d(4)))
+                                .background(if (x.transparente) OrigamiColor.grafito else Color.Black)) {
+                                ImagenMarco(j, x.id, Modifier.fillMaxSize(), maxLado = 400)
+                            }
+                            OT(x.nombre, 14f, color = TintaEditor, fam = "mono", modifier = Modifier.padding(top = esc.d(4)))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** La proporción de la imagen cargada (para «Que se vea entera»). */
+@Composable
+private fun AvisarProporcion(j: Juego, f: FormatoImagen) {
+    val uri = Marcos.uri(j, f, Marcos.de(j.clave, f.id))
+    val img = rememberImagen(uri, 1600)
+    LaunchedEffect(img) { img?.let { EditorJuego.proporcionImagen = it.width.toFloat() / it.height.coerceAtLeast(1) } }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.cuadriculaPapel() {
+    drawRect(Color(0xFFD8CCB9))
+    val t = 26f
+    var y = 0
+    while (y * t < size.height) {
+        var x = y % 2
+        while (x * t < size.width) { drawRect(Color(0x0D000000), Offset(x * t, y * t), Size(t, t)); x += 2 }
+        y++
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AccionesMarco(j: Juego, v: VistaEditorJuego, m: Marco, modifier: Modifier) {
+    val esc = LocalEscala.current
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(esc.d(8)), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+        EditorJuego.ACCIONES.forEachIndexed { i, id ->
+            val foco = v.zona == "acciones" && v.accion == i
+            val principal = id == "imagen"
+            Box(Modifier.height(esc.d(48)).clip(CircleShape)
+                .background(if (foco) OrigamiColor.naranja else if (principal) OrigamiColor.tinta else Color.Transparent)
+                .border(esc.d(2), if (foco) OrigamiColor.naranja else if (principal) OrigamiColor.tinta else LineaEditor, CircleShape)
+                .clickable { EditorJuego.cambiar { it.copy(zona = "acciones", accion = i) }; EditorJuego.usarAccion(j.clave, id) }
+                .padding(horizontal = esc.d(18)), contentAlignment = Alignment.Center) {
+                OT(EditorJuego.nombreAccion(id, m), 17f, color = if (foco) Color(0xFF1A0F08) else if (principal) OrigamiColor.porcelana else OrigamiColor.tinta,
+                    peso = FontWeight.SemiBold, lineas = 1)
+            }
+        }
     }
 }
 
 @Composable
-private fun EtiquetaVistaPrevia(texto: String, modifier: Modifier) {
+private fun ElegirFuente(j: Juego, v: VistaEditorJuego, modifier: Modifier) {
     val esc = LocalEscala.current
-    Box(modifier.clip(RoundedCornerShape(esc.d(14))).background(Color(0xB3101113)).padding(horizontal = esc.d(12), vertical = esc.d(5))) {
-        OT(texto, 13f, color = Color(0xFFE9E1D5), fam = "mono", espaciado = 1.6f)
+    Column(modifier.width(esc.d(620)).graphicsLayer { shadowElevation = 30f * density; shape = formaHoja(.01f); clip = true }
+        .background(OrigamiColor.porcelana).padding(esc.d(26)), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+        RotuloOrigami("¿Qué imagen va en ${EditorJuego.formatoActual().nombre}?", px = 16f, color = TintaEditor)
+        Spacer(Modifier.height(esc.d(4)))
+        EditorJuego.fuentes(j).forEachIndexed { i, (id, nombre) ->
+            val foco = v.fuente == i
+            Box(Modifier.fillMaxWidth().height(esc.d(62)).clip(RoundedCornerShape(esc.d(6)))
+                .background(if (foco) OrigamiColor.naranja else Color(0xFFE6DAC8))
+                .clickable { EditorJuego.elegirFuente(j, id) }.padding(horizontal = esc.d(20)), contentAlignment = Alignment.CenterStart) {
+                OT(nombre, 21f, color = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.SemiBold, lineas = 1)
+            }
+        }
+        Box(Modifier.align(Alignment.End).clip(CircleShape).clickable { EditorJuego.cambiar { it.copy(zona = "acciones") } }.padding(esc.d(10))) {
+            OT("B · Volver", 17f, color = TintaEditor, fam = "mono")
+        }
+    }
+}
+
+// ———————————————————————————— Datos ————————————————————————————
+
+@Composable
+private fun PestanaDatos(e: Estado, j: Juego) {
+    val esc = LocalEscala.current
+    val ops = Diptico.opcionesFicha()
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(esc.d(44))) {
+        Column(Modifier.width(esc.d(560)).fillMaxHeight()) {
+            RotuloOrigami("Así se ve", px = 16f, color = TintaEditor)
+            Box(Modifier.padding(top = esc.d(14)).size(esc.d(560), esc.d(560 / (1920f / 704f)))
+                .graphicsLayer { shadowElevation = 14f * density; shape = formaHoja(.012f); clip = true }) {
+                EscenaOrigami(j, paletaOrigami(j), Modifier.fillMaxSize(), figuraX = .66f, figuraAncho = .4f, formato = "inicio")
+                Box(Modifier.align(Alignment.BottomStart).padding(esc.d(18)).size(esc.d(280), esc.d(93))) {
+                    if (j.logo != null || Marcos.de(j.clave, "logo") != null) ImagenMarco(j, "logo", Modifier.fillMaxSize(), maxLado = 600)
+                    else OTItalica(j.titulo.uppercase(), 30f, lineas = 2, sombra = Color(0x88000000))
+                }
+            }
+            Row(Modifier.padding(top = esc.d(18)), horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
+                Box(Modifier.size(esc.d(150), esc.d(200)).clip(RoundedCornerShape(esc.d(6)))) { CaratulaOrigami(j, Modifier.fillMaxSize()) }
+                Column(verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                    val n = Marcos.cuantos(j.clave)
+                    OT(if (n == 0) "Las imágenes están como venían." else "Enmarcaste $n ${if (n == 1) "formato" else "formatos"}.", 19f, color = TintaEditor, fam = "texto", lineas = 2)
+                    OT("Las imágenes se cambian en la pestaña «Imágenes» (L1 · R1).", 17f, color = TintaEditor, fam = "texto", lineas = 3)
+                }
+            }
+        }
+        ListaEditor(e, ops, Modifier.weight(1f).fillMaxHeight())
     }
 }
 
@@ -142,7 +294,6 @@ private fun EtiquetaVistaPrevia(texto: String, modifier: Modifier) {
 @Composable
 private fun ListaEditor(e: Estado, ops: List<Opcion>, modifier: Modifier) {
     val esc = LocalEscala.current
-    // Filas planas: un rótulo al empezar cada grupo y después sus opciones (con su número de opción).
     val filas = remember(ops.map { it.titulo to it.grupo }) {
         buildList {
             var grupo: String? = null
@@ -155,7 +306,6 @@ private fun ListaEditor(e: Estado, ops: List<Opcion>, modifier: Modifier) {
     val st = rememberLazyListState()
     LaunchedEffect(e.indice) {
         val k = filas.indexOfFirst { it.first == e.indice }
-        // Al comienzo se ve la lista desde arriba (con el rótulo del primer grupo).
         if (k in 0..2) st.animateScrollToItem(0) else if (k > 0) st.mostrar(if (filas[k - 1].first < 0) k - 1 else k)
     }
     LazyColumn(modifier, state = st, contentPadding = PaddingValues(bottom = esc.d(20)), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
@@ -193,6 +343,5 @@ private fun FilaEditor(o: Opcion, elegida: Boolean, alTocar: () -> Unit) {
             }
             if (conLista && elegida) OT("›", 30f, color = tinta, traducir = false, modifier = Modifier.padding(start = esc.d(12)))
         }
-        Spacer(Modifier.width(esc.d(4)))
     }
 }

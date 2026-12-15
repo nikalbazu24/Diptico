@@ -36,6 +36,8 @@ data class OrigamiSecVista(
     val act: Int = 0,
     // Estudio
     val est: Int = 0,
+    /** En «Look de DIPPO»: la fila elegida (estilo, papel, reverso, ojos, cara, accesorio, cambia solo). */
+    val lookFila: Int = 0,
     /** -1 = eligiendo categoría; 0.. = eligiendo una opción de la categoría. */
     val estOpc: Int = -1,
     // Sistema
@@ -52,6 +54,9 @@ data class OrigamiSecVista(
     /** "b" botones o "d" datos. */
     val fz: String = "b",
     val fi: Int = 0,
+    /** Dónde quedó el foco en cada universo y colección (id → juego), para volver justo ahí. */
+    val aPorU: Map<String, Int> = emptyMap(),
+    val aPorC: Map<String, Int> = emptyMap(),
 )
 
 /** Un universo (una consola con juegos, o «Todo»). */
@@ -147,23 +152,25 @@ object OrigamiSec {
     private var cacheCJuegos: Any? = null
 
     /** Las categorías de Origami Studio. */
-    val CATEGORIAS = listOf("acento", "fechas", "textura", "fondo", "letra", "efectos", "animaciones", "dippo", "oficial")
+    val CATEGORIAS = listOf("acento", "fechas", "textura", "fondo", "cine", "letra", "efectos", "animaciones", "dippo", "look", "oficial")
 
     fun opcionesCategoria(cat: String): List<Pair<String, String>> = when (cat) {
         "acento" -> OrigamiEstilo.ACENTOS.map { it.first to it.second }
         "fechas" -> listOf("auto" to "Solas en su día", "no" to "Apagadas", "elegir" to (OrigamiFechas.activa?.takeIf { OrigamiFechas.modo !in setOf("auto", "no") }?.nombre ?: "Elegir una…"))
         "textura" -> listOf("suaves" to "Suaves", "normales" to "Normales", "intensas" to "Intensas")
         "fondo" -> listOf("grafito" to "Grafito", "mineral" to "Mineral", "petroleo" to "Petróleo")
+        "cine" -> listOf("juego" to "Imagen del juego", "papel" to "Paisaje de papel", "desenfoque" to "Portada desenfocada", "tuya" to "Una imagen tuya…")
         "letra" -> listOf("origami" to "Origami", "clasica" to "Clásica")
         "efectos" -> listOf("auto" to "Automática", "alta" to "Alta", "equilibrada" to "Equilibrada", "ahorro" to "Ahorro")
         "animaciones" -> listOf("apagadas" to "Apagadas", "suaves" to "Suaves", "normales" to "Normales", "intensas" to "Intensas")
         "dippo" -> listOf("visible" to "Visible", "silencio" to "En silencio", "oculto" to "Oculto")
+        "look" -> DippoEstilo.ESTILOS.map { it.nombre to it.nombre } + ("Personalizado" to "Personalizado")
         else -> listOf("restaurar" to "Volver al tema oficial")
     }
 
     fun nombreCategoria(cat: String) = when (cat) {
-        "acento" -> "Color de acento"; "fechas" -> "Fechas especiales"; "textura" -> "Texturas"; "fondo" -> "Fondo"; "letra" -> "Letras"
-        "efectos" -> "Efectos"; "animaciones" -> "Animaciones"; "dippo" -> "DIPPO"; else -> "Tema oficial"
+        "acento" -> "Color de acento"; "fechas" -> "Fechas especiales"; "textura" -> "Texturas"; "fondo" -> "Fondo"; "cine" -> "Fondo de Cine"; "letra" -> "Letras"
+        "efectos" -> "Efectos"; "animaciones" -> "Animaciones"; "dippo" -> "DIPPO"; "look" -> "Look de DIPPO"; else -> "Tema oficial"
     }
 
     /** El valor elegido ahora en cada categoría (de los ajustes reales). */
@@ -172,6 +179,8 @@ object OrigamiSec {
         "fechas" -> OrigamiFechas.modo.takeIf { it == "auto" || it == "no" } ?: "elegir"
         "textura" -> OrigamiEstilo.textura
         "fondo" -> OrigamiEstilo.fondo
+        "cine" -> Marcos.fondoCine
+        "look" -> DippoEstilo.nombreEstilo()
         "letra" -> OrigamiEstilo.letra
         "efectos" -> e.fluidez
         "animaciones" -> e.extra.animaciones
@@ -182,6 +191,8 @@ object OrigamiSec {
     fun aplicarCategoria(cat: String, valor: String) {
         when (cat) {
             "acento", "textura", "fondo", "letra" -> OrigamiEstilo.poner(cat, valor)
+            // Una imagen tuya de fondo para Cine: se elige en tus archivos y queda para todos los juegos.
+            "cine" -> if (valor == "tuya") Diptico.pedirImagen("fondoCine") else Marcos.ponerFondoCine(valor)
             "fechas" -> if (valor != "elegir") OrigamiFechas.poner(valor) else {
                 // Todas las fechas del calendario, de la más cercana a la más lejana: se usa la que elijas.
                 val cal = runCatching { Temas.calendario() }.getOrDefault(emptyList())
@@ -193,6 +204,7 @@ object OrigamiSec {
                 volverMenu = null
                 Origami.abrirMenu("alternativas")
             }
+            "look" -> DippoEstilo.poner("estilo", valor)
             "efectos" -> {
                 Diptico.almacen.guardarTexto("fluidez", valor)
                 Diptico.actualizar { it.copy(fluidez = valor) }
@@ -215,6 +227,45 @@ object OrigamiSec {
             }
         }
         Sonidos.aceptar()
+    }
+
+    // ———————————————————————————— Look de DIPPO ————————————————————————————
+
+    val FILAS_LOOK = listOf("estilo" to "Estilo", "papel" to "Papel", "reverso" to "Reverso de los pliegues", "ojos" to "Ojos",
+        "cara" to "Cara", "accesorio" to "Accesorio", "auto" to "Cambia solo")
+
+    fun opcionesLook(fila: String): List<Pair<String, String>> = when (fila) {
+        "estilo" -> DippoEstilo.ESTILOS.map { it.nombre to it.nombre }
+        "papel" -> DippoEstilo.PAPELES.map { it.toString() to "" }
+        "reverso" -> DippoEstilo.REVERSOS.map { it.toString() to "" }
+        "ojos" -> DippoEstilo.OJOS.map { it.toString() to "" }
+        "cara" -> DippoEstilo.CARAS
+        "accesorio" -> DippoEstilo.ACCESORIOS
+        else -> DippoEstilo.AUTOS
+    }
+
+    fun valorLook(fila: String): String = when (fila) {
+        "estilo" -> DippoEstilo.nombreEstilo()
+        "papel" -> DippoEstilo.papel.toString()
+        "reverso" -> DippoEstilo.reverso.toString()
+        "ojos" -> DippoEstilo.ojos.toString()
+        "cara" -> DippoEstilo.cara
+        "accesorio" -> DippoEstilo.accesorio
+        else -> DippoEstilo.auto
+    }
+
+    private fun indiceLook(fila: Int): Int {
+        val f = FILAS_LOOK[fila].first
+        return opcionesLook(f).indexOfFirst { it.first == valorLook(f) }.coerceAtLeast(0)
+    }
+
+    /** Toca o elige una opción del look: se aplica al tiro (DIPPO cambia en vivo). */
+    fun usarLook(fila: Int, i: Int) {
+        val f = FILAS_LOOK.getOrNull(fila)?.first ?: return
+        val id = opcionesLook(f).getOrNull(i)?.first ?: return
+        DippoEstilo.poner(f, id)
+        cambiar { it.copy(lookFila = fila, estOpc = i) }
+        Origami.saludar()
     }
 
     // ———————————————————————————— Sistema ————————————————————————————
@@ -357,6 +408,38 @@ object OrigamiSec {
 
     // ———————————————————————————— acciones de cada pestaña ————————————————————————————
 
+    /**
+     * Sale de un universo o colección abierta guardando dónde quedó el foco (así, al volver a entrar, aparece ahí).
+     * La usan B, el botón «‹ Volver» y el cambio de pestaña: nada se queda «pegado» adentro.
+     */
+    fun salirAdentro(): Boolean {
+        val v = _vista.value
+        val e = Diptico.estado.value
+        return when {
+            v.dentro -> {
+                val id = universos(e).getOrNull(v.u)?.id
+                cambiar { it.copy(dentro = false, barra = -1, aPorU = if (id != null) it.aPorU + (id to it.a) else it.aPorU) }; true
+            }
+            v.cDentro -> {
+                val id = colecciones(e).getOrNull(v.c)?.id
+                cambiar { it.copy(cDentro = false, aPorC = if (id != null) it.aPorC + (id to it.a) else it.aPorC) }; true
+            }
+            else -> false
+        }
+    }
+
+    /** Al dejar una pestaña por otra: todo vuelve a su primer nivel (con el foco en lo último elegido). */
+    fun alSalirDeSeccion() {
+        salirAdentro()
+        cambiar { it.copy(barra = -1, estOpc = -1, sisFila = -1, sisSub = -1, sisOtra = "", ficha = null) }
+    }
+
+    /** Tocar la pestaña en la que ya estás: vuelve al primer nivel de esa pestaña (como B hasta el fondo). */
+    fun alRaiz() {
+        var n = 0
+        while (n++ < 6 && atras()) Unit
+    }
+
     fun alEntrar(i: Int) {
         cambiar { it.copy(barra = -1, sisFila = -1, sisSub = -1, estOpc = -1) }
         if (i == 1 && _vista.value.u >= universos(Diptico.estado.value).size) cambiar { it.copy(u = 0, dentro = false) }
@@ -364,14 +447,15 @@ object OrigamiSec {
 
     /** Desde Tu espacio: toda tu biblioteca, adentro. */
     fun abrirTodo() {
-        cambiar { it.copy(u = 0, dentro = true, a = 0, barra = -1) }
         Origami.irASeccion(1)
+        cambiar { it.copy(u = 0, dentro = true, a = it.aPorU["todo"] ?: 0, barra = -1) }
         Origami.cambiar { it.copy(zona = "sec") }
     }
 
     fun entrarUniverso() {
         Sonidos.abrir()
-        cambiar { it.copy(dentro = true, a = 0, barra = -1) }
+        val id = universos(Diptico.estado.value).getOrNull(_vista.value.u)?.id
+        cambiar { it.copy(dentro = true, a = it.aPorU[id] ?: 0, barra = -1) }
     }
 
     fun abrirColeccion() {
@@ -379,7 +463,7 @@ object OrigamiSec {
         val col = colecciones(e).getOrNull(_vista.value.c) ?: return
         if (col.id == null) { Diptico.abrirTexto("coleccion_nueva"); return }
         Sonidos.abrir()
-        cambiar { it.copy(cDentro = true, a = 0) }
+        cambiar { it.copy(cDentro = true, a = (it.aPorC[col.id] ?: 0).coerceIn(0, (col.juegos.size - 1).coerceAtLeast(0))) }
     }
 
     private fun usarActividad(i: Int) {
@@ -430,7 +514,7 @@ object OrigamiSec {
         when (Origami.vista.value.seccion) {
             1 -> if (v.dentro) {
                 val n = MODOS[(MODOS.indexOf(v.modo) + d).mod(MODOS.size)]
-                Sonidos.pagina(); cambiar { it.copy(modo = n, a = 0, barra = -1) }
+                Sonidos.pagina(); cambiar { it.copy(modo = n, barra = -1) }
             } else moverEn(1, d, universos(e).size)
             2 -> if (!v.cDentro) moverEn(2, d, colecciones(e).size)
             4 -> if (v.estOpc < 0) moverEn(4, d, CATEGORIAS.size)
@@ -506,7 +590,19 @@ object OrigamiSec {
                 }
                 if (k != i) { Sonidos.mover(); cambiar { it.copy(act = k) } }
             }
-            4 -> if (v.estOpc >= 0) {
+            4 -> if (CATEGORIAS[v.est] == "look" && v.estOpc >= 0) {
+                val n = opcionesLook(FILAS_LOOK[v.lookFila].first).size
+                when {
+                    dy != 0 -> {
+                        val k = (v.lookFila + dy).coerceIn(0, FILAS_LOOK.size - 1)
+                        if (k != v.lookFila) { Sonidos.mover(); cambiar { it.copy(lookFila = k, estOpc = indiceLook(k)) } } else Sonidos.borde()
+                    }
+                    dx != 0 -> {
+                        val k = (v.estOpc + dx).coerceIn(0, n - 1)
+                        if (k != v.estOpc) { Sonidos.mover(); usarLook(v.lookFila, k) } else Sonidos.borde()
+                    }
+                }
+            } else if (v.estOpc >= 0) {
                 val n = opcionesCategoria(CATEGORIAS[v.est]).size
                 when {
                     dx != 0 -> { Sonidos.mover(); cambiar { it.copy(estOpc = (it.estOpc + dx).coerceIn(0, n - 1)) } }
@@ -548,7 +644,7 @@ object OrigamiSec {
                 !v.dentro -> entrarUniverso()
                 v.barra >= 0 -> {
                     Sonidos.aceptar()
-                    if (v.barra < MODOS.size) cambiar { it.copy(modo = MODOS[v.barra], a = 0) }
+                    if (v.barra < MODOS.size) cambiar { it.copy(modo = MODOS[v.barra]) }
                     else cambiar { it.copy(filtro = FILTROS[v.barra - MODOS.size], a = 0) }
                 }
                 else -> juegoEnfocado(e)?.let { abrirFicha(it.clave) }
@@ -558,6 +654,11 @@ object OrigamiSec {
             4 -> {
                 val cat = CATEGORIAS[v.est]
                 val ops = opcionesCategoria(cat)
+                if (cat == "look") {
+                    if (v.estOpc < 0) { Sonidos.abrir(); cambiar { it.copy(lookFila = 0, estOpc = indiceLook(0)) } }
+                    else { Sonidos.aceptar(); Origami.saludar() }
+                    return
+                }
                 if (v.estOpc < 0) {
                     if (cat == "oficial") { aplicarCategoria(cat, "restaurar"); return }
                     Sonidos.abrir()
@@ -573,13 +674,13 @@ object OrigamiSec {
     }
 
     /** B dentro de una pestaña. false = ya está en la raíz (Origami decide: vuelve a las pestañas). */
-    private fun atras(): Boolean {
+    internal fun atras(): Boolean {
         val v = _vista.value
         val s = Origami.vista.value.seccion
         return when {
             s == 1 && v.barra >= 0 -> { Sonidos.atras(); cambiar { it.copy(barra = -1) }; true }
-            s == 1 && v.dentro -> { Sonidos.atras(); cambiar { it.copy(dentro = false) }; true }
-            s == 2 && v.cDentro -> { Sonidos.atras(); cambiar { it.copy(cDentro = false) }; true }
+            s == 1 && v.dentro -> { Sonidos.atras(); salirAdentro() }
+            s == 2 && v.cDentro -> { Sonidos.atras(); salirAdentro() }
             s == 4 && v.estOpc >= 0 -> { Sonidos.atras(); cambiar { it.copy(estOpc = -1) }; true }
             s == 5 && v.sisSub >= 0 -> { Sonidos.atras(); cambiar { it.copy(sisFila = it.sisSub, sisSub = -1) }; true }
             s == 5 && v.sisOtra.isNotEmpty() -> { Sonidos.atras(); cambiar { it.copy(sisOtra = "", sisFila = -1) }; true }

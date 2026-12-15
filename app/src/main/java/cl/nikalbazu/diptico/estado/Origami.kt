@@ -167,6 +167,8 @@ object Origami {
     /** Abre una pestaña. Todas son de Origami: nada abre las pantallas de siempre. */
     fun irASeccion(i: Int) {
         Sonidos.abrir()
+        // Al cambiar de pestaña, la anterior vuelve a su primer nivel (con el foco donde quedó): nada queda pegado.
+        if (i != _vista.value.seccion) OrigamiSec.alSalirDeSeccion()
         OrigamiSec.cerrarFicha()
         cambiar { it.copy(seccion = i, espacio = false, menu = null, nota = null) }
         OrigamiSec.alEntrar(i)

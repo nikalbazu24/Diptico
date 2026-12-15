@@ -231,17 +231,18 @@ fun GrullaOrigami(color: Color, modifier: Modifier = Modifier) {
  * Cambia con un fundido al elegir otro juego. [areaFigura]: dónde va la figura, en fracciones del escenario.
  */
 @Composable
-fun EscenaOrigami(j: Juego, p: PaletaOrigami, modifier: Modifier = Modifier, figuraX: Float = .5f, figuraAncho: Float = .4f) {
-    Crossfade(j.clave to nivelOrigami(j), modifier, animationSpec = tween(duracionMovimiento(340)), label = "escena-origami") { (clave, nivel) ->
+fun EscenaOrigami(j: Juego, p: PaletaOrigami, modifier: Modifier = Modifier, figuraX: Float = .5f, figuraAncho: Float = .4f, formato: String = "inicio") {
+    // Con un marco propio para este formato (editor › Imágenes), se dibuja la imagen tal cual la dejaste.
+    val marco = cl.nikalbazu.diptico.estado.Marcos.de(j.clave, formato)
+    Crossfade(j.clave to (if (marco != null) 'M' else nivelOrigami(j)), modifier, animationSpec = tween(duracionMovimiento(340)), label = "escena-origami") { (clave, nivel) ->
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(p.cielo2, p.fondo, Color(0xFF0D0F10)))))
             when (nivel) {
-                'B' -> ArteJuego(j, preferirArte = true, maxLado = 1280, modifier = Modifier.fillMaxSize())
+                'M' -> ImagenMarco(j, formato, Modifier.fillMaxSize(), maxLado = 1920)
+                'B' -> ArteJuego(j, preferirArte = true, maxLado = 1920, modifier = Modifier.fillMaxSize())
                 'C' -> {
-                    // La portada en muy chico, estirada: sale un fondo borroso con sus colores, sin costo de desenfoque.
-                    val chica = rememberImagen(j.portada, 40)
-                    if (chica != null) Image(chica, null, Modifier.fillMaxSize().graphicsLayer { alpha = .75f }, contentScale = ContentScale.Crop, filterQuality = FilterQuality.Low)
-                    Box(Modifier.fillMaxSize().background(Color(0x66000000)))
+                    // La portada desenfocada de verdad (antes se estiraba una de 40 px y se veía pixelada).
+                    FondoDesenfocado(j.portada, oscurecer = .4f)
                     FiguraFlotante(figuraX, figuraAncho * .62f) {
                         ArteJuego(j, preferirArte = false, maxLado = 720, modifier = Modifier.fillMaxSize()
                             .graphicsLayer { rotationZ = 4f; shadowElevation = 30f; shape = androidx.compose.foundation.shape.RoundedCornerShape(8f); clip = true })
@@ -336,7 +337,8 @@ fun GranoOrigami(modifier: Modifier = Modifier) {
 fun CaratulaOrigami(j: Juego, modifier: Modifier = Modifier) {
     val p = remember(j.clave) { paletaDe(colorJuego(j)) }
     Box(modifier) {
-        if (j.portada != null || j.arte != null) ArteJuego(j, preferirArte = j.portada == null, maxLado = 420, modifier = Modifier.fillMaxSize())
+        if (cl.nikalbazu.diptico.estado.Marcos.de(j.clave, "portada") != null) ImagenMarco(j, "portada", Modifier.fillMaxSize(), maxLado = 480)
+        else if (j.portada != null || j.arte != null) ArteJuego(j, preferirArte = j.portada == null, maxLado = 420, modifier = Modifier.fillMaxSize())
         else {
             PaisajeOrigami(p, j.clave.hashCode(), Modifier.fillMaxSize())
             GrullaOrigami(p.grulla, Modifier.align(Alignment.TopEnd).fillMaxSize(.78f))

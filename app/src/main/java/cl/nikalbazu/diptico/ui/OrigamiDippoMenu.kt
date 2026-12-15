@@ -211,15 +211,36 @@ private fun TarjetaDippo(o: OpcionOrigami, foco: Boolean, i: Int, doble: Boolean
 
 /** Tu perfil, arriba a la derecha junto a la hora: foto o personaje y tu apodo. Tocarlo abre el perfil. */
 @Composable
+fun BotonEditarOrigami(e: Estado, modifier: Modifier = Modifier) {
+    // 3.0.5: acceso directo a editar el juego (nombre, imágenes, formatos, emulador…), aparte del perfil.
+    val esc = LocalEscala.current
+    val j = juegoParaEditar(e) ?: return
+    Row(
+        modifier.height(esc.d(64)).clip(androidx.compose.foundation.shape.RoundedCornerShape(esc.d(32)))
+            .background(Color(0xA60D0F10)).clickable { Diptico.abrirEditorJuego(j.clave) }.padding(start = esc.d(20), end = esc.d(24)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconoOrigami("M26 5l5 5-15 15-6 1 1-6z", 30f, OrigamiColor.naranja)
+        OT("Editar juego", 28f, peso = FontWeight.SemiBold, fam = "texto", modifier = Modifier.padding(start = esc.d(12)))
+    }
+}
+
+/** El juego que se edita con el botón: el de la ficha abierta, el enfocado en un universo o colección, o el destacado. */
+fun juegoParaEditar(e: Estado): cl.nikalbazu.diptico.data.Juego? {
+    val sv = OrigamiSec.vista.value
+    return sv.ficha?.let { e.juegosPorClave[it] } ?: OrigamiSec.juegoEnfocado(e) ?: Origami.destacado(e)
+}
+
+@Composable
 fun PerfilOrigami(e: Estado, modifier: Modifier = Modifier) {
     val esc = LocalEscala.current
     val nombre = e.extra.perfil.apodo.trim().ifEmpty { "Tu perfil" }
     Row(
-        modifier.height(esc.d(48)).clip(androidx.compose.foundation.shape.RoundedCornerShape(esc.d(24)))
-            .background(Color(0x1FF4EEE4)).clickable { Origami.abrirPerfil() }.padding(start = esc.d(4), end = esc.d(18)),
+        modifier.height(esc.d(64)).clip(androidx.compose.foundation.shape.RoundedCornerShape(esc.d(32)))
+            .background(Color(0xA60D0F10)).clickable { Origami.abrirPerfil() }.padding(start = esc.d(6), end = esc.d(24)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FotoPerfil(e.extra.perfil, 40f, anillo = false)
-        OT(nombre, 22f, peso = FontWeight.SemiBold, fam = "texto", traducir = false, modifier = Modifier.padding(start = esc.d(12)))
+        FotoPerfil(e.extra.perfil, 54f, anillo = false)
+        OT(nombre, 28f, peso = FontWeight.SemiBold, fam = "texto", traducir = false, modifier = Modifier.padding(start = esc.d(14)))
     }
 }

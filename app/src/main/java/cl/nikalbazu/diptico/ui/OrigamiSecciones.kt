@@ -2,7 +2,15 @@ package cl.nikalbazu.diptico.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.animation.Crossfade
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,6 +68,7 @@ import androidx.compose.ui.zIndex
 import cl.nikalbazu.diptico.data.Consolas
 import cl.nikalbazu.diptico.data.Juego
 import cl.nikalbazu.diptico.data.Medio
+import cl.nikalbazu.diptico.audio.Sonidos
 import cl.nikalbazu.diptico.estado.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -76,7 +85,8 @@ import java.time.LocalDate
 
 /** ¿La pestaña usa toda la pantalla (sin riel)? */
 fun seccionPlena(seccion: Int, sv: OrigamiSecVista): Boolean =
-    (seccion == 1 && sv.dentro) || (seccion == 2 && sv.cDentro) || seccion == 3
+    (seccion == 1 && sv.dentro) || (seccion == 2 && sv.cDentro) || seccion == 3 ||
+        (seccion == 4 && OrigamiSec.CATEGORIAS.getOrNull(sv.est) == "look" && sv.estOpc >= 0)
 
 /** El recorte del escenario pleno en una pantalla (deja ver las pestañas). */
 private val formaPlena = GenericShape { s, _ ->
@@ -357,6 +367,9 @@ private fun BoxScope.CabeceraBiblioteca(e: Estado, v: OrigamiVista, sv: OrigamiS
             OTItalica(u.nombre.uppercase(), 56f, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(10)))
         }
         Row(Modifier.padding(top = esc.d(if (conTitulo) 16 else 0)), horizontalArrangement = Arrangement.spacedBy(esc.d(8)), verticalAlignment = Alignment.CenterVertically) {
+            // Para salir con el dedo (B también sale): vuelve a la lista de universos, con este enfocado.
+            ChipO("‹  Universos", puesto = true, enfocado = false) { Sonidos.atras(); OrigamiSec.salirAdentro(); Origami.cambiar { it.copy(zona = "sec") } }
+            Box(Modifier.padding(horizontal = esc.d(10)).size(esc.d(2), esc.d(28)).background(Color(0x4DF1E7D8)))
             OrigamiSec.MODOS.forEachIndexed { i, m -> ChipO(OrigamiSec.NOMBRE_MODO.getValue(m), sv.modo == m, sv.barra == i && v.zona == "sec") {
                 OrigamiSec.cambiar { it.copy(modo = m, a = 0, barra = -1) }; Origami.cambiar { it.copy(zona = "sec") } } }
             Box(Modifier.padding(horizontal = esc.d(10)).size(esc.d(2), esc.d(28)).background(Color(0x4DF1E7D8)))
@@ -382,6 +395,7 @@ private fun ChipO(texto: String, puesto: Boolean, enfocado: Boolean, alTocar: ()
 @Composable
 private fun BoxScope.BibliotecaPlena(e: Estado, v: OrigamiVista, sv: OrigamiSecVista) {
     val esc = LocalEscala.current
+    if (sv.modo == "cine") { CinePleno(e, v, sv); return }
     CabeceraBiblioteca(e, v, sv, Modifier.offset(esc.d(372), esc.d(96)), conTitulo = true)
     Box(Modifier.offset(esc.d(352), esc.d(300)).width(esc.d(1540)).height(esc.d(680))) {
         VistaJuegos(e, v, sv, doble = false)
@@ -458,7 +472,8 @@ private fun BoxScope.VistaJuegos(e: Estado, v: OrigamiVista, sv: OrigamiSecVista
                     Box(Modifier.fillMaxWidth().height(esc.d(if (doble) 240 else 280))
                         .graphicsLayer { translationY = if (el) -6f * esc.factor * density else 0f; shadowElevation = 12f * esc.factor * density; shape = forma; clip = true }
                         .clickable { tocar(i) }) {
-                        if (j.arte != null || j.portada != null) ArteJuego(j, preferirArte = true, maxLado = 520, modifier = Modifier.fillMaxSize())
+                        if (Marcos.de(j.clave, "galeria") != null) ImagenMarco(j, "galeria", Modifier.fillMaxSize(), maxLado = 640)
+                        else if (j.arte != null || j.portada != null) ArteJuego(j, preferirArte = true, maxLado = 640, modifier = Modifier.fillMaxSize())
                         else PaisajeOrigami(paletaDe(colorJuego(j)), j.clave.hashCode(), Modifier.fillMaxSize())
                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, .5f to Color.Transparent, 1f to Color(0xE60A0A0C))))
                         Column(Modifier.align(Alignment.BottomStart).padding(esc.d(18))) {
@@ -546,7 +561,7 @@ private fun BoxScope.CineArriba(e: Estado, sv: OrigamiSecVista) {
     val esc = LocalEscala.current
     val j = OrigamiSec.listaAdentro(e).getOrNull(sv.a) ?: return
     val p = paletaOrigami(j)
-    EscenaOrigami(j, p, Modifier.fillMaxSize(), figuraX = .64f, figuraAncho = .5f)
+    FondoCine(j, p)
     Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to Color(0xE6111416), .45f to Color(0x99111416), .75f to Color.Transparent)))
     val d = e.datos[j.clave]
     Column(Modifier.offset(esc.d(150), esc.d(220)).widthIn(max = esc.d(860))) {
@@ -558,6 +573,84 @@ private fun BoxScope.CineArriba(e: Estado, sv: OrigamiSecVista) {
             DatoO(if (d?.favorito == true) "Sí" else "No", "favorito")
         }
         OT("A: FICHA · X: FICHA · Y: FAVORITO", 15f, color = Color(0xFFA39A8C), fam = "mono", espaciado = 2f, traducir = false, modifier = Modifier.padding(top = esc.d(30)))
+    }
+}
+
+/**
+ * El fondo de la vista Cine (3.0.5): a pantalla completa y a 1920 px (ya no pixelado). Según Estudio › Fondo de Cine:
+ * la imagen del juego con su encuadre de Cine, el paisaje de papel, la portada desenfocada o una imagen tuya.
+ */
+@Composable
+private fun BoxScope.FondoCine(j: Juego, p: PaletaOrigami) {
+    when (Marcos.fondoCine) {
+        "papel" -> {
+            PaisajeOrigami(p, j.clave.hashCode(), Modifier.matchParentSize())
+            Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(.42f).fillMaxHeight(.8f)) { GrullaOrigami(p.grulla, Modifier.fillMaxSize()) }
+        }
+        "desenfoque" -> Box(Modifier.matchParentSize()) { FondoDesenfocado(j.portada ?: j.arte, oscurecer = .25f) }
+        "tuya" -> {
+            val img = rememberImagen(Marcos.fondoCineUri.takeIf { it.isNotBlank() }?.let(android.net.Uri::parse), 1920)
+            if (img != null) Image(img, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
+            else EscenaOrigami(j, p, Modifier.matchParentSize(), figuraX = .66f, figuraAncho = .46f, formato = "cine")
+        }
+        else -> EscenaOrigami(j, p, Modifier.matchParentSize(), figuraX = .66f, figuraAncho = .46f, formato = "cine")
+    }
+}
+
+/** La vista Cine en una pantalla: el juego enfocado de fondo a pantalla completa, la lista a la izquierda y su nombre abajo. */
+@Composable
+private fun BoxScope.CinePleno(e: Estado, v: OrigamiVista, sv: OrigamiSecVista) {
+    val esc = LocalEscala.current
+    val lista = OrigamiSec.listaAdentro(e)
+    val j = lista.getOrNull(sv.a)
+    val foco = v.zona == "sec" && sv.barra < 0
+    if (j != null) {
+        val p = paletaOrigami(j)
+        Crossfade(j.clave, Modifier.matchParentSize(), animationSpec = tween(duracionMovimiento(380)), label = "fondo-cine") { _ ->
+            Box(Modifier.fillMaxSize()) { FondoCine(j, p) }
+        }
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to Color(0xF2111416), .36f to Color(0xB3111416), .62f to Color(0x33111416), 1f to Color.Transparent)))
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color(0x99111416), .22f to Color.Transparent, .6f to Color.Transparent, 1f to Color(0xE60A0A0C))))
+    }
+    CabeceraBiblioteca(e, v, sv, Modifier.offset(esc.d(372), esc.d(70)), conTitulo = true)
+    if (lista.isEmpty()) return
+    val st = rememberLazyListState()
+    LaunchedEffect(sv.a) { st.animateScrollToItem((sv.a - 4).coerceAtLeast(0)) }
+    LazyColumn(Modifier.offset(esc.d(352), esc.d(300)).width(esc.d(560)).height(esc.d(700)), state = st,
+        contentPadding = PaddingValues(top = esc.d(10), bottom = esc.d(60)), verticalArrangement = Arrangement.spacedBy(esc.d(2))) {
+        itemsIndexed(lista, key = { _, x -> x.clave }) { i, x ->
+            val el = i == sv.a && foco
+            val puesto = i == sv.a
+            Row(Modifier.fillMaxWidth().height(esc.d(60)).clip(RoundedCornerShape(esc.d(6)))
+                .background(if (el) OrigamiColor.porcelana else if (puesto) Color(0x33F1E7D8) else Color.Transparent)
+                .clickable {
+                    Origami.cambiar { it.copy(zona = "sec") }
+                    if (sv.a == i && sv.barra < 0) OrigamiSec.abrirFicha(x.clave) else OrigamiSec.cambiar { it.copy(a = i, barra = -1) }
+                }.padding(horizontal = esc.d(18)), verticalAlignment = Alignment.CenterVertically) {
+                OT((i + 1).toString().padStart(2, '0'), 15f, color = if (el) OrigamiColor.naranja else Color(0xFF8B8378), fam = "mono", traducir = false, modifier = Modifier.width(esc.d(50)))
+                OT(x.titulo, 22f, color = if (el) OrigamiColor.tinta else OrigamiColor.blanco, peso = if (puesto) FontWeight.Bold else FontWeight.Medium, traducir = false, lineas = 1)
+            }
+        }
+    }
+    if (j == null) return
+    val d = e.datos[j.clave]
+    val logoMarco = Marcos.de(j.clave, "logo")
+    val logo = if (logoMarco == null) rememberImagen(j.logo, 900) else null
+    Column(Modifier.align(Alignment.BottomEnd).padding(end = esc.d(90), bottom = esc.d(96)).width(esc.d(860)), horizontalAlignment = Alignment.End) {
+        OT(Consolas.porId(j.consolaId)?.bonito?.uppercase() ?: "", 17f, color = Color(0xFFF3C94B), fam = "mono", espaciado = 3f, traducir = false)
+        Box(Modifier.padding(top = esc.d(16)), contentAlignment = Alignment.BottomEnd) {
+            when {
+                logoMarco != null -> ImagenMarco(j, "logo", Modifier.size(esc.d(600), esc.d(200)), maxLado = 900)
+                logo != null -> Image(logo, j.titulo, Modifier.widthIn(max = esc.d(620)).heightIn(max = esc.d(220)), contentScale = ContentScale.Fit,
+                    alignment = Alignment.BottomEnd, filterQuality = FilterQuality.High)
+                else -> OTItalica(j.titulo.uppercase(), if (j.titulo.length > 22) 64f else 86f, lineas = 2, sombra = Color(0x99000000), centrado = false)
+            }
+        }
+        Row(Modifier.padding(top = esc.d(22)), horizontalArrangement = Arrangement.spacedBy(esc.d(40))) {
+            DatoO(horasO(d?.tiempo ?: 0L), "jugadas")
+            DatoO(cuandoO(d?.ultimo ?: 0L), "última vez")
+        }
+        OT("A · FICHA   Y · FAVORITO   ✎ EDITAR › CINE", 14f, color = Color(0xFFCFC5B6), fam = "mono", espaciado = 2f, traducir = false, modifier = Modifier.padding(top = esc.d(20)))
     }
 }
 
@@ -666,6 +759,9 @@ private fun BoxScope.MesaColeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVis
     val x = if (doble) 0f else 372f
     val y = if (doble) 0f else 70f
     if (!doble) {
+        Box(Modifier.offset(esc.d(1690), esc.d(y + 40))) {
+            ChipO("‹  Colecciones", puesto = true, enfocado = false) { Sonidos.atras(); OrigamiSec.salirAdentro(); Origami.cambiar { it.copy(zona = "sec") } }
+        }
         KickerO("Colección · ${lista.size} juegos", Modifier.offset(esc.d(x), esc.d(y)))
         OTItalica(c.nombre.uppercase(), 56f, sombra = Color(0x66000000), modifier = Modifier.offset(esc.d(x), esc.d(y + 34)))
     } else KickerO("${c.nombre} · ${lista.size} juegos")
@@ -938,6 +1034,8 @@ private val ICONOS_ESTUDIO = mapOf(
     "fechas" to "M6 9h24v22H6zM6 15h24M12 5v7M24 5v7M18 18l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z",
     "textura" to "M5 5h26v26H5zM5 14h26M5 23h26M14 5v26M23 5v26",
     "fondo" to "M5 7h26v22H5zM5 22l8-8 6 6 4-4 8 8",
+    "cine" to "M4 8h28v20H4zM4 13h28M9 8l-2 5M16 8l-2 5M23 8l-2 5M30 8l-2 5",
+    "look" to "M18 4 6 16l12 4 12-4zM6 16l12 16 12-16M10 22l-3 8M26 22l3 8",
     "letra" to "M8 30 18 6l10 24M12 21h12",
     "efectos" to "M18 4v6M18 26v6M4 18h6M26 18h6M8 8l4 4M24 24l4 4M8 28l4-4M24 12l4-4",
     "animaciones" to "M4 22c4-10 8-10 12 0s8 10 12 0 8-10 12 0",
@@ -949,6 +1047,7 @@ private val ICONOS_ESTUDIO = mapOf(
 private fun BoxScope.EstudioEscenario(e: Estado, v: OrigamiVista, sv: OrigamiSecVista, doble: Boolean) {
     val esc = LocalEscala.current
     val cat = OrigamiSec.CATEGORIAS[sv.est]
+    if (cat == "look") { LookDippo(v, sv); return }
     val ops = OrigamiSec.opcionesCategoria(cat)
     val actual = OrigamiSec.valorCategoria(e, cat)
     val x = if (doble) 150f else 372f
@@ -962,6 +1061,7 @@ private fun BoxScope.EstudioEscenario(e: Estado, v: OrigamiVista, sv: OrigamiSec
                 (OrigamiFechas.activa?.let { " Ahora: ${it.nombre}." } ?: runCatching { Temas.proxima() }.getOrNull()?.let { " La próxima: ${it.first.nombre} (${it.second.dayOfMonth}/${it.second.monthValue})." } ?: "")
             "textura" -> "Cuánto papel se nota en pestañas, hojas y tarjetas."
             "fondo" -> "El color del fondo estructural de Origami."
+            "cine" -> "Qué se ve detrás de la vista Cine en tus universos: la imagen de cada juego (con su encuadre de Cine del editor), un paisaje de papel, la portada desenfocada o una imagen tuya para todos."
             "letra" -> "Origami usa Space Grotesk en los títulos. «Clásica» los cambia por una letra derecha, más fácil de leer."
             "efectos" -> "Más o menos efectos según tu consola y tu batería. La identidad no cambia."
             "animaciones" -> "Cómo se mueven las pestañas, las tarjetas y las ventanas. Apagadas: todo aparece al instante."
@@ -996,6 +1096,66 @@ private fun BoxScope.EstudioEscenario(e: Estado, v: OrigamiVista, sv: OrigamiSec
         .graphicsLayer { shadowElevation = 26f * esc.factor * density; shape = RoundedCornerShape(esc.d(12)); clip = true }
         .border(esc.d(8), OrigamiColor.porcelana, RoundedCornerShape(esc.d(12)))) {
         MiniInicioO(e)
+    }
+}
+
+/**
+ * Look de DIPPO (3.0.5): a la izquierda las filas (estilo, papel, reverso, ojos, cara, accesorio y si cambia solo) y a la
+ * derecha DIPPO en grande, que cambia en vivo. Sin editar, un resumen con DIPPO más chico.
+ */
+@Composable
+private fun BoxScope.LookDippo(v: OrigamiVista, sv: OrigamiSecVista) {
+    val esc = LocalEscala.current
+    val editando = sv.estOpc >= 0
+    // DIPPO en grande, sobre una hoja.
+    Box(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(if (editando) 90 else 130), y = esc.d(if (editando) 150 else 90))
+        .size(esc.d(if (editando) 560 else 440), esc.d(if (editando) 640 else 480)).rotate(1.2f)
+        .graphicsLayer { shadowElevation = 26f * esc.factor * density; shape = formaHoja(.01f); clip = true }
+        .background(Brush.radialGradient(listOf(Color(0xFF3A3530), Color(0xFF141618))))) {
+        val mueve = LocalMovimiento.current
+        val respira = if (mueve) rememberInfiniteTransition(label = "look").animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "r").value else 0f
+        val colores = coloresDippoAhora()
+        Canvas(Modifier.align(Alignment.Center).size(esc.d(if (editando) 440 else 340), esc.d(if (editando) 420 else 320)).graphicsLayer { translationY = -respira * 10f }) {
+            dibujarDippo(size.width / 26f, colores, CaraDippo.NORMAL, saludo = 0f, ola = respira * 2f - 1f)
+        }
+        OT(DippoEstilo.nombreEstilo().uppercase(), 16f, color = Color(0xFFCFC5B6), fam = "mono", espaciado = 3f, traducir = false,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(26)))
+    }
+    Column(Modifier.offset(esc.d(372), esc.d(if (editando) 70 else 96)).width(esc.d(if (editando) 880 else 760))) {
+        KickerO("Origami Studio")
+        OTItalica("LOOK DE DIPPO", if (editando) 54f else 66f, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(16)))
+        if (!editando) {
+            OT("DIPPO ahora es un pulpito de papel plegado. Elige sus colores (papel, reverso de los pliegues y ojos), su cara, un accesorio y si cambia solo de noche o en las fechas especiales.",
+                20f, color = Color(0xFFD6CCBD), fam = "texto", lineas = 4, interlineado = 28f, modifier = Modifier.padding(top = esc.d(18)))
+            OT("A PARA CAMBIARLO", 14f, color = Color(0xFF8B8378), fam = "mono", espaciado = 2f, modifier = Modifier.padding(top = esc.d(18)))
+            return@Column
+        }
+        OT("▲ ▼ FILA · ◀ ▶ ELIGE (SE VE AL TIRO) · B LISTO", 14f, color = Color(0xFF8B8378), fam = "mono", espaciado = 2f, modifier = Modifier.padding(top = esc.d(12)))
+        OrigamiSec.FILAS_LOOK.forEachIndexed { fila, (id, nombre) ->
+            val enFila = sv.lookFila == fila && v.zona == "sec"
+            val ops = OrigamiSec.opcionesLook(id)
+            val actual = OrigamiSec.valorLook(id)
+            OT(nombre.uppercase(), 14f, color = if (enFila) OrigamiColor.naranja else Color(0xFFA39A8C), fam = "mono", espaciado = 2.4f,
+                modifier = Modifier.padding(top = esc.d(18), bottom = esc.d(8)))
+            Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10)), verticalAlignment = Alignment.CenterVertically) {
+                ops.forEachIndexed { i, (op, texto) ->
+                    val enf = enFila && sv.estOpc == i
+                    val puesto = op == actual
+                    val tocar = { Origami.cambiar { it.copy(zona = "sec") }; OrigamiSec.usarLook(fila, i) }
+                    if (texto.isEmpty()) {
+                        Box(Modifier.size(esc.d(54)).then(if (enf) Modifier.border(esc.d(3), OrigamiColor.naranja, CircleShape).padding(esc.d(5)) else Modifier)
+                            .clip(CircleShape).background(Color(op.toLong()))
+                            .then(if (puesto) Modifier.border(esc.d(4), OrigamiColor.porcelana, CircleShape) else Modifier)
+                            .clickable { tocar() })
+                    } else Box(
+                        Modifier.height(esc.d(50)).clip(CircleShape).background(if (puesto) OrigamiColor.porcelana else Color.Transparent)
+                            .border(esc.d(if (enf) 3 else 2), if (enf) OrigamiColor.naranja else if (puesto) OrigamiColor.porcelana else Color(0x59F1E7D8), CircleShape)
+                            .clickable { tocar() }.padding(horizontal = esc.d(18)),
+                        contentAlignment = Alignment.Center,
+                    ) { OT(texto, 18f, color = if (puesto) OrigamiColor.tinta else OrigamiColor.blanco, peso = FontWeight.SemiBold, lineas = 1) }
+                }
+            }
+        }
     }
 }
 

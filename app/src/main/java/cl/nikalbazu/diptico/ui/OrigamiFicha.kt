@@ -248,7 +248,7 @@ private fun BoxScope.HeroFicha(e: Estado, j: Juego, modifier: Modifier, doble: B
     val esc = LocalEscala.current
     val p = paletaOrigami(j)
     Box(modifier) {
-        EscenaOrigami(j, p, Modifier.fillMaxSize(), figuraX = .6f, figuraAncho = .4f)
+        EscenaOrigami(j, p, Modifier.fillMaxSize(), figuraX = .6f, figuraAncho = .4f, formato = "ficha")
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to Color(0xF0111416), .38f to Color(0xC8111416), .7f to Color(0x33111416), 1f to Color.Transparent)))
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.Transparent, .7f to Color.Transparent, 1f to OrigamiColor.grafito)))
         GranoOrigami(Modifier.matchParentSize())

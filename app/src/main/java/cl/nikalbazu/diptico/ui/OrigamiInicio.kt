@@ -126,6 +126,7 @@ fun OrigamiUnica(e: Estado, deFondo: Boolean = false) {
         Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
             EstadoSistemaOrigami()
+            BotonEditarOrigami(e)
             PerfilOrigami(e)
         }
         FoldOrigami(v, paso = 118f, Modifier.offset(y = esc.d(122)))
@@ -134,7 +135,7 @@ fun OrigamiUnica(e: Estado, deFondo: Boolean = false) {
             DippoOrigami(e, v, 150f, Modifier.offset(esc.d(DIPPO_UNA.x), esc.d(alto - DIPPO_UNA.y)))
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_UNA.x + 172f), esc.d(alto - DIPPO_UNA.y + 30f)))
         }
-        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(880), esc.d(alto - 68f)))
+        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(820), esc.d(alto - 100f)))
         if (v.menu !in Origami.VENTANAS) GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(46), y = -esc.d(40)))
         }
@@ -190,6 +191,7 @@ fun OrigamiArriba(e: Estado, deFondo: Boolean = false) {
         Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
             EstadoSistemaOrigami()
+            BotonEditarOrigami(e)
             PerfilOrigami(e)
         }
         }
@@ -234,7 +236,7 @@ fun OrigamiAbajo(e: Estado, deFondo: Boolean = false) {
             DippoOrigami(e, v, 130f, Modifier.offset(esc.d(DIPPO_ABAJO.x), esc.d(alto - DIPPO_ABAJO.y)))
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_ABAJO.x + 156f), esc.d(alto - DIPPO_ABAJO.y + 20f)), maxAncho = 400f)
         }
-        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(370), esc.d(alto - 68f)))
+        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(370), esc.d(alto - 100f)))
         // Abajo la guía va sin «Sistema» (ya está en las pestañas) para no chocar con la lengüeta de Tu espacio.
         if (v.menu !in Origami.VENTANAS) GuiaOrigami((if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v)).filter { it.first != "≡" },
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
@@ -492,7 +494,11 @@ private fun PestanaOrigami(i: Int, s: SeccionOrigami, ancho: Float, activa: Bool
                     drawLine(Color.White, Offset(14f * u, (y0 + 9) * u), Offset((fx - 12) * u, (y1 + 8) * u), 1.4f * u, alpha = .5f)
                 }
             }
-            .clickable { Origami.cambiar { it.copy(zona = "nav", indice = i) }; Origami.irASeccion(i) },
+            .clickable {
+                // Tocar la pestaña en la que ya estás te devuelve a su primer nivel (por ejemplo, sales de una carpeta).
+                if (Origami.vista.value.seccion == i && i != 0) { OrigamiSec.alRaiz(); Origami.cambiar { it.copy(zona = "sec") } }
+                else { Origami.cambiar { it.copy(zona = "nav", indice = i) }; Origami.irASeccion(i) }
+            },
     ) {
         if (enfocada) Box(Modifier.offset(esc.d(4), esc.d(34)).size(esc.d(6), esc.d(36)).clip(CircleShape)
             .background(if (activa) Color(0xB32A1408) else OrigamiColor.naranja))
@@ -609,18 +615,23 @@ private fun Lengueta(e: Estado, v: OrigamiVista, modifier: Modifier) {
     val esc = LocalEscala.current
     val horas by produceState(0L, e.datos) { value = withContext(Dispatchers.IO) { runCatching { TuAno.ultimosDias(7).sumOf { it.second } / 3600 }.getOrDefault(0L) } }
     val j = Origami.destacado(e)
+    // 3.0.5: más grande (antes pasaba desapercibida), con su ícono en un círculo y el botón que la abre.
     Row(
-        modifier.height(esc.d(80)).graphicsLayer { shadowElevation = 10f * esc.factor * density; shape = formaLengueta; clip = true }
+        modifier.height(esc.d(112)).graphicsLayer { shadowElevation = 16f * esc.factor * density; shape = formaLengueta; clip = true }
             .background(OrigamiColor.porcelana).clickable { Origami.alternarEspacio() }
-            .padding(start = esc.d(22), end = esc.d(30), top = esc.d(14)),
-        verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(esc.d(14)),
+            .padding(start = esc.d(24), end = esc.d(30), top = esc.d(14), bottom = esc.d(10)),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(18)),
     ) {
-        IconoOrigami(if (v.espacio) "subir" else "bajar", 24f, OrigamiColor.tinta)
-        Column {
-            OT(if (v.espacio) "Volver a jugar" else "Tu espacio", 21f, color = OrigamiColor.tinta, peso = FontWeight.Bold)
-            OT(if (v.espacio) (j?.titulo ?: "") else "$horas h esta semana · ${e.colecciones.size} colecciones", 14f,
-                color = Color(0xFF6F6458), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(3)))
+        Box(Modifier.size(esc.d(62)).clip(CircleShape).background(OrigamiColor.naranja), contentAlignment = Alignment.Center) {
+            IconoOrigami(if (v.espacio) "subir" else "bajar", 32f, Color(0xFF1A0F08))
         }
+        Column {
+            OT(if (v.espacio) "Volver a jugar" else "Tu espacio", 32f, color = OrigamiColor.tinta, peso = FontWeight.Bold)
+            OT(if (v.espacio) (j?.titulo ?: "") else "$horas h esta semana · ${e.colecciones.size} colecciones", 16f,
+                color = Color(0xFF6F6458), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(2)))
+        }
+        Box(Modifier.padding(start = esc.d(8)).height(esc.d(40)).clip(CircleShape).background(OrigamiColor.tinta).padding(horizontal = esc.d(16)),
+            contentAlignment = Alignment.Center) { OT("SELECT", 14f, color = OrigamiColor.porcelana, fam = "mono", traducir = false) }
     }
 }
 
