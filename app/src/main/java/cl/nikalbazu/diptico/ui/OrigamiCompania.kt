@@ -427,7 +427,7 @@ private fun CompaSeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVista, modifi
                     Toque("Buscar", "un juego") { Diptico.abrirBuscar() },
                 ), alto = 128f)
             } else {
-                val j = OrigamiSec.juegoEnfocado(e)
+                val j = OrigamiSec.listaAdentro(e).getOrNull(sv.a)  // también con el foco en la barra
                 HojaCompa("${u?.sigla ?: ""} · ${OrigamiSec.listaAdentro(e).size} juegos", j?.titulo ?: "", modifier) {
                     // El foco del mando en la barra (arriba ya no se dibuja en la Thor) se ve aquí, con borde naranja.
                     val nm = OrigamiSec.MODOS.size
@@ -453,7 +453,7 @@ private fun CompaSeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVista, modifi
                     Toque("Nueva colección", "teclado abajo") { Diptico.abrirTexto("coleccion_nueva") },
                 ), alto = 128f)
             } else {
-                val j = OrigamiSec.juegoEnfocado(e)
+                val j = OrigamiSec.listaAdentro(e).getOrNull(sv.a)  // también con el foco en la barra
                 HojaCompa("${c?.nombre ?: "Colección"} · ${c?.juegos?.size ?: 0} juegos", j?.titulo ?: "", modifier) {
                     Spacer(Modifier.weight(1f))
                     if (j != null) RejillaToques(toquesJuego(e, j, Toque("‹ Colecciones", "salir") { irASec(); OrigamiSec.salirAdentro() }), alto = 128f)
