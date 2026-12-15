@@ -25,20 +25,8 @@ fun PantallaUnica(e: Estado) {
     if (e.panel == Panel.WIDGET && e.coleccionVisual != null) { ColeccionUniverso(e); return }
     Box(Modifier.fillMaxSize()) {
         val esc = LocalEscala.current
-        when {
-            // Editando widgets con el estudio abierto: los widgets a la izquierda y el estudio a la derecha.
-            (e.inicio == "widgets" || e.editandoWidgets) && e.panel == Panel.ESTUDIO && !esc.angosta ->
-                Lienzo(e.oscuro, Modifier.fillMaxWidth(0.5f).fillMaxHeight(), e.tamTexto) { PantallaInicio(e) }
-            else -> Box(Modifier.fillMaxSize().difuminar(e)) {
-                when {
-                    // Origami: detrás de la ventana se ve el Inicio de Origami (desenfocado), no la colección de antes.
-                    cl.nikalbazu.diptico.estado.origamiUI() && !e.editandoWidgets -> OrigamiUnica(e, deFondo = true)
-                    e.inicio == "widgets" || e.editandoWidgets -> PantallaInicio(e)
-                    e.enSistemas -> CarpetasUnicaCV(e)
-                    else -> ColeccionUnica(e)
-                }
-            }
-        }
+        // Detrás de la ventana se ve el Inicio de Origami (desenfocado).
+        Box(Modifier.fillMaxSize().difuminar(e)) { OrigamiUnica(e, deFondo = true) }
         Paneles(e, conAyuda = true)
     }
 }

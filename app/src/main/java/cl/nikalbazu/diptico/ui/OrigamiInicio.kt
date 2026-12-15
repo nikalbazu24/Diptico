@@ -119,6 +119,7 @@ fun OrigamiUnica(e: Estado, deFondo: Boolean = false) {
         if (!enSeccion && prog > 0f) Box(Modifier.offset(esc.d(330), esc.d(84)).fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
             EspacioOrigami(e, v, Modifier.offset(esc.d(26), esc.d(12)))
         }
+        if (!enSeccion && sv.ficha == null && !v.espacio) FiestaEnInicio(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(170), y = esc.d(92)))
         // La ficha del juego tapa el escenario; las pestañas siguen a la vista.
         if (sv.ficha != null) FichaUnica(e)
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
@@ -183,6 +184,8 @@ fun OrigamiArriba(e: Estado, deFondo: Boolean = false) {
             FondoOrigami(Modifier.fillMaxSize())
             EspacioOrigami(e, v, Modifier.offset(esc.d(190), esc.d(120)))
         }
+        // Fechas especiales (Fiestas Patrias, Navidad…): papel picado y la cinta con el saludo.
+        if (!enSeccion && sv.ficha == null) FiestaEnInicio(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(170), y = esc.d(96)))
         MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
         Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {

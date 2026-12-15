@@ -49,7 +49,7 @@ jobs:
       - name: Probar ORIGAMI, navegación y estabilidad
         run: |
           set -o pipefail
-          pruebas() { gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.OrigamiTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --no-daemon 2>&1 | tee pruebas.log; }
+          pruebas() { gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.OrigamiTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.ExperienciaTest" --no-daemon 2>&1 | tee pruebas.log; }
           # Maven a veces responde «demasiadas descargas» (429) al bajar las piezas de Robolectric: se espera y se repite.
           pruebas || { grep -q "response code: 429" pruebas.log && sleep 90 && pruebas; }
 

@@ -27,7 +27,9 @@ object OrigamiEstilo {
     var letra by mutableStateOf("origami"); private set
     var dippoSilencio by mutableStateOf(false); private set
 
-    val colorAcento: Long get() = ACENTOS.firstOrNull { it.first == acento }?.third ?: ACENTOS[0].third
+    /** El acento: el de la fecha especial si hay una (Fiestas Patrias, Navidad…), o el elegido en Origami Studio. */
+    val colorAcento: Long get() = OrigamiFechas.activa?.let { OrigamiFechas.acento(it) } ?: colorAcentoElegido
+    val colorAcentoElegido: Long get() = ACENTOS.firstOrNull { it.first == acento }?.third ?: ACENTOS[0].third
     val colorFondo: Long get() = FONDOS[fondo] ?: FONDOS.getValue("grafito")
 
     /** Cuánto se nota el papel (multiplica la textura). */
@@ -38,6 +40,7 @@ object OrigamiEstilo {
     fun cargar() {
         if (cargado) return
         cargado = true
+        OrigamiFechas.cargar()
         runCatching {
             val a = Diptico.almacen
             a.texto("origamiAcento").takeIf { v -> ACENTOS.any { it.first == v } }?.let { acento = it }

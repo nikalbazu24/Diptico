@@ -110,11 +110,7 @@ fun PantallaInferior(e: Estado, miDisplay: Int) {
         Box(Modifier.fillMaxSize().then(if (conLupa) Modifier else Modifier.difuminar(e))) {
             when {
                 s != null && s.displayId != miDisplay && !s.dosPantallas -> EnJuego(e)
-                cl.nikalbazu.diptico.estado.origamiUI() && s == null && !e.editandoWidgets -> OrigamiAbajo(e, deFondo = true)
-                // Un solo diseño (Colección viva): Tu espacio, las carpetas o la colección de la consola elegida.
-                e.inicio == "widgets" -> EspacioAbajoCV(e)
-                e.enSistemas -> CarpetasAbajoCV(e)
-                else -> ColeccionAbajo(e)
+                else -> OrigamiAbajo(e, deFondo = true)
             }
         }
         // En Origami con dos pantallas, estas ventanas (con mucho texto) se abren en la de arriba: aquí quedan los atajos.

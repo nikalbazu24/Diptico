@@ -147,10 +147,11 @@ object OrigamiSec {
     private var cacheCJuegos: Any? = null
 
     /** Las categorías de Origami Studio. */
-    val CATEGORIAS = listOf("acento", "textura", "fondo", "letra", "efectos", "animaciones", "dippo", "oficial")
+    val CATEGORIAS = listOf("acento", "fechas", "textura", "fondo", "letra", "efectos", "animaciones", "dippo", "oficial")
 
     fun opcionesCategoria(cat: String): List<Pair<String, String>> = when (cat) {
         "acento" -> OrigamiEstilo.ACENTOS.map { it.first to it.second }
+        "fechas" -> listOf("auto" to "Solas en su día", "no" to "Apagadas", "elegir" to (OrigamiFechas.activa?.takeIf { OrigamiFechas.modo !in setOf("auto", "no") }?.nombre ?: "Elegir una…"))
         "textura" -> listOf("suaves" to "Suaves", "normales" to "Normales", "intensas" to "Intensas")
         "fondo" -> listOf("grafito" to "Grafito", "mineral" to "Mineral", "petroleo" to "Petróleo")
         "letra" -> listOf("origami" to "Origami", "clasica" to "Clásica")
@@ -161,13 +162,14 @@ object OrigamiSec {
     }
 
     fun nombreCategoria(cat: String) = when (cat) {
-        "acento" -> "Color de acento"; "textura" -> "Texturas"; "fondo" -> "Fondo"; "letra" -> "Letras"
+        "acento" -> "Color de acento"; "fechas" -> "Fechas especiales"; "textura" -> "Texturas"; "fondo" -> "Fondo"; "letra" -> "Letras"
         "efectos" -> "Efectos"; "animaciones" -> "Animaciones"; "dippo" -> "DIPPO"; else -> "Tema oficial"
     }
 
     /** El valor elegido ahora en cada categoría (de los ajustes reales). */
     fun valorCategoria(e: Estado, cat: String): String = when (cat) {
         "acento" -> OrigamiEstilo.acento
+        "fechas" -> OrigamiFechas.modo.takeIf { it == "auto" || it == "no" } ?: "elegir"
         "textura" -> OrigamiEstilo.textura
         "fondo" -> OrigamiEstilo.fondo
         "letra" -> OrigamiEstilo.letra
@@ -180,6 +182,17 @@ object OrigamiSec {
     fun aplicarCategoria(cat: String, valor: String) {
         when (cat) {
             "acento", "textura", "fondo", "letra" -> OrigamiEstilo.poner(cat, valor)
+            "fechas" -> if (valor != "elegir") OrigamiFechas.poner(valor) else {
+                // Todas las fechas del calendario, de la más cercana a la más lejana: se usa la que elijas.
+                val cal = runCatching { Temas.calendario() }.getOrDefault(emptyList())
+                objetivoOpcion = Opcion(
+                    "Elige una fecha especial", alternativas = cal.map { (f, d) -> "${f.nombre} · ${d.dayOfMonth}/${d.monthValue}" },
+                    elegida = cal.indexOfFirst { it.first.id == OrigamiFechas.modo },
+                    elegir = { i -> cal.getOrNull(i)?.let { OrigamiFechas.poner(it.first.id); Diptico.avisar(it.first.tema.mensaje.ifBlank { it.first.nombre }) } },
+                ) {}
+                volverMenu = null
+                Origami.abrirMenu("alternativas")
+            }
             "efectos" -> {
                 Diptico.almacen.guardarTexto("fluidez", valor)
                 Diptico.actualizar { it.copy(fluidez = valor) }

@@ -414,6 +414,19 @@ class OrigamiTest {
 
     @Test fun f56_thor_quedaste_abajo_inicio() = foto("origami_56_quedaste", Rol.UNICA, una.copy(quedaste = true, quedastePregunta = true, quedasteSel = 1))
 
+    @Test fun f58_fiestas_patrias_arriba() {
+        OrigamiFechas.fijarParaPrueba("fiestaspatrias", null)
+        try { foto("origami_58_fiestas_patrias_arriba", Rol.SUPERIOR) } finally { OrigamiFechas.fijarParaPrueba("auto", null) }
+    }
+    @Test fun f59_navidad_una() {
+        OrigamiFechas.fijarParaPrueba("navidad", null)
+        try { foto("origami_59_navidad_una", Rol.UNICA, una) } finally { OrigamiFechas.fijarParaPrueba("auto", null) }
+    }
+    @Test fun f60_estudio_fechas() {
+        OrigamiFechas.fijarParaPrueba("halloween", null)
+        try { fotoSec("origami_60_estudio_fechas", Rol.UNICA, una, 4, OrigamiSecVista(est = 1)) } finally { OrigamiFechas.fijarParaPrueba("auto", null) }
+    }
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

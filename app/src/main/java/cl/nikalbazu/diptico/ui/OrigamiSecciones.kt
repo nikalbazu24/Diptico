@@ -935,6 +935,7 @@ private fun WidgetActO(titulo: String, modifier: Modifier, contenido: @Composabl
 
 private val ICONOS_ESTUDIO = mapOf(
     "acento" to "M18 5a13 13 0 1 0 0 26c2 0 3-1.5 3-3s-1-2-1-3.5 1.4-2.5 3-2.5h3a5 5 0 0 0 5-5C31 10 25 5 18 5z",
+    "fechas" to "M6 9h24v22H6zM6 15h24M12 5v7M24 5v7M18 18l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z",
     "textura" to "M5 5h26v26H5zM5 14h26M5 23h26M14 5v26M23 5v26",
     "fondo" to "M5 7h26v22H5zM5 22l8-8 6 6 4-4 8 8",
     "letra" to "M8 30 18 6l10 24M12 21h12",
@@ -957,6 +958,8 @@ private fun BoxScope.EstudioEscenario(e: Estado, v: OrigamiVista, sv: OrigamiSec
         OTItalica(OrigamiSec.nombreCategoria(cat).uppercase(), 66f, lineas = 2, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(26)))
         OT(when (cat) {
             "acento" -> "El naranja de Origami marca la selección y las acciones. Elige otro si quieres: todo cambia junto."
+            "fechas" -> "Más de 40 fechas del mundo y de Chile: Fiestas Patrias, Navidad, Halloween, Año Nuevo Lunar y más. Ese día cambian los colores, cae papel picado y DIPPO te saluda." +
+                (OrigamiFechas.activa?.let { " Ahora: ${it.nombre}." } ?: runCatching { Temas.proxima() }.getOrNull()?.let { " La próxima: ${it.first.nombre} (${it.second.dayOfMonth}/${it.second.monthValue})." } ?: "")
             "textura" -> "Cuánto papel se nota en pestañas, hojas y tarjetas."
             "fondo" -> "El color del fondo estructural de Origami."
             "letra" -> "Origami usa Space Grotesk en los títulos. «Clásica» los cambia por una letra derecha, más fácil de leer."

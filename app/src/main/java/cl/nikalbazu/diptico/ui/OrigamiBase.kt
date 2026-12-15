@@ -412,7 +412,13 @@ fun MenuPapelOrigami(titulo: String, sobre: String, opciones: List<OpcionOrigami
     ) {
         OT(sobre.uppercase(), 14f, color = Color(0xFF8A7E70), fam = "mono", peso = FontWeight.Medium, espaciado = 3f, modifier = Modifier.padding(horizontal = esc.d(36)))
         OT(titulo, 30f, color = OrigamiColor.tinta, peso = FontWeight.Bold, lineas = 1, modifier = Modifier.padding(start = esc.d(36), end = esc.d(36), top = esc.d(6), bottom = esc.d(12)))
-        opciones.forEachIndexed { i, o ->
+        // Listas largas (por ejemplo las fechas especiales): se ve una ventana de 9 alrededor de la elegida.
+        val maxVisibles = 9
+        val desde = (elegida - maxVisibles / 2).coerceIn(0, (opciones.size - maxVisibles).coerceAtLeast(0))
+        val hasta = (desde + maxVisibles).coerceAtMost(opciones.size)
+        if (desde > 0) OT("↑ ${desde} más", 15f, color = Color(0xFF8A7E70), fam = "mono", modifier = Modifier.padding(horizontal = esc.d(36), vertical = esc.d(4)))
+        opciones.subList(desde, hasta).forEachIndexed { k, o ->
+            val i = desde + k
             Row(
                 Modifier.fillMaxWidth().background(if (i == elegida) OrigamiColor.naranja else Color.Transparent)
                     .clickable { Origami.cambiar { it.copy(menuIndice = i) }; o.accion() }
@@ -423,5 +429,6 @@ fun MenuPapelOrigami(titulo: String, sobre: String, opciones: List<OpcionOrigami
                 if (o.valor.isNotEmpty()) OT(o.valor, 17f, color = if (i == elegida) Color(0xFF2A160A) else Color(0xFF6D6357), fam = "mono", traducir = false)
             }
         }
+        if (hasta < opciones.size) OT("↓ ${opciones.size - hasta} más", 15f, color = Color(0xFF8A7E70), fam = "mono", modifier = Modifier.padding(horizontal = esc.d(36), vertical = esc.d(4)))
     }
 }

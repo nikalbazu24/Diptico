@@ -67,18 +67,6 @@ import cl.nikalbazu.diptico.estado.Panel
 @Composable
 fun PantallaSuperior(e: Estado) {
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("PantallaSuperior") }
-    if (e.panel == Panel.MENU) {
-        // El menú siempre en la pantalla de arriba; la ayuda queda abajo.
-        if (!menuIntercambiado(e)) Box(Modifier.fillMaxSize().background(LocalPaleta.current.fondo2)) { PanelMenu(e, conAyuda = false) }
-        else AyudaMenu(e)
-        return
-    }
-    if (e.panel == Panel.WIDGET && e.coleccionVisual != null) { ColeccionUniverso(e); return }
-    if (e.panel == Panel.WIDGET) {
-        // Lo que abre el widget aparece aquí arriba, junto al widget en grande; abajo sigue tu estante.
-        if (!e.intercambiar) WidgetArriba(e) else LecturaWidget(e)
-        return
-    }
     if (e.panel == Panel.ENCUADRE) {
         VistaEncuadre(e)
         return
@@ -105,30 +93,8 @@ fun PantallaSuperior(e: Estado) {
         if (e.galeria == "cajas") PanelGaleria(e, conPrevia = false) else VistaGaleria(e)
         return
     }
-    if (e.panel == Panel.ASISTENTE) {
-        LecturaAsistente(e)
-        return
-    }
-    if (e.editandoWidgets) {
-        PantallaInicio(e)
-        return
-    }
-    // ORIGAMI: lo que no tiene vista propia muestra el Inicio de Origami, nunca la portada de antes.
-    if (cl.nikalbazu.diptico.estado.origamiUI()) { OrigamiArriba(e, deFondo = true); return }
-    // Portada ↔ widgets: dos páginas seguidas que se deslizan con el dedo (el botón y el atajo también las mueven).
-    InicioDeslizable(
-        e,
-        // Cualquier toque en esta pantalla vuelve a sacar la barra flotante.
-        Modifier.pointerInput(Unit) {
-            awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); Diptico.mostrarBarra() }
-        },
-        // Sin juego abierto ni ficha fijada, la portada es la de Colección viva (la misma que sin ventanas encima).
-        portada = {
-            if (e.sesion == null && e.fichaFijada == null) { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }
-            else Caratulas(e)
-        },
-        widgets = { PantallaInicio(e) },
-    )
+    // Lo que no tiene vista propia muestra el Inicio de Origami.
+    OrigamiArriba(e, deFondo = true)
 }
 
 /** El inicio con el juego elegido en grande (carátulas). */

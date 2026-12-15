@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 object OrigamiPrueba { @Volatile var activo = false }
 
 /** ¿La app se ve como Origami? (la versión publicada, o las pruebas de Origami). Las ventanas de siempre se visten de papel. */
-fun origamiUI(): Boolean = cl.nikalbazu.diptico.BuildConfig.ORIGAMI || OrigamiPrueba.activo
+fun origamiUI(): Boolean = true
 
 /** Dónde está el foco y qué se ve en ORIGAMI. */
 data class OrigamiVista(
@@ -139,6 +139,7 @@ object Origami {
         }
         val ahora = Diptico.estado.value
         if (ahora.juegoSel == null || ahora.juegosPorClave[ahora.juegoSel] == null) recientes(ahora).firstOrNull()?.let { Diptico.elegirJuego(it.clave) }
+        OrigamiFechas.revisar()
         if (!cargado) {
             cargado = true
             OrigamiEstilo.cargar()
@@ -254,7 +255,14 @@ object Origami {
         saludado = true
         val ultimo = Diptico.ultimoJugado(e)
         saludar()
-        decir(if (ultimo != null) "¡Qué bueno verte de nuevo! ¿Seguimos con ${ultimo.titulo}?" else "¡Hola! Elige un juego y lo abrimos.", 7000)
+        // En una fecha especial, DIPPO saluda con su mensaje (¡Felices Fiestas Patrias!, ¡Feliz Navidad!…).
+        val fiesta = OrigamiFechas.activa
+        decir(when {
+            fiesta != null && ultimo != null -> "${fiesta.tema.mensaje.ifBlank { "¡Hoy es ${fiesta.nombre}!" }} ¿Seguimos con ${ultimo.titulo}?"
+            fiesta != null -> fiesta.tema.mensaje.ifBlank { "¡Hoy es ${fiesta.nombre}!" }
+            ultimo != null -> "¡Qué bueno verte de nuevo! ¿Seguimos con ${ultimo.titulo}?"
+            else -> "¡Hola! Elige un juego y lo abrimos."
+        }, 7000)
     }
     private var saludado = false
 

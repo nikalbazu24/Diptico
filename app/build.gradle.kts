@@ -54,9 +54,8 @@ android {
         versionCode = numero
         versionName = nombrePublicacion.ifEmpty { "$versionBase-beta.$numero" }
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
-        // Desde el 14 dic 2026 la app oficial ES Origami: la versión publicada (release) siempre dibuja Origami.
-        // La de depuración sigue con la interfaz de siempre solo para que las pruebas viejas sigan valiendo.
-        buildConfigField("boolean", "ORIGAMI", "$origami")
+        // Desde el 14 dic 2026 la app oficial ES Origami: todas las compilaciones (también la de pruebas) dibujan Origami.
+        buildConfigField("boolean", "ORIGAMI", "true")
         // APARTE = la app experimental que se instala al lado (otro identificador y sus propias versiones alfa).
         buildConfigField("boolean", "APARTE", "$origami")
         manifestPlaceholders["etiqueta"] = "Origami"
