@@ -429,6 +429,12 @@ class OrigamiTest {
         try { fotoSec("origami_60_estudio_fechas", Rol.UNICA, una, 4, OrigamiSecVista(est = 1)) } finally { OrigamiFechas.fijarParaPrueba("auto", null) }
     }
 
+    @Test fun f61_configuracion_inicial() = foto("origami_61_config", Rol.UNICA, una.copy(configurado = false))
+    @Test fun f62_partida_en_curso_una() = foto("origami_62_partida_una", Rol.UNICA,
+        una.copy(sesion = Sesion("gba/1", System.currentTimeMillis() - 1_800_000L, 0, false), extra = una.extra.copy(partidaPausa = System.currentTimeMillis(), partidaSel = 2)))
+    @Config(qualifiers = ABAJO)
+    @Test fun f63_thor_donde_abajo() = foto("origami_63_donde", Rol.INFERIOR, base().copy(donde = "juego", dondeSel = 1))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()

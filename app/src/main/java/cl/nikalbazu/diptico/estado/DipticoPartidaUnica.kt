@@ -15,7 +15,8 @@ val Estado.sinCompanera: Boolean get() = unaPantalla || !dosDisponibles
 val Estado.partidaEnPausa: Boolean get() = sesion != null && extra.partidaPausa > 0L && sinCompanera
 
 /** Botones de la pantalla, en el orden de la cruceta: 0 = Volver al juego y luego las herramientas. */
-val HERRAMIENTAS_PARTIDA = listOf("Pista", "Mi paso", "Guías y trucos", "Mapa", "Hablar con DIPPO", "Ficha del juego")
+// La conversación con DIPPO (Pista y Hablar) se quitó en Origami: quedan las herramientas que funcionan sin ella.
+val HERRAMIENTAS_PARTIDA = listOf("Mi paso", "Guías y trucos", "Mapa", "Ficha del juego")
 
 fun Diptico.pausarPartidaUnica() {
     actualizar { if (it.extra.partidaPausa > 0L) it else it.copy(panel = Panel.NINGUNO, extra = it.extra.copy(partidaPausa = System.currentTimeMillis(), partidaSel = 0)) }
@@ -47,11 +48,9 @@ fun Diptico.usarPartidaUnica(i: Int = estado.value.extra.partidaSel) {
     val s = estado.value.sesion ?: return
     when (i) {
         0 -> volverAlJuegoUnica()
-        1 -> { prepararAyuda(); ejecutarAccion(AccionChat("bisa_pista", s.clave, "")) }
-        2 -> abrirPaso()
-        3 -> abrirFichaDe(s.clave, 2)
-        4 -> abrirMapa(s.clave)
-        5 -> prepararAyuda()
+        1 -> abrirPaso()
+        2 -> abrirFichaDe(s.clave, 2)
+        3 -> abrirMapa(s.clave)
         else -> abrirFichaDe(s.clave, 0)
     }
 }

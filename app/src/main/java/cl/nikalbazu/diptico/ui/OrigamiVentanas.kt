@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -571,6 +574,143 @@ fun ContinuacionOrigami(e: Estado) {
                 OT("Toca para seguir jugando", 24f, color = Color(0xFFBFB5A7), fam = "texto", modifier = Modifier.padding(top = esc.d(34)))
             }
             MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
+        }
+    }
+}
+
+// ———————————————————————————— ¿Dónde lo abro? (mantener A) ————————————————————————————
+
+/** Elegir en qué pantalla se abre un juego o una app: tres hojas grandes (arriba, abajo y más opciones). */
+@Composable
+fun DondeOrigami(e: Estado) {
+    val d = e.donde ?: return
+    val esJuego = d == "juego"
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val nombre = if (esJuego) e.seleccionado?.titulo ?: "" else e.apps.firstOrNull { it.paquete == d.removePrefix("app:") }?.nombre
+        ?: cl.nikalbazu.diptico.emu.Lanzador.nombreApp(ctx, d.removePrefix("app:")) ?: ""
+    Box(Modifier.fillMaxSize().background(Color(0x99101113)).clickable(interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource(), indication = null) { Diptico.cerrarDonde() }) {
+        LienzoBoceto(1400f, 1080f) {
+            val esc = LocalEscala.current
+            Column(
+                Modifier.align(Alignment.Center).width(esc.d(1160))
+                    .graphicsLayer { shadowElevation = 40f * esc.factor * density; shape = formaHoja(.008f); clip = true }
+                    .background(OrigamiColor.porcelana).sinCerrar().padding(horizontal = esc.d(56), vertical = esc.d(48)),
+            ) {
+                CabeceraHoja("¿Dónde lo abro?", nombre.ifBlank { "Tu juego" })
+                Row(Modifier.padding(top = esc.d(30)), horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
+                    val hojas = listOf(
+                        Triple("M5 6h26v16H5zM12 28h12", "Arriba", "La pantalla grande, la de siempre para jugar."),
+                        Triple("M8 8h20v20H8zM14 32h8", "Abajo", "Para apps, guías o videos mientras arriba sigues con otra cosa."),
+                        Triple(if (esJuego) "M6 10h24M6 18h24M6 26h24" else "M18 4l4.3 8.9 9.7 1.3-7 6.8 1.7 9.6L18 26l-8.7 4.6 1.7-9.6-7-6.8 9.7-1.3z",
+                            if (esJuego) "Más opciones" else "Fijar", if (esJuego) "Ficha, favoritos, emulador e imágenes." else "Las fijadas aparecen primero."),
+                    )
+                    hojas.forEachIndexed { i, (ic, t, s) ->
+                        val foco = e.dondeSel == i
+                        Column(
+                            Modifier.weight(1f).height(esc.d(250))
+                                .graphicsLayer { translationY = if (foco) -6f * esc.factor * density else 0f; shadowElevation = (if (foco) 14f else 4f) * esc.factor * density; shape = formaHoja(.02f); clip = true }
+                                .background(if (foco) OrigamiColor.naranja else Superficie).clickable { Diptico.confirmarDonde(i) }.padding(esc.d(26)),
+                        ) {
+                            IconoOrigami(ic, 54f, if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta)
+                            Spacer(Modifier.weight(1f))
+                            OT(t, 32f, color = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.Bold)
+                            OT(s, 19f, color = if (foco) Color(0xFF2A160A) else TintaSuave, fam = "texto", lineas = 2, modifier = Modifier.padding(top = esc.d(6)))
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = esc.d(28)).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (esJuego) Row(Modifier.clickable { Diptico.alternarRecordarDonde() }, verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(esc.d(36)).background(if (e.dondeRecordar) OrigamiColor.naranja else Color.Transparent)
+                            .border(esc.d(3), if (e.dondeRecordar) OrigamiColor.naranja else TintaSuave), contentAlignment = Alignment.Center) {
+                            if (e.dondeRecordar) OT("✓", 24f, color = Color(0xFF1A0F08), peso = FontWeight.Bold, traducir = false)
+                        }
+                        OT("Recordar para este juego", 24f, color = OrigamiColor.tinta, fam = "texto", modifier = Modifier.padding(start = esc.d(14)))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    GuiaHoja(listOfNotNull("← →" to "Elegir", "A" to "Abrir", if (esJuego) "Y" to "Recordar" else null, "B" to "Cancelar"))
+                }
+            }
+        }
+    }
+}
+
+// ———————————————————————————— Partida en curso (una pantalla) ————————————————————————————
+
+/** Volviste a Origami con un juego abierto (consola de una pantalla): volver al juego, tu paso y las herramientas. */
+@Composable
+fun PartidaOrigami(e: Estado) {
+    val s = e.sesion ?: return
+    val juego = e.juegosPorClave[s.clave]
+    val c = juego?.let { Consolas.porId(it.consolaId) }
+    var ahora by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { ahora = System.currentTimeMillis(); kotlinx.coroutines.delay(30_000) } }
+    val hasta = if (e.extra.partidaPausa > 0L) e.extra.partidaPausa else ahora
+    val min = ((hasta - s.inicio) / 60_000).toInt().coerceAtLeast(0)
+    val sel = e.extra.partidaSel
+    val paso = e.datos[s.clave]?.paso.orEmpty()
+    LienzoBoceto(1920f, 1080f, Modifier.testTag("partida-en-curso"), fondo = OrigamiColor.grafito) {
+        val esc = LocalEscala.current
+        FondoOrigami(Modifier.fillMaxSize())
+        MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
+        Row(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(46), y = esc.d(20)), verticalAlignment = Alignment.CenterVertically) { EstadoSistemaOrigami() }
+        Row(Modifier.offset(esc.d(56), esc.d(120)).width(esc.d(1808)).height(esc.d(800)), horizontalArrangement = Arrangement.spacedBy(esc.d(30))) {
+            // Volver al juego: el escenario de papel en grande.
+            Box(
+                Modifier.weight(1.15f).fillMaxHeight()
+                    .graphicsLayer { shadowElevation = 20f * esc.factor * density; shape = formaHoja(.01f); clip = true }
+                    .then(if (sel == 0) Modifier.border(esc.d(6), OrigamiColor.naranja, formaHoja(.01f)) else Modifier)
+                    .clickable { Diptico.volverAlJuegoUnica() }.testTag("partida-volver"),
+            ) {
+                if (juego != null) EscenaOrigami(juego, paletaOrigami(juego), Modifier.fillMaxSize(), figuraX = .7f, figuraAncho = .5f)
+                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(.3f to Color.Transparent, 1f to Color(0xEE111416))))
+                Column(Modifier.align(Alignment.BottomStart).padding(esc.d(44))) {
+                    RotuloOrigami("Partida en curso")
+                    OTItalica((juego?.titulo ?: "Tu juego").uppercase(), 64f, lineas = 2, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(14)))
+                    OT(listOfNotNull(c?.bonito, if (min > 0) "$min min jugando" else "recién empiezas").joinToString(" · "), 24f, color = Color(0xFFD6CCBD), fam = "mono",
+                        traducir = false, modifier = Modifier.padding(top = esc.d(10)))
+                    Row(
+                        Modifier.padding(top = esc.d(26)).height(esc.d(70)).graphicsLayer { shape = androidx.compose.foundation.shape.CircleShape; clip = true }
+                            .background(OrigamiColor.porcelana).padding(horizontal = esc.d(40)),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconoOrigami("jugar", 28f, OrigamiColor.naranja)
+                        OT("Volver al juego", 30f, color = OrigamiColor.naranja, peso = FontWeight.Bold, modifier = Modifier.padding(start = esc.d(16)))
+                    }
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(20))) {
+                // Tu paso, en una hoja.
+                Column(
+                    Modifier.fillMaxWidth().graphicsLayer { shape = formaHoja(.01f); clip = true }.background(OrigamiColor.porcelana).padding(esc.d(30)),
+                ) {
+                    OT("TU PRÓXIMO PASO", 17f, color = TintaSuave, fam = "mono", espaciado = 2.5f)
+                    OT(paso.ifBlank { "Aún no anotas dónde vas. Usa «Mi paso» para dejarlo escrito." }, 28f, color = OrigamiColor.tinta,
+                        peso = if (paso.isBlank()) FontWeight.Medium else FontWeight.Bold, fam = "texto", lineas = 3, traducir = paso.isBlank(), modifier = Modifier.padding(top = esc.d(8)))
+                }
+                HERRAMIENTAS_PARTIDA.chunked(2).forEachIndexed { f, fila ->
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(20))) {
+                        fila.forEachIndexed { k, t ->
+                            val i = 1 + f * 2 + k
+                            val foco = sel == i
+                            Box(
+                                Modifier.weight(1f).fillMaxHeight()
+                                    .graphicsLayer { translationY = if (foco) -5f * esc.factor * density else 0f; shadowElevation = (if (foco) 14f else 4f) * esc.factor * density; shape = formaHoja(.02f); clip = true }
+                                    .background(if (foco) OrigamiColor.naranja else Superficie).clickable { Diptico.usarPartidaUnica(i) }.padding(esc.d(26)),
+                                contentAlignment = Alignment.BottomStart,
+                            ) { OT(t, 30f, color = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.Bold) }
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.align(Alignment.BottomStart).padding(start = esc.d(56), end = esc.d(46), bottom = esc.d(40)).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.height(esc.d(60)).graphicsLayer { shape = androidx.compose.foundation.shape.CircleShape; clip = true }.border(esc.d(2), Color(0x66F1E7D8), androidx.compose.foundation.shape.CircleShape)
+                    .clickable { Diptico.terminarPartidaUnica() }.padding(horizontal = esc.d(32)).testTag("partida-terminar"),
+                contentAlignment = Alignment.Center,
+            ) { OT("Terminar partida", 24f, peso = FontWeight.SemiBold) }
+            Spacer(Modifier.weight(1f))
+            GuiaOrigami(listOf("A" to "Usar", "B" to "Volver al juego", "Select" to "Terminar"))
         }
     }
 }
