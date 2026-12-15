@@ -410,7 +410,7 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f54_thor_apps_abajo() = foto("origami_54_thor_apps_abajo", Rol.INFERIOR, base().copy(panel = Panel.APPS))
     @Config(qualifiers = ABAJO)
-    @Test fun f55_thor_teclado_abajo() = foto("origami_55_thor_teclado_abajo", Rol.INFERIOR, base().copy(panel = Panel.PASO, conTeclado = true, borrador = "Volver al puente"))
+    @Test fun f55_thor_teclado_abajo() = foto("origami_55_thor_teclado_abajo", Rol.INFERIOR, base().copy(panel = Panel.PASO, borrador = "Volver al puente"))
 
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
