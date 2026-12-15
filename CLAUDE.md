@@ -103,6 +103,9 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   primera en main fue **Origami 3.0.0** (etiqueta `v3.0.0`, más un puente `v2.0.1-beta.N` con el mismo APK para las copias
   2.x); luego `3.0.1-beta.N`. El actualizador acepta `2.0.N-beta.N` y `3.0.N-beta.N`. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
 - Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
+- 3.0.7 (15 dic): en la Thor (`LocalThorArriba`) arriba no se repite lo que está abajo: sin barra de vistas/filtros ni
+  «‹ Universos/Colecciones», sin botones de la ficha, y Estudio/Sistema sin riel (escenario centrado). El foco del mando en esas
+  barras se marca abajo (`FichasCompa(enfocada)`, `RejillaToques(foco)`).
 - 3.0.6 (15 dic): Y corto = editor del juego (mantener Y = menú DIPPO; mantener Start = perfil). Sin botón «Editar juego»
   arriba. Editor: pasos 1·2·3 y galería de tus fuentes (`EditorJuego.buscarGaleria/usarDeGaleria`, `Diptico.candidatosEditor`,
   zona "galeria"). Fiestas: `OrigamiFechas.fondo()` cambia `OrigamiEstilo.colorFondo` (Navidad azul); nieve suave; cinta al
