@@ -445,3 +445,7 @@ class OrigamiTest {
         foto("origami_28_intro_arriba", Rol.SUPERIOR)
     }
 }
+
+/** Las pantallas de la AYN Thor para las fotos (arriba 6", abajo 3,92"). */
+const val ARRIBA = "w731dp-h411dp-land-420dpi"
+const val ABAJO = "w472dp-h411dp-land-420dpi"
