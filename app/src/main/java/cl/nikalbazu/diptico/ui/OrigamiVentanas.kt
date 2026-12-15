@@ -696,8 +696,12 @@ fun PartidaOrigami(e: Estado) {
                                 Modifier.weight(1f).fillMaxHeight()
                                     .graphicsLayer { translationY = if (foco) -5f * esc.factor * density else 0f; shadowElevation = (if (foco) 14f else 4f) * esc.factor * density; shape = formaHoja(.02f); clip = true }
                                     .background(if (foco) OrigamiColor.naranja else Superficie).clickable { Diptico.usarPartidaUnica(i) }.padding(esc.d(26)),
-                                contentAlignment = Alignment.BottomStart,
-                            ) { OT(t, 30f, color = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.Bold) }
+                            ) {
+                                val ic = when (t) { "Mi paso" -> "M26 5l5 5-15 15-6 1 1-6z"; "Mapa" -> "M18 32s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17zM18 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"
+                                    "Guías y trucos" -> "M6 6h10a4 4 0 0 1 4 4v20a3 3 0 0 0-3-3H6zM30 6H20a4 4 0 0 0-4 4v20a3 3 0 0 1 3-3h11z"; else -> "ficha" }
+                                IconoOrigami(ic, 46f, if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta, Modifier.align(Alignment.TopStart))
+                                OT(t, 30f, color = if (foco) Color(0xFF1A0F08) else OrigamiColor.tinta, peso = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomStart))
+                            }
                         }
                     }
                 }
@@ -710,7 +714,7 @@ fun PartidaOrigami(e: Estado) {
                 contentAlignment = Alignment.Center,
             ) { OT("Terminar partida", 24f, peso = FontWeight.SemiBold) }
             Spacer(Modifier.weight(1f))
-            GuiaOrigami(listOf("A" to "Usar", "B" to "Volver al juego", "Select" to "Terminar"))
+            GuiaOrigami(listOf("A" to "Usar", "B" to "Volver al juego"))
         }
     }
 }

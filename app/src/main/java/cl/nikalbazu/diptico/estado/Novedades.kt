@@ -11,7 +11,7 @@ object Novedades {
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
     const val ID = "origami-3.0.2-96"
-    const val NOMBRE = "3.0.2 · Introducción nueva"
+    const val NOMBRE = "3.0.2 · Origami completo"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -680,7 +680,10 @@ object Novedades {
             Pagina("Ventanas de papel", "Buscar, Mi paso, Tu año, tu perfil, tus apps, la guía de botones y las imágenes del juego ahora se abren como hojas de Origami, con el Inicio desenfocado detrás. Start abre Sistema.", Icono.CHISPA, 0xFFFF5722, "Origami"),
         )),
         Version(ID, NOMBRE, listOf(
-            Pagina("Introducción nueva", "Al abrir Origami ya no sale la animación de antes: ahora ves la introducción nueva, con las hojas de papel que se pliegan hasta formar el logo.", Icono.CHISPA, 0xFFFF5722, "Origami"),
+            Pagina("Lo que se lee, arriba", "En la Thor, el juego con sus botones y recientes, Buscar, tus apps, Mi paso, las preguntas y las ventanas de DIPPO y del perfil se abren en la pantalla grande. Abajo quedan las pestañas, los atajos y el teclado.", Icono.PANTALLAS, 0xFFFF5722, "Dos pantallas"),
+            Pagina("Todo de papel y más grande", "Buscar, tus apps, Mi paso, ¿Dónde quedaste?, la carga de un juego, la retoma, las preguntas y los avisos se rehicieron en papel, con letras más grandes.", Icono.CHISPA, 0xFFFF5722, "Origami"),
+            Pagina("Fechas especiales", "Fiestas Patrias, Navidad, Halloween y más de 40 fechas: ese día cambian los colores, cae papel picado y DIPPO te saluda. Se cambia en Estudio › Fechas especiales.", Icono.MUNDO, 0xFFE63946, "Estudio"),
+            Pagina("Sonidos de papel", "Moverte, elegir y abrir un juego ahora suenan a papel que se pliega.", Icono.MUSICA, 0xFFFF5722, "Sonidos"),
         )),
     )
 

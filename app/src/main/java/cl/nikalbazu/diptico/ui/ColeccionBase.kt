@@ -69,13 +69,25 @@ data class ColoresColeccion(
 
 val LocalColeccion = staticCompositionLocalOf {
     ColoresColeccion(
-        Color(0xFF07080F), Color(0xFF0B0C16), Color(0x8C121424), Color(0x99121424), Color(0x1FFFFFFF),
-        Color(0xFFF4F3FA), Color(0xFFB9BBD6), Color(0xFF8E90AE), Color(0xFFF4F3FA), Color(0xFF12131F), Color(0xFF6B8CFF), 1f,
+        Color(0xFF191B1D), Color(0xFF252729), Color(0xB3252729), Color(0xE6252729), Color(0x26F1E7D8),
+        Color(0xFFF4EEE4), Color(0xFFD6CCBD), Color(0xFFA39A8C), Color(0xFFFF5722), Color(0xFF1A0F08), Color(0xFFFF5722), 0.3f,
     )
 }
 
 @Composable
-fun coloresColeccion(): ColoresColeccion {
+fun coloresColeccion(): ColoresColeccion = origamiColeccion()
+
+/** Los colores de Origami para las pantallas armadas con piezas de Colección (configuración inicial, opciones de consola…). */
+@Composable
+fun origamiColeccion(): ColoresColeccion = ColoresColeccion(
+    fondo = OrigamiColor.grafito, fondo2 = OrigamiColor.carbon,
+    vidrio = Color(0xB3252729), vidrioFuerte = Color(0xE6252729), borde = Color(0x26F1E7D8),
+    texto = Color(0xFFF4EEE4), sub = Color(0xFFD6CCBD), tenue = Color(0xFFA39A8C),
+    elegido = OrigamiColor.naranja, enElegido = Color(0xFF1A0F08), acento = OrigamiColor.naranja, radio = 0.3f,
+)
+
+@Composable
+private fun coloresColeccionDeAntes(): ColoresColeccion {
     val p = LocalPaleta.current
     val tema = Estilo.tema
     val radio = when (tema.forma) { "pixel", "recorte" -> 0.25f; "recta" -> 0.4f; "burbuja" -> 1.3f; "neon" -> 0.8f; else -> 1f }

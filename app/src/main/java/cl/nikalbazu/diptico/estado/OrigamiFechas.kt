@@ -56,7 +56,7 @@ object OrigamiFechas {
      * De sus tres colores se toma el primero que no sea ni muy oscuro ni casi blanco; si ninguno sirve, se aclara el primero.
      */
     fun acento(f: Fiesta): Long {
-        val c = colores(f).firstOrNull { it.luminance() in .22f..0.8f } ?: lerp(colores(f)[0], Color.White, .35f)
+        val c = colores(f).firstOrNull { it.luminance() in .12f..0.85f } ?: lerp(colores(f)[0], Color.White, .3f)
         return c.toArgb().toLong() and 0xFFFFFFFFL
     }
 
