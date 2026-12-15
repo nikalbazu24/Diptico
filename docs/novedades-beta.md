@@ -1,6 +1,6 @@
-# Origami 3.0.4 — Compañera mientras juegas
+# Origami 3.0.4 — Compañera, grabar y editar
 
-La pantalla de abajo atenuada, mientras juegas en la Thor, ahora acompaña mejor. Además, ya puedes grabar tu juego.
+La pantalla de abajo atenuada, mientras juegas en la Thor, ahora acompaña mejor. Además, ya puedes grabar tu juego, y volvió el editor de cada juego.
 
 **Cambiado**
 - **Pantalla atenuada mientras juegas:** muestra el **logo del juego** en grande al centro (si el juego no tiene logo, su nombre en letras grandes). La **hora** y el tiempo de partida ahora van en chico. Debajo siguen las rápidas oscuras, que funcionan igual que antes.
@@ -14,6 +14,19 @@ La pantalla de abajo atenuada, mientras juegas en la Thor, ahora acompaña mejor
   - Al detener, el video se guarda en **Películas › Origami**, con el nombre del juego y la fecha.
   - Si el emulador no deja capturar su sonido, el video se guarda sin sonido (y te avisa al empezar).
 
+- **Editor del juego (volvió):** una ventana de papel para cambiar todo lo de un juego, con una vista previa en vivo de cómo queda (imagen grande con el logo, portada y logo):
+  - Nombre, portada, imagen grande y logo (desde la tienda de imágenes o desde tus archivos).
+  - Encuadrar la portada y encuadrar la imagen grande.
+  - Emulador de este juego (cámbialo con ◀ ▶) y música del juego.
+  - Estudio de Cajas, favorito, buscar todo automático y volver a lo original.
+  - Se abre con **Editar** en la ficha del juego, con el botón **Editar** de la pantalla de abajo (al lado de Continuar), en el menú del juego («Editar el juego») y, mientras juegas, en **Más › Editar juego**.
+
+**Corregido**
+- El botón «Imágenes» de la ficha y la opción «Imágenes y emulador» no abrían nada (volvían a la misma ficha). Ahora abren el editor del juego.
+
+**Quitado**
+- «Imagen en el inicio» del editor del juego, porque en Origami no cambiaba nada.
+
 **Qué probar en la Thor**
 1. Abre un juego con logo y espera a que la pantalla de abajo se oscurezca: debe verse el logo grande al centro, con la hora y el tiempo de partida en chico.
 2. Prueba lo mismo con un juego sin logo: debe salir su nombre en letras grandes.
@@ -21,6 +34,8 @@ La pantalla de abajo atenuada, mientras juegas en la Thor, ahora acompaña mejor
 4. Toca «Grabar», acepta los permisos y juega un minuto. Revisa el punto rojo y el tiempo, y luego toca «Detener».
 5. Abre la galería o la carpeta Películas › Origami: revisa que el video tenga imagen y sonido.
 6. Repite con otro emulador (por ejemplo, de PS2 o de Switch): si sale sin sonido, cuéntame cuál era.
+7. Sin jugar, toca **Editar** abajo: el editor se abre arriba. Cambia el nombre, la portada y el logo. Revisa que la vista previa cambie al tiro y que al volver con B quedes en el mismo lugar.
+8. En el editor, elige «Emulador de este juego» y cámbialo con ◀ ▶.
 
 ---
 

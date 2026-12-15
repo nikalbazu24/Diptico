@@ -11,7 +11,7 @@ object Novedades {
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
     const val ID = "origami-3.0.4-98"
-    const val NOMBRE = "3.0.4 · Compañera mientras juegas"
+    const val NOMBRE = "3.0.4 · Compañera, grabar y editar"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -692,6 +692,7 @@ object Novedades {
         Version(ID, NOMBRE, listOf(
             Pagina("El juego, de reojo", "Mientras juegas, la pantalla de abajo atenuada muestra el logo del juego en grande (o su nombre si no tiene logo), la hora y el tiempo de partida en chico, y tus cinco rápidas.", Icono.PANTALLAS, 0xFFFF5722, "En partida"),
             Pagina("Un toque y se enciende", "Al tocar la pantalla de abajo se enciende con su brillo normal, y no se vuelve a oscurecer mientras tengas algo abierto.", Icono.CHISPA, 0xFFFF5722, "Toca"),
+            Pagina("Edita cada juego", "Volvió el editor del juego: nombre, portada, imagen grande, logo, encuadres, emulador, música y caja, con una vista previa en vivo. Ábrelo con «Editar» en la ficha, en la pantalla de abajo o en el menú del juego.", Icono.LAPIZ, 0xFFFF5722, "Editar"),
             Pagina("Graba tu juego", "Nueva rápida «Grabar»: graba la pantalla de arriba con el sonido del juego. Tócala otra vez para detener; el video queda en Películas › Origami.", Icono.JUGAR, 0xFFE5483B, "Grabar"),
         )),
     )

@@ -894,7 +894,8 @@ object Teclas {
                     val d = if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
                     when (e.panel) {
                         Panel.CENTRO -> Diptico.moverCentro(d, 0)
-                        Panel.FICHA -> if (ev.repeatCount == 0) Diptico.cambiarPestanaFicha(d)
+                        Panel.FICHA -> if (e.extra.editorJuego) { if (ev.repeatCount == 0) Diptico.ladoEditorJuego(d) }
+                            else if (ev.repeatCount == 0) Diptico.cambiarPestanaFicha(d)
                         Panel.RAPIDO -> Diptico.moverRapido(d, 0)
                         Panel.EDITAR_CONSOLA -> Diptico.ladoEditarConsola(d)
                         Panel.WIDGET -> if (ev.repeatCount == 0 || ev.repeatCount % 3 == 0) Diptico.ladoWidget(d)

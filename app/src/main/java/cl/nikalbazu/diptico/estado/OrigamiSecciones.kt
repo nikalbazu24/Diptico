@@ -325,7 +325,7 @@ object OrigamiSec {
 
     fun cerrarFicha() { if (_vista.value.ficha != null) { Sonidos.atras(); cambiar { it.copy(ficha = null) } } }
 
-    val BOTONES_FICHA = listOf("Jugar", "Favorito", "Colección", "Imágenes")
+    val BOTONES_FICHA = listOf("Jugar", "Favorito", "Colección", "Editar")
 
     fun usarBotonFicha(i: Int) {
         val c = _vista.value.ficha ?: return
@@ -333,7 +333,8 @@ object OrigamiSec {
             0 -> jugar(c)
             1 -> Diptico.alternarFavorito(c)
             2 -> { objetivo = c; Origami.abrirMenu("coleccion") }
-            3 -> { cerrarFicha(); Diptico.abrirFichaDe(c, 3) }
+            // El editor se abre encima de la ficha: al cerrarlo, la ficha sigue ahí.
+            3 -> Diptico.abrirEditorJuego(c)
         }
     }
 

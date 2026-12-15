@@ -405,7 +405,7 @@ object Origami {
         val l = mutableListOf(
             OpcionOrigami("Ver la ficha del juego") { cerrarMenu(); OrigamiSec.abrirFicha(j.clave) },
             OpcionOrigami("Favorito", if (fav) "sí" else "no") { Diptico.alternarFavorito(j.clave) },
-            OpcionOrigami("Imágenes y emulador", "ficha") { cerrarMenu(); Diptico.abrirFichaDe(j.clave, 3) },
+            OpcionOrigami("Editar el juego", "nombre e imágenes") { cerrarMenu(); Diptico.abrirEditorJuego(j.clave) },
             OpcionOrigami("Agregar a una colección") { OrigamiSec.objetivo = j.clave; cambiar { it.copy(menu = "coleccion", menuIndice = 0) } },
             OpcionOrigami("Ver la introducción") { cerrarMenu(); OrigamiIntro.abrir() },
         )
@@ -445,7 +445,7 @@ object Origami {
         when (i) {
             0 -> Diptico.alternarFavorito(j.clave)
             1 -> OrigamiSec.abrirFicha(j.clave)
-            2 -> Diptico.abrirFichaDe(j.clave, 3)
+            2 -> Diptico.abrirEditorJuego(j.clave)
             3 -> Diptico.abrirBuscar()
         }
     }

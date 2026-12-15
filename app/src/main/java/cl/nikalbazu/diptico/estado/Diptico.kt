@@ -2139,7 +2139,8 @@ object Diptico {
             }
             Panel.WIDGET -> opcionesWidget(e).getOrNull(e.indice)?.takeIf { !it.apagada }?.accion?.invoke()
             Panel.PORTS -> e.apps.getOrNull(e.indice)?.let { alternarPort(it.paquete) }
-            Panel.FICHA -> if (e.pestanaFicha >= 2) opcionesFicha().getOrNull(e.indice)?.accion?.invoke()
+            Panel.FICHA -> if (e.extra.editorJuego) usarOpcionEditor(e.indice)
+                else if (e.pestanaFicha >= 2) opcionesFicha().getOrNull(e.indice)?.accion?.invoke()
             Panel.BUSCAR -> e.visibles.getOrNull(e.indice)?.let { j ->
                 actualizar { it.copy(juegoSel = j.clave, panel = Panel.NINGUNO, enSistemas = false,
                     inicio = if (it.unaPantalla) "heroe" else it.inicio) }
@@ -2570,6 +2571,7 @@ object Diptico {
         val misma = e.fichaDe == j.clave
         actualizar {
             it.copy(
+                extra = it.extra.copy(editorJuego = false),
                 panel = Panel.FICHA, pestanaFicha = if (misma) it.pestanaFicha else 0, indice = 0, fichaDe = j.clave,
                 ficha = if (misma) it.ficha else null,
                 fichaImagenes = if (misma) it.fichaImagenes else emptyList(),
@@ -2600,6 +2602,7 @@ object Diptico {
     }
 
     fun cambiarPestanaFicha(delta: Int) {
+        if (estado.value.extra.editorJuego) return
         actualizar { it.copy(pestanaFicha = (it.pestanaFicha + delta).mod(PESTANAS_FICHA.size), indice = 0) }
         if (estado.value.pestanaFicha == 4) cargarLogros()
     }
@@ -2834,22 +2837,19 @@ object Diptico {
                 e.ficha?.enlace?.let { url -> add(Opcion("Artículo completo en Wikipedia", icono = Icono.WEB, ayuda = "Abre el artículo de Wikipedia de este juego en el navegador.") { abrirWeb(url) }) }
             }
             3 -> listOfNotNull(
-                // Lo primero: cómo se llama y cómo se ve. Después, la vitrina. Las cajas viven en el Estudio de Cajas.
-                Opcion("Nombre", d.titulo ?: j.titulo, Icono.TITULO, ayuda = "El nombre que se muestra en el estante y arriba. El archivo no se cambia.") { abrirTexto("titulo", d.titulo ?: j.titulo) }.copy(grupo = "Lo primero"),
-                Opcion("Portada", if (d.portada != null) "Propia ✓" else "Elegir en la tienda", Icono.PORTADA, ayuda = "Elige otra portada en la tienda de imágenes (comunidad, ScreenScraper, SteamGridDB…) o desde tus archivos.") { buscarCandidatos("portada") }.copy(grupo = "Lo primero"),
-                Opcion("Imagen grande (hero)", if (d.arte != null) "Propia ✓" else "Elegir en la tienda", Icono.PORTADA, ayuda = "La imagen grande que se ve de fondo en la pantalla de arriba.") { buscarCandidatos("arte") }.copy(grupo = "Lo primero"),
-                Opcion("Logo", if (d.logo != null) "Propio ✓" else "Elegir en la tienda", Icono.ESTRELLA, ayuda = "El logo que aparece sobre la imagen grande en vez del título escrito.") { buscarCandidatos("logo") }.copy(grupo = "Lo primero"),
-                Opcion("Música del juego", if (d.musica != null) "Elegida ✓" else "Elegir canción", Icono.MUSICA, ayuda = "Una canción que suena en el estante cuando este juego está elegido.") { pedirArchivoPara("musica", "audio/*") }.copy(grupo = "Lo primero"),
+                // Editor del juego (Origami): cómo se llama y cómo se ve, después cómo se juega, y al final la vitrina.
+                Opcion("Nombre", d.titulo ?: j.titulo, Icono.TITULO, ayuda = "El nombre que se muestra en Origami. El archivo del juego no se cambia.") { abrirTexto("titulo", d.titulo ?: j.titulo) }.copy(grupo = "Nombre e imágenes"),
+                Opcion("Portada", if (d.portada != null) "Propia ✓" else "Elegir", Icono.PORTADA, ayuda = "La carátula del juego. Elígela en la tienda de imágenes (comunidad, ScreenScraper, SteamGridDB…) o desde tus archivos.") { buscarCandidatos("portada") }.copy(grupo = "Nombre e imágenes"),
+                Opcion("Imagen grande", if (d.arte != null) "Propia ✓" else "Elegir", Icono.PORTADA, ayuda = "La imagen ancha que se ve de fondo en el Inicio y en la ficha.") { buscarCandidatos("arte") }.copy(grupo = "Nombre e imágenes"),
+                Opcion("Logo", if (d.logo != null) "Propio ✓" else "Elegir", Icono.ESTRELLA, ayuda = "El logo que aparece sobre la imagen grande y en la pantalla de abajo mientras juegas, en vez del nombre escrito.") { buscarCandidatos("logo") }.copy(grupo = "Nombre e imágenes"),
+                Opcion("Encuadrar la portada", if (e.encuadres.containsKey("${j.clave}|portada")) "Ajustado ✓" else "Centrada", Icono.PORTADA,
+                    ayuda = "Corre y acerca la portada para que se vea lo importante.") { abrirEncuadre("portada") }.copy(grupo = "Nombre e imágenes"),
+                Opcion("Encuadrar la imagen grande", if (e.encuadres.containsKey("${j.clave}|arte")) "Ajustado ✓" else "Centrada", Icono.PORTADA,
+                    ayuda = "Corre y acerca la imagen grande para que se vea lo importante.") { abrirEncuadre("arte") }.copy(grupo = "Nombre e imágenes"),
                 consola?.takeIf { !it.sinEmulador }?.let {
                     opcionEmuladorJuego(j, it, "Emulador de este juego").copy(grupo = "Juego y emulador")
                 },
-                opcionLista(
-                    "Ajustar encuadre", Icono.PORTADA,
-                    "Primero eliges qué imagen: la portada o la imagen grande. Después la corres y la acercas para que se vea lo importante.",
-                    listOf("portada", "arte"), listOf("Portada", "Imagen grande"),
-                    if (e.encuadres.containsKey("${j.clave}|arte") && !e.encuadres.containsKey("${j.clave}|portada")) "arte" else "portada",
-                    grupo = "La vitrina",
-                ) { abrirEncuadre(it) },
+                Opcion("Música del juego", if (d.musica != null) "Elegida ✓" else "Elegir canción", Icono.MUSICA, ayuda = "Una canción que suena en Origami cuando este juego está elegido.") { pedirArchivoPara("musica", "audio/*") }.copy(grupo = "Juego y emulador"),
                 Opcion("Estudio de Cajas", when {
                     e.extra.caras[j.clave]?.let { it.frente != null && it.reverso != null } == true -> "Caja completa ✓"
                     e.extra.caras[j.clave]?.tiene == true -> "Parte de la caja ✓"
@@ -2857,7 +2857,6 @@ object Diptico {
                 }, Icono.PORTADA,
                     "La caja 3D a tu gusto: caras (frente, lomo, reverso y disco) con su procedencia, forma física, color, material y variantes guardadas. Todo queda en el equipo.",
                     grupo = "La vitrina") { abrirCajaJuego(j.clave) },
-                Opcion("Imagen en el inicio", nombreHeroe(e.heroes[j.clave]), Icono.PORTADA, "Qué imagen se ve en grande en el inicio para este juego.") { ciclarHeroe(j.clave) }.copy(grupo = "Más"),
                 Opcion(if (d.favorito) "Quitar de favoritos" else "Marcar como favorito", icono = Icono.CORAZON, ayuda = "Los favoritos se ven primero con el filtro Favoritos.") { alternarFavorito(j.clave) }.copy(grupo = "Más"),
                 Opcion("Buscar todo automático", icono = Icono.DESCARGA, ayuda = "Busca en internet portada, imagen grande y logo para este juego, de una vez.") { descargarUno(j) }.copy(grupo = "Más"),
                 Opcion("Volver a lo original", "Quita lo personalizado", Icono.BORRAR, ayuda = "Quita el título, las imágenes, la música y los encuadres propios de este juego.") {

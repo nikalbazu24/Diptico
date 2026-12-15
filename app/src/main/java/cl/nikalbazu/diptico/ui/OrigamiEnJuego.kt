@@ -358,6 +358,7 @@ private fun BoxScope.CajonMas(e: Estado, s: Sesion, cerrar: () -> Unit) {
             cerrar(); Diptico.alternarLupaJuego(s.clave, true)
         })
         add(Herramienta("Ficha del juego", "DATOS Y CAPTURAS", "M7 4h22v28H7zM12 12h12M12 18h12M12 24h8") { cerrar(); Diptico.abrirFichaDe(s.clave, 0) })
+        add(Herramienta("Editar juego", "NOMBRE E IMÁGENES", "M26 5l5 5-15 15-6 1 1-6z") { cerrar(); Diptico.abrirEditorJuego(s.clave) })
         add(Herramienta("Guía de botones", "TU MANDO", "M8 12h20a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5zM10 16v6M7 19h6M24 17v.5M27 20v.5") { cerrar(); Diptico.mostrarGuiaBotones() })
         add(Herramienta("Todas las apps", "SE ABREN AQUÍ", "M6 6h9v9H6zM21 6h9v9h-9zM6 21h9v9H6zM21 21h9v9h-9z") { cerrar(); Diptico.abrirApps() })
         add(Herramienta("Apagar esta pantalla", "AHORRA BATERÍA", "M18 4v12M10 9a12 12 0 1 0 16 0") { cerrar(); Diptico.atenuar() })

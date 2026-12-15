@@ -393,6 +393,31 @@ class OrigamiTest {
         try { foto("origami_78_thor_reposo_grabando", Rol.INFERIOR, enJuego(false)) } finally { Grabador.marcar(0L) }
     }
 
+    // ——— editor del juego ———
+    private fun editor(e: Estado) = e.copy(panel = Panel.FICHA, pestanaFicha = 3, fichaDe = "gba/1", indice = 1,
+        extra = e.extra.copy(editorJuego = true))
+
+    @Test fun f79_thor_editor_juego_arriba() = foto("origami_79_thor_editor_arriba", Rol.SUPERIOR, editor(base()))
+    @Config(qualifiers = ABAJO)
+    @Test fun f80_thor_editor_juego_abajo() = foto("origami_80_thor_editor_companera", Rol.INFERIOR, editor(base()))
+    @Test fun f81_una_editor_juego() = foto("origami_81_una_editor", Rol.UNICA, editor(una).copy(indice = 6))
+
+    @Test fun elBotonEditarDeLaFichaAbreElEditorDelJuego() {
+        Diptico.fijarParaPrueba(base())
+        OrigamiSec.abrirFicha("gba/1")
+        OrigamiSec.usarBotonFicha(OrigamiSec.BOTONES_FICHA.indexOf("Editar"))
+        val e = Diptico.estado.value
+        assertEquals(Panel.FICHA, e.panel)
+        assertTrue(e.extra.editorJuego)
+        assertEquals("gba/1", e.fichaDe)
+        val titulos = Diptico.opcionesFicha().map { it.titulo }
+        assertTrue(titulos.containsAll(listOf("Nombre", "Portada", "Imagen grande", "Logo", "Encuadrar la portada", "Música del juego", "Volver a lo original")))
+        // ← → no cambian de pestaña en el editor.
+        Diptico.cambiarPestanaFicha(1)
+        assertEquals(3, Diptico.estado.value.pestanaFicha)
+        OrigamiSec.cerrarFicha()
+    }
+
     @Test fun conAlgoAbiertoLaPantallaDeAbajoNoSeVuelveAApagar() {
         val e = enJuego(true)
         assertFalse(Diptico.usandoAbajo(e))

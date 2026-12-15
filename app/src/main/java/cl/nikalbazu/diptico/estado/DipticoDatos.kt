@@ -362,6 +362,8 @@ data class Descarga(val hechos: Int, val total: Int, val actual: String, val enc
  * se lee igual que antes (e.desplegable, e.vibracion…) gracias a las propiedades de abajo.
  */
 data class EstadoExtra(
+    /** La ficha abierta es el editor del juego de Origami (nombre, imágenes, emulador, música…), no la ficha de antes. */
+    val editorJuego: Boolean = false,
     /** Estilo de las barras de cada pantalla: "solida", "difusa" o "transparente". */
     val estiloBarraArriba: String = "solida",
     val estiloBarraAbajo: String = "solida",

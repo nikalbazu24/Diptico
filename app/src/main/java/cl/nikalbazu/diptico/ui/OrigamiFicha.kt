@@ -287,7 +287,7 @@ private fun HeroTexto(e: Estado, j: Juego, sv: OrigamiSecVista, modifier: Modifi
 private fun BotonesFicha(e: Estado, j: Juego, sv: OrigamiSecVista, modifier: Modifier) {
     val esc = LocalEscala.current
     val fav = e.datos[j.clave]?.favorito == true
-    val textos = listOf(if (Origami.jugado(e, j)) "Continuar" else "Jugar", if (fav) "★ Favorito" else "☆ Favorito", "+ Colección", "Imágenes")
+    val textos = listOf(if (Origami.jugado(e, j)) "Continuar" else "Jugar", if (fav) "★ Favorito" else "☆ Favorito", "+ Colección", "✎ Editar")
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
         textos.forEachIndexed { i, t ->
             val enf = sv.fz == "b" && sv.fi == i

@@ -189,7 +189,7 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             Panel.PASO -> if (!e.conTeclado || LocalThorArriba.current) PasoOrigami(e)
             Panel.CLAVE -> PanelClave(e)
             Panel.PORTS -> PanelPorts(e)
-            Panel.FICHA -> PanelFicha(e)
+            Panel.FICHA -> if (e.extra.editorJuego) EditorJuegoOrigami(e) else PanelFicha(e)
             Panel.ESTADISTICAS -> PanelEstadisticas(e)
             Panel.IMAGENES -> when {
                 !conAyuda && e.candidatoPara == "c_portada" && coleccionVivaActiva(e) -> PreviaIconoCarpetaCV(e)

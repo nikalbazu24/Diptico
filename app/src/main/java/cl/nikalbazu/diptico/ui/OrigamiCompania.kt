@@ -1,6 +1,7 @@
 package cl.nikalbazu.diptico.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,6 +92,8 @@ private fun loAbierto(e: Estado, v: OrigamiVista, sv: OrigamiSecVista): Abierto?
         d != null -> Abierto("Pregunta", d.titulo, "Responde aquí o con A y B.", { Diptico.responderDialogo(false) }, pregunta = true)
         e.quedaste -> Abierto("Terminaste de jugar", "¿Dónde quedaste?", "Elige arriba cómo anotarlo.", { Diptico.cerrarQuedaste() })
         e.donde != null -> Abierto("Abrir", "¿Dónde lo abro?", "Elige arriba la pantalla.", { Diptico.cerrarDonde() })
+        e.panel == Panel.FICHA && e.extra.editorJuego -> Abierto("Editar juego", e.juegosPorClave[e.fichaDe]?.titulo ?: "Editar juego",
+            "Elige qué cambiar con el mando o tocando arriba.", { Diptico.cerrarPanel() })
         e.panel != Panel.NINGUNO -> Abierto("Ventana abierta", nombrePanel(e.panel), "Muévete con el mando o toca arriba.", { Diptico.cerrarPanel() })
         v.menu != null -> Abierto("Menú abierto", when (v.menu) { "dippo" -> "Menú de DIPPO"; "perfil", "perfil_logros" -> "Tu perfil"; else -> "Opciones" },
             "Elige arriba con el mando.", { Origami.cerrarMenu() })
@@ -160,14 +163,25 @@ private fun TarjetaAhora(e: Estado, modifier: Modifier) {
                     peso = if (paso.isBlank()) FontWeight.Medium else FontWeight.SemiBold, fam = "texto", lineas = 2, traducir = paso.isBlank(),
                     modifier = Modifier.padding(top = esc.d(4)))
             }
-            Row(
-                Modifier.height(esc.d(84)).clip(CircleShape).background(OrigamiColor.naranja)
-                    .clickable { if (e.juegoSel != j.clave) Diptico.elegirJuego(j.clave); Diptico.jugar() }.padding(horizontal = esc.d(40)),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconoOrigami("jugar", 32f, Color(0xFF1A0F08))
-                OT(if (Origami.jugado(e, j)) "Continuar" else "Jugar", 32f, color = Color(0xFF1A0F08), peso = FontWeight.Bold,
-                    modifier = Modifier.padding(start = esc.d(16)))
+            Row(horizontalArrangement = Arrangement.spacedBy(esc.d(18)), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.height(esc.d(84)).clip(CircleShape).background(OrigamiColor.naranja)
+                        .clickable { if (e.juegoSel != j.clave) Diptico.elegirJuego(j.clave); Diptico.jugar() }.padding(horizontal = esc.d(40)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconoOrigami("jugar", 32f, Color(0xFF1A0F08))
+                    OT(if (Origami.jugado(e, j)) "Continuar" else "Jugar", 32f, color = Color(0xFF1A0F08), peso = FontWeight.Bold,
+                        modifier = Modifier.padding(start = esc.d(16)))
+                }
+                // El editor del juego (nombre, portada, logo, imágenes, emulador, música…) se abre arriba.
+                Row(
+                    Modifier.height(esc.d(84)).clip(CircleShape).border(esc.d(3), OrigamiColor.tinta, CircleShape)
+                        .clickable { Diptico.abrirEditorJuego(j.clave) }.padding(horizontal = esc.d(34)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconoOrigami("M26 5l5 5-15 15-6 1 1-6z", 28f, OrigamiColor.tinta)
+                    OT("Editar", 30f, color = OrigamiColor.tinta, peso = FontWeight.Bold, modifier = Modifier.padding(start = esc.d(12)))
+                }
             }
         }
     }
