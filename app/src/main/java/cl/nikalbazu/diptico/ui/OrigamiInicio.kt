@@ -247,26 +247,6 @@ fun OrigamiAbajo(e: Estado, deFondo: Boolean = false) {
     }
 }
 
-/** En Universos o Archivo (pantallas de siempre, mientras se rediseñan): una lengüeta para volver al Inicio ORIGAMI. */
-@Composable
-fun OrigamiVolver() {
-    LienzoBoceto(1920f, 1080f) {
-        val esc = LocalEscala.current
-        Row(
-            Modifier.align(Alignment.BottomStart).offset(x = esc.d(40), y = -esc.d(0))
-                .clip(formaHoja(.03f)).background(OrigamiColor.porcelana).clickable { Origami.volverAlInicio() }
-                .padding(horizontal = esc.d(24), vertical = esc.d(14)),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12)),
-        ) {
-            IconoOrigami("volver", 26f)
-            OT("Inicio Origami", 21f, color = OrigamiColor.tinta, peso = FontWeight.Bold, traducir = false)
-            OT("B", 16f, color = Color(0xFF6F6458), fam = "mono", traducir = false)
-        }
-    }
-}
-
-// ———————————————————————————— escenario ————————————————————————————
-
 /** El recorte diagonal del escenario en una pantalla (deja respirar la navegación). */
 @Composable
 private fun formaEscenaUna() = remember {
@@ -437,22 +417,6 @@ private fun EtiquetaVertical(e: Estado, j: Juego, modifier: Modifier) {
         }) { OT(nombre, if (nombre.length > 6) 56f else 74f, color = Color(0xFFF4EEE4), peso = FontWeight.Bold, espaciado = 4f, traducir = false) }
         if (i >= 0) OT("Nº ${(i + 1).toString().padStart(3, '0')} / ${e.visibles.size.toString().padStart(3, '0')}", 19f,
             color = Color(0xFFF4EEE4), peso = FontWeight.Medium, traducir = false, modifier = Modifier.padding(top = esc.d(22)))
-    }
-}
-
-/** En la Thor (arriba): rayitas con el juego elegido entre tus recientes. */
-@Composable
-private fun IndiceRecientes(e: Estado, j: Juego, modifier: Modifier) {
-    val esc = LocalEscala.current
-    val l = Origami.recientes(e)
-    val i = l.indexOfFirst { it.clave == j.clave }
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
-        l.take(8).forEachIndexed { k, _ ->
-            Box(Modifier.size(esc.d(if (k == i) 64 else 34), esc.d(5)).clip(CircleShape)
-                .background(if (k == i) OrigamiColor.naranja else Color(0x59F1E7D8)))
-        }
-        OT("RECIENTES · ${i + 1} DE ${l.size}", 16f, color = Color(0xFFD9CFC1), fam = "mono", espaciado = 2.6f, traducir = false,
-            modifier = Modifier.padding(start = esc.d(14)))
     }
 }
 

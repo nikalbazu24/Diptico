@@ -52,15 +52,3 @@ import cl.nikalbazu.diptico.estado.*
  */
 
 private val Chip = Color(0xFF171B34)
-
-/** Frase de DIPPO cuando no está diciendo otra cosa: tu próximo paso o una invitación a seguir. */
-private fun fraseDippo(e: Estado): String {
-    val j = e.seleccionado ?: return "Elige un juego y te cuento algo de él."
-    val paso = e.datos[j.clave]?.paso.orEmpty()
-    return when {
-        paso.isNotBlank() -> "Tu próximo paso en ${j.titulo}: $paso"
-        (e.datos[j.clave]?.tiempo ?: 0L).toLong() > 0L -> "¿Seguimos con ${j.titulo}?"
-        else -> "¿Probamos ${j.titulo}? Aprieta A y lo abro."
-    }
-}
-

@@ -119,7 +119,6 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 // Mientras juegas: DIPPO se abre en la pantalla libre (la que no tiene el juego).
                 val s = e.sesion
                 val companeraLibre = s != null && !e.unaPantalla && !s.dosPantallas && miPantalla != s.displayId
-                if (companeraLibre && e.panel == Panel.ASISTENTE) PanelAsistente(e)
                 if (companeraLibre && rol == Rol.SUPERIOR && e.panel == Panel.CLAVE &&
                     e.textoPara in setOf("asistente", "bisa_paso")) PanelClave(e)
                 AnimatedVisibility(

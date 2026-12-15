@@ -298,25 +298,7 @@ fun Modifier.sinCerrar(): Modifier = this.clickable(interactionSource = MutableI
 
 @Composable
 fun Aviso(texto: String?, modifier: Modifier, abajo: Float = 70f) {
-    if (cl.nikalbazu.diptico.estado.origamiUI()) { AvisoOrigami(texto, modifier, abajo); return }
-    val esc = LocalEscala.current
-    AnimatedVisibility(
-        visible = texto != null,
-        enter = fadeIn() + slideInVertically { it },
-        exit = fadeOut() + slideOutVertically { it },
-        modifier = modifier.padding(bottom = esc.d(abajo)),
-    ) {
-        Box(
-            Modifier.padding(horizontal = esc.d(20)).clip(RoundedCornerShape(esc.d(16))).background(Tinta.copy(alpha = 0.95f))
-                .padding(horizontal = esc.d(16), vertical = esc.d(11)),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(esc.d(9)).clip(CircleShape).background(Coral))
-                Spacer(Modifier.width(esc.d(10)))
-                Texto(texto ?: "", 14.5f, color = Color.White, familia = Nunito, peso = FontWeight.ExtraBold, lineas = 3)
-            }
-        }
-    }
+    AvisoOrigami(texto, modifier, abajo)
 }
 
 /** Logo, trabajos de fondo, hora y batería. Tocar la hora agranda el reloj. */

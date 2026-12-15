@@ -68,10 +68,6 @@ private fun HoraBateria() {
     }
 }
 
-/** Nuevo diseño (vista Mosaicos) con las dos pantallas: arriba solo la vitrina, sin barras repetidas. */
-/** El diseño nuevo (vitrina arriba, controles abajo) vale para todas las vistas de juegos, no solo los mosaicos. */
-internal fun nuevoDisenoDosPantallas(e: Estado): Boolean = !e.unaPantalla && e.dosDisponibles
-
 /** Mosaicos en una fila (estante) o la vista Xbox (un mosaico grande y el resto en dos filas). */
 internal fun esMosaico(vista: String) = vista == "mosaicos" || vista == "xbox"
 

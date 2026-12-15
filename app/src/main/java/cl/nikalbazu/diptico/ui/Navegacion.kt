@@ -18,21 +18,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import cl.nikalbazu.diptico.estado.*
 
-fun Modifier.pellizcoWidgets(): Modifier = pointerInput(Unit) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        var zoom = 1f; var multiple = false
-        while (true) {
-            val ev = awaitPointerEvent(PointerEventPass.Initial)
-            val dedos = ev.changes.count { it.pressed }
-            if (dedos == 0) break
-            if (dedos >= 2) { multiple = true; zoom *= ev.calculateZoom(); ev.changes.forEach { it.consume() } }
-        }
-        if (multiple && zoom > 1.18f) Diptico.cambiarDensidadWidgets(true)
-        else if (multiple && zoom < .85f) Diptico.cambiarDensidadWidgets(false)
-    }
-}
-
 @Composable
 fun MenuApp(e: Estado) {
     val p = LocalPaleta.current; val esc = LocalEscala.current

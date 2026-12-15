@@ -97,60 +97,6 @@ fun PantallaSuperior(e: Estado) {
     OrigamiArriba(e, deFondo = true)
 }
 
-/** El inicio con el juego elegido en grande (carátulas). */
-@Composable
-private fun Caratulas(e: Estado) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val angosta = esc.angosta
-    val margen = if (angosta) 22f else 32f
-    Box(Modifier.fillMaxSize().background(p.fondo)) {
-        val juego = e.seleccionado
-        if (juego == null) {
-            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Logo(26f)
-                Spacer(Modifier.height(esc.d(14)))
-                Texto(if (e.escaneando) "Buscando tus juegos…" else "No encontré juegos en tu carpeta", 19f, color = p.tenue)
-                if (!e.escaneando) {
-                    Spacer(Modifier.height(esc.d(6)))
-                    Detalle("Abre el menú con Start › Biblioteca para elegirla.", 15f)
-                }
-            }
-            return@Box
-        }
-        Heroe(juego, if (angosta) 1f else 0.86f)
-        Box(
-            Modifier.fillMaxSize().background(
-                if (angosta) Brush.verticalGradient(0f to p.fondo.copy(alpha = 0.35f), 0.45f to p.fondo.copy(alpha = 0.7f), 1f to p.fondo)
-                else Brush.horizontalGradient(0f to p.fondo, 0.26f to p.fondo, 0.74f to Color.Transparent),
-            ),
-        )
-        Box(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(esc.d(180))
-                .background(Brush.verticalGradient(listOf(Color.Transparent, p.fondo))),
-        )
-
-        TramaTema()
-        // Tu foto arriba, junto a la hora (como en la vitrina de cajas).
-        BarraSuperior(Modifier.align(Alignment.TopStart), inicio = margen, trabajos = e.trabajos, perfil = e.sesion == null, extra = { if (e.sesion == null) BotonRecargarJuegos(e) })
-
-        AnimatedContent(
-            targetState = juego,
-            transitionSpec = { (fadeIn(tween(420)) + slideInVertically(tween(420)) { it / 10 }) togetherWith fadeOut(tween(180)) },
-            label = "info",
-            modifier = Modifier.padding(start = esc.d(margen), end = esc.d(margen), top = esc.d(58))
-                .widthIn(max = esc.d(if (angosta) 460f else 400f)),
-        ) { j -> InfoJuego(e, j, if (angosta) 32f else 38f) }
-
-        if (e.sesion != null) {
-            Etiqueta(
-                "Jugando ahora", Coral, 13f,
-                Modifier.align(Alignment.BottomEnd).padding(end = esc.d(margen), bottom = esc.d(34)),
-            )
-        }
-    }
-}
-
 /** El arte del juego, a la derecha (o de fondo en pantallas angostas), con un cruce suave al cambiar. */
 @Composable
 fun Heroe(juego: Juego, ancho: Float) {

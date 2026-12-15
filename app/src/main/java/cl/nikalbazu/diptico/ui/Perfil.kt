@@ -1,6 +1,5 @@
 package cl.nikalbazu.diptico.ui
 
-
 import cl.nikalbazu.diptico.estado.*
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -421,20 +420,3 @@ private fun horas(seg: Long): String = when {
     seg >= 3600 -> "%.1f h".format(java.util.Locale.ROOT, seg / 3600.0)
     else -> "${seg / 60} min"
 }
-
-/** Una vista chica de tu perfil, para el panel de la derecha de los ajustes. */
-@Composable
-internal fun PreviaPerfil(e: Estado) {
-    val esc = LocalEscala.current
-    val pf: Perfil = e.extra.perfil
-    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(pf.color).copy(alpha = 0.3f), Color.Transparent), radius = 700f)), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
-            FotoPerfil(pf, 110f)
-            Texto(e.nombre.ifBlank { "Tu nombre" }, 24f, lineas = 1, traducir = e.nombre.isBlank())
-            if (pf.apodo.isNotBlank()) Detalle("@${pf.apodo}", 14f, lineas = 1)
-            if (pf.nacimientoBonito().isNotBlank()) Detalle(pf.nacimientoBonito(), 13f, lineas = 1)
-        }
-    }
-}
-
-

@@ -343,9 +343,3 @@ fun CaratulaOrigami(j: Juego, modifier: Modifier = Modifier) {
         }
     }
 }
-
-/** Para dibujar rápido un rectángulo de papel con sombra (accesos, bloques). */
-fun DrawScope.hojaConPapel(color: Color, alphaPapel: Float = .5f) {
-    drawRect(color)
-    drawRect(pincelPapel(), alpha = alphaPapel, blendMode = BlendMode.Multiply)
-}

@@ -180,17 +180,13 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
     ) { panel ->
         HojaOrigami(panel in HOJAS_ORIGAMI && cl.nikalbazu.diptico.estado.origamiUI()) {
         when (panel) {
-            // Con dos pantallas, el menú va arriba (la pantalla grande) y aquí la ayuda con su vista previa.
-            // Con las pantallas cambiadas, el menú ocupa esta pantalla entera sobre su propio fondo (sin el inicio asomándose detrás).
-            Panel.MENU -> if (!conAyuda && !menuIntercambiado(e)) AyudaMenu(e)
-                else if (menuIntercambiado(e) && !conAyuda) Box(Modifier.fillMaxSize().background(LocalPaleta.current.fondo2)) { PanelMenu(e, conAyuda = false) }
-                else PanelMenu(e, conAyuda)
+            // Los ajustes viven en Sistema (Origami): el menú de antes ya no se dibuja.
+            Panel.MENU -> Box(Modifier.fillMaxSize())
             Panel.RAPIDO -> VentanaJuego(e)
-            Panel.BUSCAR -> if (cl.nikalbazu.diptico.estado.origamiUI()) BuscarOrigami(e) else PanelBuscar(e)
-            Panel.CENTRO -> Box(Modifier.fillMaxSize())
+            Panel.BUSCAR -> BuscarOrigami(e)
             Panel.CARPETAS -> PanelCarpetas(e)
             // En Origami con una pantalla, el teclado ya muestra el texto: la hoja solo se ve sin teclado.
-            Panel.PASO -> if (!cl.nikalbazu.diptico.estado.origamiUI()) PanelPaso(e) else if (!e.conTeclado) PasoOrigami(e)
+            Panel.PASO -> if (!e.conTeclado) PasoOrigami(e)
             Panel.CLAVE -> PanelClave(e)
             Panel.PORTS -> PanelPorts(e)
             Panel.FICHA -> PanelFicha(e)
@@ -201,8 +197,6 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
                 else -> PanelImagenes(e)
             }
             Panel.ENCUADRE -> PanelEncuadre(e)
-            // Con dos pantallas, el widget abierto se muestra arriba (donde están los widgets).
-            Panel.WIDGET -> if (!conAyuda && !e.intercambiar) Box(Modifier.fillMaxSize()) else PanelWidget(e)
             Panel.GALERIA -> if (!conAyuda && e.galeria == "cajas") VistaGaleria(e) else PanelGaleria(e, conPrevia = conAyuda)
             Panel.ESTUDIO -> PanelEstudio(e)
             Panel.EDITAR_CONSOLA -> when {
@@ -213,9 +207,8 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
                 }
                 else -> ConsolaVivaCV(e)
             }
-            Panel.APPS -> if (cl.nikalbazu.diptico.estado.origamiUI()) AppsOrigami(e) else PanelApps(e)
-            Panel.ASISTENTE -> if (e.sesion == null) PanelAsistente(e) else Box(Modifier.fillMaxSize())
-            Panel.TRABAJOS, Panel.NINGUNO -> Box(Modifier.fillMaxSize())
+            Panel.APPS -> AppsOrigami(e)
+            else -> Box(Modifier.fillMaxSize())
         }
         }
     }
@@ -620,27 +613,6 @@ private fun CampoTexto(valor: String, ejemplo: String, alListo: () -> Unit, nume
             }
         },
     )
-}
-
-@Composable
-private fun PanelPaso(e: Estado) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    Velo {
-        Column(
-            Modifier.width(esc.d(anchoPanel(520f))).clip(RoundedCornerShape(esc.d(24))).background(p.superficie).sinCerrar()
-                .padding(esc.d(18)),
-            verticalArrangement = Arrangement.spacedBy(esc.d(10)),
-        ) {
-            Texto(if (e.pregunta) "¿Dónde quedaste?" else "Tu próximo paso", 21f)
-            Detalle(e.seleccionado?.titulo ?: "", 13.5f, lineas = 1)
-            CampoTexto(e.borrador, "Ej: me falta la llave del jefe del templo", { Diptico.guardarPaso() }, alto = 76f)
-            Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
-                BotonGrande("B · Cancelar", p.fondo2, p.tinta, Modifier.weight(1f)) { Diptico.cerrarPanel() }
-                BotonGrande("Guardar", Uva, Color.White, Modifier.weight(1.4f)) { Diptico.guardarPaso() }
-            }
-        }
-    }
 }
 
 /** Marcar qué apps instaladas son ports: aparecen en su propio estante. */

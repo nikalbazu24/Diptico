@@ -255,46 +255,6 @@ private fun VistaPreviaGaleria(e: Estado, item: Diptico.ItemGaleria, modifier: M
     }
 }
 
-/** En la pantalla táctil se puede recorrer e instalar desde la vista previa. */
-@Composable
-internal fun ControlesTiendaTemas(e: Estado) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val entrada = Diptico.temaEnTienda(e)
-    val instalado = entrada != null && e.temasPropios.any { it.id == entrada.tema.id }
-    val instalando = e.trabajos.any { it.id == "instalar_tema" }
-    Column(
-        Modifier.fillMaxSize().background(p.fondo2).padding(esc.d(15)),
-        verticalArrangement = Arrangement.spacedBy(esc.d(8)),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AccionTienda("‹") { Diptico.cambiarPestanaGaleria(-1) }
-            Texto(Diptico.pestanasGaleria("tienda_temas")[e.galeriaPestana], 15f,
-                modifier = Modifier.weight(1f).padding(horizontal = esc.d(8)), lineas = 1)
-            AccionTienda("›") { Diptico.cambiarPestanaGaleria(1) }
-            Spacer(Modifier.width(esc.d(8)))
-            AccionTienda("Volver") { Diptico.cerrarPanel() }
-        }
-        if (entrada != null) {
-            Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(esc.d(16)))) {
-                PreviaTema(entrada.tema, e.oscuro)
-            }
-            Texto(entrada.tema.nombre, 18f, lineas = 1)
-            Detalle(entrada.tema.descripcion, 12f, lineas = 3)
-            if (entrada.tituloPista.isNotBlank()) Detalle("♫ " + entrada.tituloPista, 11f, lineas = 1)
-        } else Spacer(Modifier.weight(1f))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(7))) {
-            AccionTienda("←") { Diptico.moverIndice(-1) }
-            AccionTienda("→") { Diptico.moverIndice(1) }
-            Spacer(Modifier.weight(1f))
-            if (entrada != null) {
-                AccionTienda(if (instalando) "Instalando…" else if (instalado) "Usar tema" else "Instalar",
-                    principal = true, habilitada = !instalando) { Diptico.aceptar() }
-            }
-        }
-    }
-}
-
 @Composable
 private fun AccionTienda(
     etiqueta: String,
@@ -620,7 +580,6 @@ fun VistaGaleria(e: Estado) {
     }
 }
 
-
 /** En la otra pantalla: qué es cada IA, lo bueno, lo no tan bueno y cómo conseguirla. */
 @Composable
 fun ExplicaIA(id: String) {
@@ -690,7 +649,6 @@ fun ExplicaIA(id: String) {
     }
 }
 
-
 /** Una forma de caja dibujada con la portada de un juego de esa consola, centrada en la forma. */
 @Composable
 private fun TarjetaCaja(e: Estado, it: Diptico.ItemGaleria, activo: Boolean, alPulsar: () -> Unit) {
@@ -721,8 +679,6 @@ private fun TarjetaCaja(e: Estado, it: Diptico.ItemGaleria, activo: Boolean, alP
         }
     }
 }
-
-
 
 /** La vista previa de un widget de la tienda: el widget de verdad, con tus datos, en su tamaño. */
 @Composable

@@ -30,6 +30,3 @@ fun PantallaUnica(e: Estado) {
         Paneles(e, conAyuda = true)
     }
 }
-
-/** Con una pantalla, el inicio y la biblioteca llevan su propia cabecera: la barra vieja de la hora no se dibuja encima. */
-fun disenoUnicoNuevo(e: Estado): Boolean = e.configurado && (e.inicio != "widgets" || e.partidaEnPausa)

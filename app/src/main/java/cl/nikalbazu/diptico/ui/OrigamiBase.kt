@@ -209,13 +209,6 @@ fun formaHoja(t: Float = 0.015f) = GenericShape { s, _ ->
     close()
 }
 
-/** Pinta papel encima de lo que haya (multiplicar), dentro de [forma] ya recortada por el contenedor. */
-fun DrawScope.papelEncima(alpha: Float = 0.5f) {
-    drawRect(pincelPapel(), alpha = alpha, blendMode = BlendMode.Multiply)
-}
-
-// ———————————————————————————— caminos SVG ————————————————————————————
-
 /** Un camino escrito como en SVG (los íconos del boceto), convertido una sola vez. */
 private val cacheCaminos = HashMap<String, Path>()
 fun camino(d: String): Path = cacheCaminos.getOrPut(d) { PathParser().parsePathString(d).toPath() }
