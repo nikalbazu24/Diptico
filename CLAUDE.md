@@ -103,6 +103,13 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   primera en main fue **Origami 3.0.0** (etiqueta `v3.0.0`, más un puente `v2.0.1-beta.N` con el mismo APK para las copias
   2.x); luego `3.0.1-beta.N`. El actualizador acepta `2.0.N-beta.N` y `3.0.N-beta.N`. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
 - Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
+- 3.0.5 (15 dic): formatos de imagen por juego (`estado/Marcos.kt`: Inicio, Cine, Galería, Ficha, Portada, Logo; cada
+  uno con fuente y encuadre libre x/y sin límite, zoom 0,1–6, giro, brillo, espejo, relleno; guardado en prefs «marcos»;
+  dibujo `ui/OrigamiMarcos.kt` `ImagenMarco`). Editor del juego con pestañas Imágenes/Datos (`EditorJuego` +
+  `teclaEditorJuego` antes que los paneles). Cine a pantalla completa (`CinePleno`, Estudio › Fondo de Cine). Abajo según
+  la sección (`CompaSeccion`, `CompaFicha`). DIPPO de papel (`ui/Dippo.kt` dibujarDippo nuevo + `estado/DippoEstilo.kt`,
+  Estudio › Look de DIPPO). Partículas por fecha (`ParticulasFiesta`, `efectoDe`). Perfil en hoja (`EditorPerfil.kt`) y
+  personajes de papel (mismos ids). Carpetas: `OrigamiSec.salirAdentro/alSalirDeSeccion/alRaiz` + `aPorU/aPorC`.
 - 3.0.4 (15 dic): pantalla de abajo atenuada mientras juegas (`ReposoEnJuego`: logo grande o nombre, hora y tiempo en chico,
   5 rápidas: Mi paso, Guías, Mapa, Grabar, Más). `Diptico.despertar()` no vuelve a atenuar mientras `usandoAbajo(e)` (panel,
   diálogo, teclado, cajón Más vía `despiertaPorUI`). Grabar: `estado/Grabador.kt` + `grabar/` (MediaProjection + MediaRecorder,
