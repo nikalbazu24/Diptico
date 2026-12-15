@@ -52,8 +52,8 @@ import cl.nikalbazu.diptico.estado.Panel
 import cl.nikalbazu.diptico.estado.Perfil
 import cl.nikalbazu.diptico.estado.SocialDiscord
 
-private val Claro = Color(0xFFF4F5FB)
-private val Suave = Color(0xFFA5A8BD)
+private val Claro = Color(0xFFF4EEE4)
+private val Suave = Color(0xFFBFB5A7)
 private val Casilla = Color.White.copy(alpha = 0.06f)
 private val TintaEd = Color(0xFF14101A)
 
@@ -99,7 +99,7 @@ private fun Editor(e: Estado, ed: EdicionPerfil) {
     val conDiscord = e.extra.discordAvatar.isNotBlank()
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(if (Estilo.efectosCompletos) listOf(Color(0xD914152A), Color(0xE60B0C16)) else listOf(Color(0xF214152A), Color(0xF70B0C16))))
+            .background(OrigamiColor.grafito.copy(alpha = .97f))
             .clickable(remember { MutableInteractionSource() }, indication = null) {}
             .testTag("editor-perfil"),
     ) {

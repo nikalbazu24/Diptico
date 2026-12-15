@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -60,8 +61,8 @@ import cl.nikalbazu.diptico.estado.SocialDiscord
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-private val TextoClaro = Color(0xFFF4F5FB)
-private val TextoSuave = Color(0xFFA5A8BD)
+private val TextoClaro = Color(0xFFF4EEE4)
+private val TextoSuave = Color(0xFFBFB5A7)
 
 /**
  * Tu foto en una esquina: al tocarla se abre tu perfil, y la tarjeta crece desde ahí mismo.
@@ -203,12 +204,12 @@ fun PanelPerfil(e: Estado, miPantalla: Int, rol: Rol = Rol.SUPERIOR) {
                 }
                 .padding(horizontal = esc.d(if (esc.angosta) 12 else 40), vertical = esc.d(if (esc.angosta) 12 else 26)),
         ) {
-            val forma = RoundedCornerShape(esc.d(28))
+            // Origami: una hoja grafito con el papel apenas marcado, sin brillos ni bordes de color.
+            val forma = formaHoja(0.008f)
             Box(
                 Modifier.fillMaxSize().clip(forma)
-                    .background(Brush.linearGradient(listOf(Color(0xF0171A32), Color(0xF00C0D1A))))
-                    .background(Brush.radialGradient(listOf(color.copy(alpha = 0.28f), Color.Transparent), center = Offset(0f, 0f), radius = 1100f))
-                    .border(esc.d(1.5f), color.copy(alpha = 0.55f), forma)
+                    .background(OrigamiColor.grafito)
+                    .drawWithCache { val b = pincelPapel(); onDrawBehind { drawRect(b, alpha = .05f, blendMode = androidx.compose.ui.graphics.BlendMode.Overlay) } }
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
                     .testTag("panel-perfil"),
             ) { ContenidoPerfil(ev) }

@@ -449,9 +449,6 @@ class OrigamiTest {
     }
     @Config(qualifiers = ABAJO)
     @Test fun f67_thor_galeria_personajes() = foto("origami_67_personajes", Rol.INFERIOR, base().copy(panel = Panel.GALERIA, galeria = "personajes"))
-    @Test fun f68_thor_ficha_vieja_arriba() = foto("origami_68_ficha_arriba", Rol.SUPERIOR, base().copy(panel = Panel.FICHA))
-    @Config(qualifiers = ABAJO)
-    @Test fun f69_thor_ficha_vieja_abajo() = foto("origami_69_ficha_abajo", Rol.INFERIOR, base().copy(panel = Panel.FICHA))
     @Test fun f70_reloj() = foto("origami_70_reloj", Rol.UNICA, una.copy(relojGrande = true))
 
     @Test fun f26_intro_una() {

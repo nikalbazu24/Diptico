@@ -2547,6 +2547,12 @@ object Diptico {
     fun abrirFicha() {
         val e = estado.value
         val j = e.seleccionado ?: return
+        // En Origami, sin un juego abierto, la ficha es la de papel (Universos › ficha), no la ventana de antes.
+        if (e.sesion == null && e.configurado) {
+            if (e.panel != Panel.NINGUNO) actualizar { it.copy(panel = Panel.NINGUNO) }
+            OrigamiSec.abrirFicha(j.clave)
+            return
+        }
         val misma = e.fichaDe == j.clave
         actualizar {
             it.copy(

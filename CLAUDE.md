@@ -30,7 +30,10 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 
 ## Cómo está armado (Kotlin + Compose, paquete `cl.nikalbazu.diptico`)
 
-- UN SOLO DISEÑO: **Colección viva** (desde el 30 nov 2026 no hay interruptor ni diseño viejo).
+- UN SOLO DISEÑO: **Origami** (desde la 3.0.2, 15 dic 2026: `origamiUI()` siempre es true, también en pruebas; se borraron
+  ~7.300 líneas de la interfaz vieja y sus pruebas: Capturas, Tour, Recorrido, EditorWidgets, WidgetsAdaptables, Revision153).
+  Lo que queda de Colección viva son piezas (LienzoBoceto, colores `origamiColeccion()`). Herramienta de limpieza: grafo de
+  declaraciones de ui/ alcanzables desde el manifiesto, estado/ y las pruebas (ver «Herramientas de la sesión»).
   - `ui/Raiz.kt` arma cada pantalla. Sin ventanas: `InicioDeslizable` (Tu espacio ↔ portada) arriba y en una pantalla;
     abajo `PantallaInferior` → `EspacioAbajoCV` / `CarpetasAbajoCV` / `ColeccionAbajo`; mientras juegas `EnJuego`.
   - Con una ventana abierta: arriba `PantallaSuperior` (paneles, y de fondo la misma portada CV), una pantalla `PantallaUnica`.
@@ -100,6 +103,13 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   primera en main fue **Origami 3.0.0** (etiqueta `v3.0.0`, más un puente `v2.0.1-beta.N` con el mismo APK para las copias
   2.x); luego `3.0.1-beta.N`. El actualizador acepta `2.0.N-beta.N` y `3.0.N-beta.N`. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
 - Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
+- 3.0.2 (Origami completo): en la Thor lo que se lee va ARRIBA (Inicio con botones y recientes, `PANELES_SOLO_ARRIBA`:
+  Buscar, Apps, Mi paso, Clave, Carpetas, Estadísticas, Ports, Estudio; preguntas; ventanas DIPPO/perfil) y abajo pestañas,
+  atajos y TECLADO. Ventanas nativas en `ui/OrigamiVentanas.kt` (Buscar, Apps, Paso, Diálogo, Aviso, Carga, ¿Dónde
+  quedaste?, Retoma, ¿Dónde lo abro?, Partida en curso). El menú de ajustes viejo no existe: `abrirMenu`/Panel.MENU → Sistema
+  (`OrigamiSec.abrirEnSistema`, `sisOtra`); Sistema oculta lo que no aplica (`OrigamiSec.NO_ORIGAMI`). Fechas especiales:
+  `estado/OrigamiFechas.kt` + `ui/OrigamiFechasUI.kt` (calendario de `Temas.kt`, Estudio › Fechas especiales). Sonidos de
+  papel `res/raw/sfx_o_*.ogg` (prefijo "o_"). Fotos de Origami en el CI: `[origami]` en el mensaje del commit.
 
 ## Origami (historia: antes Díptico ORIGAMI; rama `experimental/origami`)
 
