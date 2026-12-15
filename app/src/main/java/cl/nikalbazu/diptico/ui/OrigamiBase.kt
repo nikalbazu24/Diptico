@@ -119,7 +119,7 @@ fun OT(
 @Composable
 fun OTItalica(
     texto: String, px: Float, modifier: Modifier = Modifier, color: Color = OrigamiColor.blanco, peso: FontWeight = FontWeight.Bold,
-    lineas: Int = 1, sombra: Color? = null, espaciado: Float = -0.02f,
+    lineas: Int = 1, sombra: Color? = null, espaciado: Float = -0.02f, centrado: Boolean = false,
 ) {
     val esc = LocalEscala.current
     val d4 = with(androidx.compose.ui.platform.LocalDensity.current) { esc.d(4f).toPx() }
@@ -129,6 +129,7 @@ fun OTItalica(
         fontWeight = peso, fontStyle = if (clasica) FontStyle.Normal else FontStyle.Italic,
         letterSpacing = esc.s(px * espaciado), lineHeight = esc.s(px * 0.92f), maxLines = lineas,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        textAlign = if (centrado) androidx.compose.ui.text.style.TextAlign.Center else null,
         style = androidx.compose.ui.text.TextStyle(
             fontSynthesis = androidx.compose.ui.text.font.FontSynthesis.All,
             shadow = sombra?.let { androidx.compose.ui.graphics.Shadow(it, Offset(d4, d4), 1f) },

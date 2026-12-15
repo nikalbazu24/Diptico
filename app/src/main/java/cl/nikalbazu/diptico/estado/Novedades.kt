@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0.3-97"
-    const val NOMBRE = "3.0.3 · La Thor como una pantalla"
+    const val ID = "origami-3.0.4-98"
+    const val NOMBRE = "3.0.4 · Compañera mientras juegas"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -685,9 +685,14 @@ object Novedades {
             Pagina("Fechas especiales", "Fiestas Patrias, Navidad, Halloween y más de 40 fechas: ese día cambian los colores, cae papel picado y DIPPO te saluda. Se cambia en Estudio › Fechas especiales.", Icono.MUNDO, 0xFFE63946, "Estudio"),
             Pagina("Sonidos de papel", "Moverte, elegir y abrir un juego ahora suenan a papel que se pliega.", Icono.MUSICA, 0xFFFF5722, "Sonidos"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0.3-97", "3.0.3 · La Thor como una pantalla", listOf(
             Pagina("Origami entero arriba", "En la Thor, la pantalla grande muestra Origami completo, con sus pestañas, igual que en una consola de una pantalla y con su misma escala.", Icono.PANTALLAS, 0xFFFF5722, "Dos pantallas"),
             Pagina("La compañera de abajo", "La pantalla chica, hecha a su medida, muestra el juego elegido con su botón Continuar, tu próximo paso, seis atajos grandes, el teclado cuando escribes y botones para responder o cerrar lo que esté abierto arriba.", Icono.CHISPA, 0xFFFF5722, "Origami"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("El juego, de reojo", "Mientras juegas, la pantalla de abajo atenuada muestra el logo del juego en grande (o su nombre si no tiene logo), la hora y el tiempo de partida en chico, y tus cinco rápidas.", Icono.PANTALLAS, 0xFFFF5722, "En partida"),
+            Pagina("Un toque y se enciende", "Al tocar la pantalla de abajo se enciende con su brillo normal, y no se vuelve a oscurecer mientras tengas algo abierto.", Icono.CHISPA, 0xFFFF5722, "Toca"),
+            Pagina("Graba tu juego", "Nueva rápida «Grabar»: graba la pantalla de arriba con el sonido del juego. Tócala otra vez para detener; el video queda en Películas › Origami.", Icono.JUGAR, 0xFFE5483B, "Grabar"),
         )),
     )
 

@@ -2021,11 +2021,24 @@ object Diptico {
         v >= 1f -> "Sin atenuar"; v >= 0.2f -> "Suave"; v >= 0.1f -> "Media"; v >= 0.03f -> "Oscura"; else -> "Muy oscura"
     }
 
+    /** Cosas de la UI que piden la pantalla de abajo encendida (p. ej. el cajón «Más» abierto). */
+    @Volatile var despiertaPorUI = 0
+
+    /** Algo abierto en la pantalla de abajo que la persona está usando: mientras exista no se vuelve a atenuar. */
+    fun usandoAbajo(e: Estado) = e.panel != Panel.NINGUNO || e.dialogo != null || e.ficha != null || e.conTeclado ||
+        e.donde != null || e.quedaste || e.pregunta || despiertaPorUI > 0
+
+    /**
+     * Enciende la pantalla de abajo con su brillo normal. Se vuelve a atenuar 5 s después del último toque, pero no
+     * mientras haya algo abierto (una ventana, la ficha, el teclado, el cajón «Más»): eso se cierra primero.
+     */
     fun despertar() {
         actualizar { it.copy(despierta = true) }
         despiertaJob?.cancel()
         despiertaJob = scope.launch {
             delay(5000)
+            while (usandoAbajo(estado.value)) delay(1000)
+            delay(1500)
             actualizar { it.copy(despierta = false) }
         }
     }

@@ -278,6 +278,15 @@
 
         <service android:name=".retoma.RetomaServicio" android:exported="false" android:foregroundServiceType="mediaProjection" />
 
+        <!-- Grabar el juego (pantalla de arriba + sonido del juego) a Películas › Origami. -->
+        <service android:name=".grabar.GrabadorServicio" android:exported="false" android:foregroundServiceType="mediaProjection" />
+        <activity
+            android:name=".grabar.PermisoGrabarActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Lupa: copia la pantalla de arriba para ampliar una parte en la de abajo. -->
         <service
             android:name=".lupa.LupaServicio"

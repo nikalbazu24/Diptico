@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import cl.nikalbazu.diptico.data.Consolas
@@ -54,8 +56,9 @@ import kotlinx.coroutines.withContext
  *  · DIPPO 30,860 (su lugar de siempre) y cuatro herramientas iguales 200,866 de 992 × 112.
  * Logo: proporción ≥ 2,2 → arriba (hasta 760 × 130) y el cronómetro debajo; cuadrado o alto → caja de 260 de alto
  * (hasta 300 de ancho) a la izquierda de los datos; sin logo → el título en letras.
- * Atenuada (reposo): casi negra, con el logo y el tiempo apagados y las cuatro rápidas oscuras que siguen funcionando
- * (Mi paso, Guías, Mapa y Más; la conversación con DIPPO todavía no va en Origami).
+ * Atenuada (reposo, 3.0.4): negra, con el logo del juego grande al centro (o su nombre si no tiene logo), la hora y el
+ * tiempo de la partida en chico, y las cinco rápidas oscuras que siguen funcionando (Mi paso, Guías, Mapa, Grabar y Más).
+ * Cualquier toque enciende la pantalla con su brillo normal y no se vuelve a atenuar mientras haya algo abierto.
  */
 
 private val TINTA_REPOSO = Color(0xFF8C847A)
@@ -67,6 +70,14 @@ fun EnJuegoOrigami(e: Estado) {
     val v by Origami.vista.collectAsState()
     var mas by remember(s.inicio) { mutableStateOf(false) }
     val despierta = e.despierta
+    val ctx = LocalContext.current
+    val grabacion = estadoGrabacion()
+    // Con el cajón «Más» abierto la pantalla no se vuelve a atenuar.
+    if (mas) DisposableEffect(Unit) {
+        Diptico.despiertaPorUI++
+        onDispose { Diptico.despiertaPorUI = (Diptico.despiertaPorUI - 1).coerceAtLeast(0) }
+    }
+    val rapidas = herramientasRapidas(s.clave, grabacion, grabar = { Grabador.alternar(ctx) }) { mas = true }
     LienzoBoceto(1240f, 1080f, Modifier.testTag("origami-en-juego"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
         val k by animateFloatAsState(if (mas) 1f else 0f, tween(duracionMovimiento(240)), label = "mas")
@@ -75,6 +86,8 @@ fun EnJuegoOrigami(e: Estado) {
             FondoOrigami(Modifier.fillMaxSize(), abajo = true)
             RotuloOrigami("En partida · el juego está arriba", Modifier.offset(esc.d(60), esc.d(40)))
             EstadoSistemaOrigami(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(44), y = esc.d(26)))
+            if (grabacion.grabando || grabacion.guardando) MarcaGrabando(grabacion, oscura = false,
+                Modifier.align(Alignment.TopCenter).offset(y = esc.d(30)))
             HeroeEnJuego(e, s, j, Modifier.offset(esc.d(60), esc.d(112)).size(esc.d(1120), esc.d(290)))
             Row(Modifier.offset(esc.d(60), esc.d(440)).size(esc.d(1120), esc.d(250)), horizontalArrangement = Arrangement.spacedBy(esc.d(32))) {
                 HojaPaso(e, s.clave, Modifier.weight(1f).fillMaxSize())
@@ -88,26 +101,65 @@ fun EnJuegoOrigami(e: Estado) {
             }
             DippoOrigami(e, v, 130f, Modifier.offset(esc.d(30), esc.d(860)))
             Row(Modifier.offset(esc.d(200), esc.d(866)).size(esc.d(992), esc.d(112)), horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
-                herramientasRapidas(s.clave) { mas = true }.forEachIndexed { i, h ->
+                rapidas.forEachIndexed { i, h ->
                     TarjetaHerramienta(h, i == 0, oscura = false, Modifier.weight(1f).fillMaxSize())
                 }
             }
         }
         if (mas) CajonMas(e, s) { mas = false }
-        if (!despierta && !mas) ReposoEnJuego(e, s, j)
+        if (!despierta && !mas) ReposoEnJuego(e, s, j, rapidas, grabacion)
     }
 }
 
 /** Una herramienta de la fila de abajo: ícono, nombre y una línea corta. */
 private data class Herramienta(val nombre: String, val sub: String, val icono: String, val activa: Boolean = false, val accion: () -> Unit)
 
-// La conversación con DIPPO todavía no aporta en Origami: las rápidas son Mi paso, Guías, Mapa y Más.
-private fun herramientasRapidas(clave: String, abrirMas: () -> Unit) = listOf(
-    Herramienta("Mi paso", "ANOTA DÓNDE VAS", "M8 30V8l10 6 10-6v22l-10-6z") { Diptico.abrirPaso() },
+/** Cómo va la grabación del juego, con el tiempo grabado ya escrito (se actualiza cada segundo solo mientras graba). */
+private data class Grabacion(val grabando: Boolean, val guardando: Boolean, val tiempo: String)
+
+@Composable
+private fun estadoGrabacion(): Grabacion {
+    val inicio by Grabador.inicio.collectAsState()
+    val guardando by Grabador.guardando.collectAsState()
+    val ahora by produceState(System.currentTimeMillis(), inicio) {
+        while (inicio > 0L) { value = System.currentTimeMillis(); delay(1000) }
+    }
+    val seg = if (inicio > 0L) ((ahora - inicio) / 1000).coerceAtLeast(0) else 0
+    return Grabacion(inicio > 0L, guardando, "${seg / 60}:${(seg % 60).toString().padStart(2, '0')}")
+}
+
+private const val ICONO_GRABAR = "M18 28a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM18 22a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
+private const val ICONO_DETENER = "M9 9h18v18H9z"
+
+// La conversación con DIPPO todavía no aporta en Origami: las rápidas son Mi paso, Guías, Mapa, Grabar y Más.
+private fun herramientasRapidas(clave: String, g: Grabacion, grabar: () -> Unit, abrirMas: () -> Unit) = listOf(
+    Herramienta("Mi paso", "DÓNDE VAS", "M8 30V8l10 6 10-6v22l-10-6z") { Diptico.abrirPaso() },
     Herramienta("Guías", "DE ESTE JUEGO", "M6 8h10a4 4 0 0 1 4 4v18a3 3 0 0 0-3-3H6zM30 8H20M30 8v19H20") { Diptico.abrirFichaDe(clave, 2) },
     Herramienta("Mapa", "MARCA EL LUGAR", "M4 9l9-4 10 4 9-4v22l-9 4-10-4-9 4zM13 5v22M23 9v22") { Diptico.abrirMapa(clave) },
+    when {
+        g.guardando -> Herramienta("Guardando", "EL VIDEO…", ICONO_GRABAR, activa = true) { Diptico.avisar("Estoy guardando el video, ya casi") }
+        g.grabando -> Herramienta("Detener", "GRABANDO ${g.tiempo}", ICONO_DETENER, activa = true) { grabar() }
+        else -> Herramienta("Grabar", "VIDEO DEL JUEGO", ICONO_GRABAR) { grabar() }
+    },
     Herramienta("Más", "HERRAMIENTAS", "M8 18h.5M18 18h.5M28 18h.5") { abrirMas() },
 )
+
+/** Punto rojo + «GRABANDO 1:23» (o «GUARDANDO VIDEO»). */
+@Composable
+private fun MarcaGrabando(g: Grabacion, oscura: Boolean, modifier: Modifier = Modifier) {
+    val esc = LocalEscala.current
+    val parpadeo by produceState(1f, g.grabando) {
+        while (g.grabando) { value = 1f; delay(700); value = .25f; delay(500) }
+        value = 1f
+    }
+    Row(modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(esc.d(30)))
+        .background(if (oscura) Color(0xFF1A0E0C) else Color(0xFF2A1512)).padding(horizontal = esc.d(18), vertical = esc.d(8)),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(esc.d(14)).graphicsLayer { alpha = parpadeo }.clip(CircleShape).background(Color(0xFFE5483B)))
+        OT(if (g.guardando) "GUARDANDO VIDEO" else "GRABANDO ${g.tiempo}", 15f, color = Color(0xFFF2B3A8), fam = "mono",
+            espaciado = 2f, traducir = false, modifier = Modifier.padding(start = esc.d(10)))
+    }
+}
 
 @Composable
 private fun TarjetaHerramienta(h: Herramienta, principal: Boolean, oscura: Boolean, modifier: Modifier, alTocar: () -> Unit = h.accion) {
@@ -115,13 +167,13 @@ private fun TarjetaHerramienta(h: Herramienta, principal: Boolean, oscura: Boole
     val fondo = when { oscura && principal -> Color(0xFF3A1A0E); oscura -> Color(0xFF141516); principal -> OrigamiColor.naranja; else -> Color(0xFFE6DAC8) }
     val tinta = when { oscura && principal -> Color(0xFFFFB08F); oscura -> TINTA_REPOSO; principal -> Color(0xFF1A0F08); else -> OrigamiColor.tinta }
     Row(
-        modifier.graphicsLayer { shape = formaHoja(0.02f); clip = true }.background(fondo).clickable(onClick = alTocar).padding(horizontal = esc.d(22)),
+        modifier.graphicsLayer { shape = formaHoja(0.02f); clip = true }.background(fondo).clickable(onClick = alTocar).padding(horizontal = esc.d(16)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconoOrigami(h.icono, 34f, color = tinta)
-        Column(Modifier.padding(start = esc.d(14)).weight(1f)) {
-            OT(h.nombre, 24f, color = tinta, peso = FontWeight.Bold, lineas = 2)
-            OT(h.sub, 13f, color = tinta.copy(alpha = if (oscura) .6f else .75f), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(2)))
+        IconoOrigami(h.icono, 30f, color = tinta)
+        Column(Modifier.padding(start = esc.d(12)).weight(1f)) {
+            OT(h.nombre, 23f, color = tinta, peso = FontWeight.Bold, lineas = 1)
+            OT(h.sub, 12f, color = tinta.copy(alpha = if (oscura) .6f else .75f), fam = "mono", traducir = false, lineas = 1, modifier = Modifier.padding(top = esc.d(2)))
         }
         if (h.activa) Box(Modifier.size(esc.d(10)).clip(CircleShape).background(if (principal) Color(0xFF1A0F08) else OrigamiColor.naranja))
     }
@@ -335,22 +387,56 @@ private fun BoxScope.CajonMas(e: Estado, s: Sesion, cerrar: () -> Unit) {
 // ———————————————————————————— reposo ————————————————————————————
 
 @Composable
-private fun BoxScope.ReposoEnJuego(e: Estado, s: Sesion, j: Juego?) {
+private fun BoxScope.ReposoEnJuego(e: Estado, s: Sesion, j: Juego?, rapidas: List<Herramienta>, g: Grabacion) {
     val esc = LocalEscala.current
     Box(Modifier.matchParentSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { Diptico.despertar() } })
-    Column(Modifier.fillMaxWidth().padding(top = esc.d(190)), horizontalAlignment = Alignment.CenterHorizontally) {
-        val logo = rememberImagen(j?.logo, 600)
-        Box(Modifier.height(esc.d(160)).graphicsLayer { alpha = .38f }, contentAlignment = Alignment.Center) {
-            if (logo != null) Image(logo, j?.titulo, Modifier.height(esc.d(if (logo.width.toFloat() / logo.height >= 2.2f) 110 else 160)), contentScale = ContentScale.Fit)
-            else OTItalica((j?.titulo ?: "").uppercase(), 40f, color = Color(0xFF4A453F), lineas = 2)
-        }
-        Cronometro(s.inicio, 110f, Color(0xFF5A544C), conSegundos = false, Modifier.padding(top = esc.d(22)))
-        OT("TOCA LA PANTALLA PARA DESPERTARLA · LAS RÁPIDAS SIGUEN AQUÍ", 15f, color = Color(0xFF3A3631),
-            fam = "mono", espaciado = 3f, lineas = 2, modifier = Modifier.padding(top = esc.d(30)).width(esc.d(900)))
+    // Arriba, en chico: la hora y, si está grabando, la marca roja.
+    Row(Modifier.align(Alignment.TopCenter).padding(top = esc.d(44)), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
+        Reloj(30f, Color(0xFF6E675E))
+        if (g.grabando || g.guardando) MarcaGrabando(g, oscura = true)
     }
-    Row(Modifier.offset(esc.d(200), esc.d(880)).size(esc.d(992), esc.d(96)), horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
-        herramientasRapidas(s.clave) { Diptico.despertar() }.forEachIndexed { i, h ->
+    // Al centro, el logo del juego (o su nombre si no tiene logo): lo que se ve de reojo mientras juegas.
+    Column(Modifier.align(Alignment.TopCenter).padding(top = esc.d(150)).width(esc.d(1080)), horizontalAlignment = Alignment.CenterHorizontally) {
+        val logo = rememberImagen(j?.logo, 900)
+        Box(Modifier.size(esc.d(1000), esc.d(470)), contentAlignment = Alignment.Center) {
+            if (logo != null) {
+                val prop = logo.width.toFloat() / logo.height.coerceAtLeast(1)
+                // Ancho: hasta 960 de ancho; cuadrado o alto: hasta 440 de alto.
+                val w = minOf(960f, 440f * prop)
+                Image(logo, j?.titulo, Modifier.size(esc.d(w), esc.d(w / prop)).graphicsLayer { alpha = .92f }, contentScale = ContentScale.Fit)
+            } else {
+                val t = (j?.titulo ?: "En partida").uppercase()
+                OTItalica(t, when { t.length > 34 -> 58f; t.length > 18 -> 74f; else -> 96f }, color = Color(0xFFE9E1D5), lineas = 3, centrado = true)
+            }
+        }
+        val c = j?.let { Consolas.porId(it.consolaId) }
+        Row(Modifier.padding(top = esc.d(26)), verticalAlignment = Alignment.CenterVertically) {
+            if (c != null) OT(c.nombre.uppercase(), 16f, color = Color(0xFF8C847A), fam = "mono", espaciado = 3f, traducir = false)
+            if (c != null) Box(Modifier.padding(horizontal = esc.d(16)).size(esc.d(6)).clip(CircleShape).background(Color(0xFF4A453F)))
+            OT("JUGANDO", 16f, color = Color(0xFF8C847A), fam = "mono", espaciado = 3f)
+            Cronometro(s.inicio, 22f, Color(0xFFB5AC9F), conSegundos = false, Modifier.padding(start = esc.d(12)))
+        }
+    }
+    OT("TOCA LA PANTALLA PARA ENCENDERLA", 13f, color = Color(0xFF3F3A34), fam = "mono", espaciado = 3f,
+        modifier = Modifier.align(Alignment.TopCenter).padding(top = esc.d(818)))
+    Row(Modifier.offset(esc.d(60), esc.d(866)).size(esc.d(1120), esc.d(112)), horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
+        rapidas.forEachIndexed { i, h ->
             TarjetaHerramienta(h, i == 0, oscura = true, Modifier.weight(1f).fillMaxSize()) { Diptico.despertar(); h.accion() }
         }
     }
+}
+
+/** La hora del día (HH:mm, según el formato del equipo). Se redibuja solo al cambiar el minuto. */
+@Composable
+private fun Reloj(px: Float, color: Color, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val hora by produceState("") {
+        val f = android.text.format.DateFormat.getTimeFormat(ctx)
+        while (true) {
+            value = f.format(java.util.Date())
+            delay(60_000L - System.currentTimeMillis() % 60_000L + 50)
+        }
+    }
+    OT(hora, px, modifier, color = color, fam = "mono", peso = FontWeight.Medium, traducir = false)
 }

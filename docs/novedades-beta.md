@@ -1,3 +1,29 @@
+# Origami 3.0.4 — Compañera mientras juegas
+
+La pantalla de abajo atenuada, mientras juegas en la Thor, ahora acompaña mejor. Además, ya puedes grabar tu juego.
+
+**Cambiado**
+- **Pantalla atenuada mientras juegas:** muestra el **logo del juego** en grande al centro (si el juego no tiene logo, su nombre en letras grandes). La **hora** y el tiempo de partida ahora van en chico. Debajo siguen las rápidas oscuras, que funcionan igual que antes.
+- **Un toque y se enciende:** al tocar la pantalla de abajo (o una rápida), se enciende con su brillo normal. Ya no se vuelve a oscurecer a los 5 segundos si tienes algo abierto (Mi paso, las guías, el mapa, la ficha, el teclado o el cajón «Más»). Se oscurece un rato después de cerrarlo.
+
+**Agregado**
+- **Grabar el juego:** nueva rápida «Grabar» en la pantalla de abajo (encendida o atenuada).
+  - La primera vez, Android pide dos permisos: grabar audio (para el sonido del juego) y grabar la pantalla.
+  - Graba la pantalla de arriba en buena calidad (hasta 1920 px y 60 cuadros por segundo) con el sonido del juego.
+  - Mientras graba, aparece un punto rojo con el tiempo grabado, y la rápida cambia a «Detener». También puedes detener desde la notificación.
+  - Al detener, el video se guarda en **Películas › Origami**, con el nombre del juego y la fecha.
+  - Si el emulador no deja capturar su sonido, el video se guarda sin sonido (y te avisa al empezar).
+
+**Qué probar en la Thor**
+1. Abre un juego con logo y espera a que la pantalla de abajo se oscurezca: debe verse el logo grande al centro, con la hora y el tiempo de partida en chico.
+2. Prueba lo mismo con un juego sin logo: debe salir su nombre en letras grandes.
+3. Toca la pantalla de abajo: debe encenderse con brillo normal. Abre «Mi paso» y quédate escribiendo más de 5 segundos: no debe oscurecerse.
+4. Toca «Grabar», acepta los permisos y juega un minuto. Revisa el punto rojo y el tiempo, y luego toca «Detener».
+5. Abre la galería o la carpeta Películas › Origami: revisa que el video tenga imagen y sonido.
+6. Repite con otro emulador (por ejemplo, de PS2 o de Switch): si sale sin sonido, cuéntame cuál era.
+
+---
+
 # Origami 3.0.3 — La Thor como una pantalla
 
 En la Thor, la pantalla de arriba ahora es Origami completo, y la de abajo se rehízo a su medida.

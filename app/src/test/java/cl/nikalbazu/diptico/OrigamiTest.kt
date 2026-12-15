@@ -386,6 +386,21 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f35_thor_en_partida_reposo() = foto("origami_35_thor_en_partida_reposo", Rol.INFERIOR, enJuego(false))
 
+    /** Atenuada y grabando: la marca roja con el tiempo grabado arriba, y «Detener» en las rápidas. */
+    @Config(qualifiers = ABAJO)
+    @Test fun f78_thor_reposo_grabando() {
+        Grabador.marcar(System.currentTimeMillis() - 83_000L)
+        try { foto("origami_78_thor_reposo_grabando", Rol.INFERIOR, enJuego(false)) } finally { Grabador.marcar(0L) }
+    }
+
+    @Test fun conAlgoAbiertoLaPantallaDeAbajoNoSeVuelveAApagar() {
+        val e = enJuego(true)
+        assertFalse(Diptico.usandoAbajo(e))
+        assertTrue(Diptico.usandoAbajo(e.copy(panel = Panel.PASO)))
+        Diptico.despiertaPorUI = 1
+        try { assertTrue(Diptico.usandoAbajo(e)) } finally { Diptico.despiertaPorUI = 0 }
+    }
+
     @Test fun f36_thor_actividad_arriba() = fotoSec("origami_36_thor_actividad_arriba", Rol.SUPERIOR, base(), 3, OrigamiSecVista(act = 0))
     @Config(qualifiers = ABAJO)
     @Test fun f37_thor_actividad_abajo() = fotoSec("origami_37_thor_actividad_abajo", Rol.INFERIOR, base(), 3, OrigamiSecVista(act = 1))

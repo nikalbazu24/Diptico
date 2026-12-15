@@ -65,7 +65,7 @@ jobs:
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
             # Origami 3: la primera publicación en main fue la 3.0.0; desde «Origami completo», 3.0.2-beta.N.
             if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v3.0.0" >/dev/null 2>&1; then
-              nombre="3.0.3-beta.$GITHUB_RUN_NUMBER"
+              nombre="3.0.4-beta.$GITHUB_RUN_NUMBER"
             else
               nombre="3.0.0"
             fi
