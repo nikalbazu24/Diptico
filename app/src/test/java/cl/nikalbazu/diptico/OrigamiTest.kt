@@ -435,6 +435,25 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f63_thor_donde_abajo() = foto("origami_63_donde", Rol.INFERIOR, base().copy(donde = "juego", dondeSel = 1))
 
+    @Test fun f64_thor_tarjeta_perfil() = foto("origami_64_tarjeta", Rol.SUPERIOR, base().copy(extra = base().extra.copy(perfilEn = 0)))
+    @Test fun f65_thor_editar_perfil() {
+        Diptico.fijarParaPrueba(base())
+        Diptico.editarPerfil()
+        foto("origami_65_editar_perfil", Rol.SUPERIOR, Diptico.estado.value)
+    }
+    @Config(qualifiers = ABAJO)
+    @Test fun f66_thor_editar_perfil_abajo() {
+        Diptico.fijarParaPrueba(base())
+        Diptico.editarPerfil()
+        foto("origami_66_editar_perfil_abajo", Rol.INFERIOR, Diptico.estado.value)
+    }
+    @Config(qualifiers = ABAJO)
+    @Test fun f67_thor_galeria_personajes() = foto("origami_67_personajes", Rol.INFERIOR, base().copy(panel = Panel.GALERIA, galeria = "personajes"))
+    @Test fun f68_thor_ficha_vieja_arriba() = foto("origami_68_ficha_arriba", Rol.SUPERIOR, base().copy(panel = Panel.FICHA))
+    @Config(qualifiers = ABAJO)
+    @Test fun f69_thor_ficha_vieja_abajo() = foto("origami_69_ficha_abajo", Rol.INFERIOR, base().copy(panel = Panel.FICHA))
+    @Test fun f70_reloj() = foto("origami_70_reloj", Rol.UNICA, una.copy(relojGrande = true))
+
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()
         while (OrigamiIntro.pasoActual() != "emuladores") OrigamiIntro.siguiente()
