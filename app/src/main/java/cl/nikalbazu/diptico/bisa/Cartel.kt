@@ -44,26 +44,26 @@ object Cartel {
             else app.createDisplayContext(pantalla)
             val wm = c.getSystemService(WindowManager::class.java) ?: return
             val dp = c.resources.displayMetrics.density
-            val titulos = try { ResourcesCompat.getFont(c, R.font.fredoka_bold) } catch (_: Exception) { null }
-            val textos = try { ResourcesCompat.getFont(c, R.font.nunito_bold) } catch (_: Exception) { null }
+            val titulos = try { ResourcesCompat.getFont(c, R.font.space_grotesk_bold) } catch (_: Exception) { null }
+            val textos = try { ResourcesCompat.getFont(c, R.font.manrope_bold) } catch (_: Exception) { null }
 
             val caja = LinearLayout(c).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding((14 * dp).toInt(), (10 * dp).toInt(), (20 * dp).toInt(), (10 * dp).toInt())
+                // Origami: una tira de papel con la rayita del acento.
                 background = GradientDrawable().apply {
-                    cornerRadius = 22 * dp
-                    setColor(0xEE15131F.toInt())
-                    setStroke((1.5f * dp).toInt(), 0x556B4EFF)
+                    cornerRadius = 4 * dp
+                    setColor(0xF7F1E7D8.toInt())
                 }
                 elevation = 8 * dp
             }
             val boton = TextView(c).apply {
                 text = "▶"
-                setTextColor(0xFFFFFFFF.toInt())
+                setTextColor(0xFF1A0F08.toInt())
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 gravity = Gravity.CENTER
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF6B4EFF.toInt()) }
+                background = GradientDrawable().apply { cornerRadius = 4 * dp; setColor(cl.nikalbazu.diptico.estado.OrigamiEstilo.colorAcento.toInt()) }
             }
             caja.addView(boton, LinearLayout.LayoutParams((36 * dp).toInt(), (36 * dp).toInt()).apply { marginEnd = (12 * dp).toInt() })
             val columna = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
@@ -76,9 +76,9 @@ object Cartel {
                 maxWidth = (460 * dp).toInt()
                 if (letra != null) typeface = letra
             }
-            columna.addView(linea(etiqueta.uppercase(Idioma.locale), 10.5f, 0xFFFF7A59.toInt(), textos))
-            columna.addView(linea(titulo, 17f, 0xFFF2F0FF.toInt(), titulos))
-            if (detalle.isNotBlank()) columna.addView(linea(detalle, 12.5f, 0xFFB2AED0.toInt(), textos))
+            columna.addView(linea(etiqueta.uppercase(Idioma.locale), 10.5f, 0xFF6D6357.toInt(), textos))
+            columna.addView(linea(titulo, 17f, 0xFF221F1C.toInt(), titulos))
+            if (detalle.isNotBlank()) columna.addView(linea(detalle, 12.5f, 0xFF6D6357.toInt(), textos))
             caja.addView(columna)
 
             val p = WindowManager.LayoutParams(
@@ -136,8 +136,8 @@ object Cartel {
             else app.createDisplayContext(pantalla)
             val wm = c.getSystemService(WindowManager::class.java) ?: return
             val dp = c.resources.displayMetrics.density
-            val titulos = try { ResourcesCompat.getFont(c, R.font.fredoka_bold) } catch (_: Exception) { null }
-            val textos = try { ResourcesCompat.getFont(c, R.font.nunito_bold) } catch (_: Exception) { null }
+            val titulos = try { ResourcesCompat.getFont(c, R.font.space_grotesk_bold) } catch (_: Exception) { null }
+            val textos = try { ResourcesCompat.getFont(c, R.font.manrope_bold) } catch (_: Exception) { null }
 
             // Fondo oscurecido de toda la pantalla, con la tarjeta al centro.
             val velo = android.widget.FrameLayout(c).apply { setBackgroundColor(0x99000000.toInt()) }
@@ -146,9 +146,8 @@ object Cartel {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding((22 * dp).toInt(), (20 * dp).toInt(), (26 * dp).toInt(), (20 * dp).toInt())
                 background = GradientDrawable().apply {
-                    cornerRadius = 28 * dp
-                    setColor(0xF215131F.toInt())
-                    setStroke((2 * dp).toInt(), 0x886B4EFF.toInt())
+                    cornerRadius = 4 * dp
+                    setColor(0xFAF1E7D8.toInt())
                 }
                 elevation = 16 * dp
             }
@@ -158,7 +157,7 @@ object Cartel {
                     scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
                     clipToOutline = true
                     outlineProvider = object : android.view.ViewOutlineProvider() {
-                        override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, 14 * dp) }
+                        override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, 3 * dp) }
                     }
                 }
                 caja.addView(iv, LinearLayout.LayoutParams((110 * dp).toInt(), (150 * dp).toInt()).apply { marginEnd = (20 * dp).toInt() })
@@ -173,13 +172,13 @@ object Cartel {
                 maxWidth = (420 * dp).toInt()
                 if (letra != null) typeface = letra
             }
-            columna.addView(linea(Idioma.t("Sigues jugando").uppercase(Idioma.locale), 12f, 0xFFFF7A59.toInt(), textos))
-            columna.addView(linea(titulo, 26f, 0xFFF2F0FF.toInt(), titulos, 2))
-            if (detalle.isNotBlank()) columna.addView(linea(detalle, 14f, 0xFFB2AED0.toInt(), textos))
+            columna.addView(linea(Idioma.t("Sigues jugando").uppercase(Idioma.locale), 12f, 0xFF6D6357.toInt(), textos))
+            columna.addView(linea(titulo, 26f, 0xFF221F1C.toInt(), titulos, 2))
+            if (detalle.isNotBlank()) columna.addView(linea(detalle, 14f, 0xFF6D6357.toInt(), textos))
             if (paso.isNotBlank()) {
-                val pasoV = linea("✎  $paso", 15f, 0xFFF2F0FF.toInt(), textos, 2).apply {
+                val pasoV = linea("✎  $paso", 15f, 0xFF221F1C.toInt(), textos, 2).apply {
                     setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt())
-                    background = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(0xFF24213A.toInt()) }
+                    background = GradientDrawable().apply { cornerRadius = 3 * dp; setColor(0xFFE6DAC8.toInt()) }
                 }
                 columna.addView(pasoV, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (12 * dp).toInt() })
             }

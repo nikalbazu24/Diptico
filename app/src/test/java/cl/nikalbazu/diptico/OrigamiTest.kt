@@ -77,6 +77,8 @@ class OrigamiTest {
             TuAno.Fila(hoy.minusDays((6 - i).toLong()).toString(), if (i % 2 == 0) "gba/1" else "ps2/2", m * 60L, 1)
         } + TuAno.Fila(hoy.minusDays(9).toString(), "ps2/3", 3 * 3600L, 2)
         Diptico.iniciar(ApplicationProvider.getApplicationContext())
+        // La introducción ya se vio (si no, se abriría sola con la primera tecla y taparía lo que se prueba).
+        Diptico.almacen.guardarTexto("origamiIntroVista3", "1")
         Diptico.fijarParaPrueba(base())
     }
 

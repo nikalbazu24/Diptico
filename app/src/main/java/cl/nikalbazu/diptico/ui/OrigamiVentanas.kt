@@ -534,3 +534,43 @@ fun AppsOrigami(e: Estado) {
         if (e.appsMenu != null) MenuApp(e)
     }
 }
+
+// ———————————————————————————— Retoma (prendiste la consola en medio de un juego) ————————————————————————————
+
+/** En la pantalla libre: el escenario de papel del juego, cuánto llevas y tu próximo paso. Tocar vuelve al juego. */
+@Composable
+fun ContinuacionOrigami(e: Estado) {
+    val s = e.sesion ?: return
+    val j = e.juegos.firstOrNull { it.clave == s.clave } ?: return
+    val minutos = ((System.currentTimeMillis() - s.inicio) / 60_000).coerceAtLeast(0)
+    val paso = e.datos[s.clave]?.paso.orEmpty()
+    Box(Modifier.fillMaxSize().background(OrigamiColor.grafito).clickable(interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource(), indication = null) {
+        Diptico.actualizar { it.copy(continuacion = 0L) }
+    }) {
+        LienzoBoceto(1920f, 1080f) {
+            val esc = LocalEscala.current
+            EscenaOrigami(j, paletaOrigami(j), Modifier.fillMaxSize(), figuraX = .66f, figuraAncho = .44f)
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(0f to Color(0xF0111416), .6f to Color(0x80111416), 1f to Color.Transparent)))
+            GranoOrigami(Modifier.fillMaxSize())
+            Column(Modifier.align(Alignment.CenterStart).padding(start = esc.d(150)).widthIn(max = esc.d(1000))) {
+                RotuloOrigami("Retoma donde lo dejaste")
+                OTItalica(j.titulo.uppercase(), if (j.titulo.length > 22) 76f else 92f, lineas = 2, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(20)))
+                OT(if (minutos > 0) "Llevas $minutos min en esta partida" else "Recién empezaste esta partida", 28f, color = Color(0xFFD6CCBD), fam = "mono",
+                    traducir = false, modifier = Modifier.padding(top = esc.d(18)))
+                if (paso.isNotBlank()) Row(
+                    Modifier.padding(top = esc.d(30)).graphicsLayer { shape = formaHoja(.02f); clip = true }.background(OrigamiColor.porcelana)
+                        .padding(horizontal = esc.d(26), vertical = esc.d(18)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(esc.d(6), esc.d(36)).background(OrigamiColor.naranja))
+                    Column(Modifier.padding(start = esc.d(18))) {
+                        OT("TU PRÓXIMO PASO", 16f, color = TintaSuave, fam = "mono", espaciado = 2.5f)
+                        OT(paso, 30f, color = OrigamiColor.tinta, peso = FontWeight.Bold, fam = "texto", lineas = 2, traducir = false, modifier = Modifier.padding(top = esc.d(4)))
+                    }
+                }
+                OT("Toca para seguir jugando", 24f, color = Color(0xFFBFB5A7), fam = "texto", modifier = Modifier.padding(top = esc.d(34)))
+            }
+            MarcaOrigami(Modifier.offset(esc.d(50), esc.d(28)))
+        }
+    }
+}
