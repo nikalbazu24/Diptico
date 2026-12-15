@@ -1,3 +1,21 @@
+# Origami 3.0.7 — Sin repetir
+
+En la Thor, lo que se maneja en la pantalla de abajo ya no se repite arriba.
+
+**Cambiado**
+- **Universos:** las vistas (Estante, Galería, Archivo, Mosaico, Cine), los filtros y «‹ Universos» ahora están solo abajo. Arriba queda una línea chica que dice qué vista y qué filtro tienes. Si con el mando subes a la barra, el foco se ve abajo con borde naranja.
+- **Colecciones:** «‹ Colecciones» está solo abajo.
+- **Ficha del juego:** Jugar, Favorito, Colección y Editar están solo abajo (con el mando, el botón elegido se marca abajo).
+- **Estudio y Sistema:** la lista de categorías o de fichas está solo abajo. Arriba queda la pantalla entera para lo que estás cambiando.
+- En la Odin (una pantalla) todo sigue igual, porque ahí no hay pantalla de abajo.
+
+**Qué probar en la Thor**
+1. Entra a un universo: arriba no deben salir las vistas ni los filtros, y abajo sí. Cámbialos desde abajo.
+2. Abre la ficha de un juego: los botones deben estar solo abajo.
+3. Entra a Estudio y a Sistema: la lista debe estar solo abajo, y al tocar una, arriba cambia.
+
+---
+
 # Origami 3.0.6 — Fiestas y editor más simple
 
 **Cambiado**

@@ -185,7 +185,8 @@ fun BoxScope.FichaUnica(e: Estado) {
     LaunchedEffect(grupos) { OrigamiSec.nDatos = grupos.sumOf { it.datos.size } }
     Box(Modifier.matchParentSize().clip(formaFichaUna).background(OrigamiColor.grafito)) {
         HeroFicha(e, j, Modifier.fillMaxWidth().height(esc.d(640)), doble = false)
-        HeroTexto(e, j, sv, Modifier.offset(esc.d(372), esc.d(64)).width(esc.d(900)), conBotones = true)
+        // En la Thor los botones (Jugar, Favorito, Colección, Editar) están abajo: arriba no se repiten.
+        HeroTexto(e, j, sv, Modifier.offset(esc.d(372), esc.d(64)).width(esc.d(900)), conBotones = !LocalThorArriba.current)
         FranjaDatos(grupos, sv, Modifier.offset(esc.d(330), esc.d(672)).fillMaxWidth().height(esc.d(300)))
     }
 }

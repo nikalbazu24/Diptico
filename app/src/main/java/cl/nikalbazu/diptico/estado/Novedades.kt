@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0.6-100"
-    const val NOMBRE = "3.0.6 · Fiestas y editor más simple"
+    const val ID = "origami-3.0.7-101"
+    const val NOMBRE = "3.0.7 · Sin repetir"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -702,10 +702,13 @@ object Novedades {
             Pagina("DIPPO de papel", "DIPPO es ahora un pulpito de papel plegado. En Estudio › Look de DIPPO eliges sus colores, su cara, un accesorio y si cambia solo de noche o en las fechas especiales.", Icono.CHISPA, 0xFFFF5722, "DIPPO"),
             Pagina("Cada fecha con su efecto", "Nieve en Navidad, fuegos artificiales en Año Nuevo, volantines en Fiestas Patrias, murciélagos en Halloween, corazones, globos, faroles y más.", Icono.ESTRELLA, 0xFFFF5722, "Fechas"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0.6-100", "3.0.6 · Fiestas y editor más simple", listOf(
             Pagina("Y abre el editor", "Apreta Y sobre cualquier juego para editarlo: nombre, imágenes, emulador y más. Mantener Y sigue abriendo el menú de DIPPO, y mantener Start abre tu perfil.", Icono.LAPIZ, 0xFFFF5722, "Y"),
             Pagina("Imágenes de tus fuentes", "En el editor, cada formato muestra al tiro las imágenes que encuentran tus fuentes (ScreenScraper, SteamGridDB y más). Eliges una, la enmarcas y listo.", Icono.PORTADA, 0xFFFF5722, "Editar"),
             Pagina("Las fiestas se notan", "En las fechas especiales cambia el fondo de Origami (Navidad, azul invierno), la nieve es más suave y el saludo va al lado del logo.", Icono.ESTRELLA, 0xFFFF5722, "Fechas"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Cada cosa en su pantalla", "En la Thor, lo que se maneja abajo ya no se repite arriba: en Universos las vistas y filtros, en la ficha sus botones, y en Estudio y Sistema sus listas quedan solo en la pantalla de abajo. Arriba queda más espacio para lo que se mira.", Icono.PANTALLAS, 0xFFFF5722, "Thor"),
         )),
     )
 

@@ -106,6 +106,15 @@ private val formaEscenaRiel = GenericShape { s, _ ->
 fun BoxScope.SeccionUnica(e: Estado, v: OrigamiVista) {
     val sv by OrigamiSec.vista.collectAsState()
     val esc = LocalEscala.current
+    // Thor (3.0.7): en Estudio y Sistema la lista de categorías o fichas ya está en la pantalla de abajo; arriba no se repite.
+    val sinRiel = LocalThorArriba.current && (v.seccion == 4 || v.seccion == 5) && !seccionPlena(v.seccion, sv)
+    if (sinRiel) {
+        Box(Modifier.fillMaxWidth().height(esc.d(1080)).clip(formaPlena)) {
+            FondoSeccion(v.seccion)
+            Box(Modifier.offset(y = esc.d(150)).fillMaxWidth().height(esc.d(704))) { EscenarioSeccion(e, v, sv, doble = false) }
+        }
+        return
+    }
     val pleno = seccionPlena(v.seccion, sv)
     Box(Modifier.fillMaxWidth().height(esc.d(if (pleno) 1080 else 704)).clip(if (pleno) formaPlena else formaEscenaRiel)) {
         FondoSeccion(v.seccion)
@@ -366,6 +375,12 @@ private fun BoxScope.CabeceraBiblioteca(e: Estado, v: OrigamiVista, sv: OrigamiS
         if (conTitulo) {
             KickerO("${u.sigla} · ${lista.size} ${if (lista.size == 1) "juego" else "juegos"}")
             OTItalica(u.nombre.uppercase(), 56f, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(10)))
+        }
+        // Thor (3.0.7): las vistas, los filtros y «‹ Universos» están en la pantalla de abajo; arriba no se repiten.
+        if (LocalThorArriba.current) {
+            OT("VISTA ${OrigamiSec.NOMBRE_MODO.getValue(sv.modo).uppercase()} · ${OrigamiSec.NOMBRE_FILTRO.getValue(sv.filtro).uppercase()} · SE CAMBIA ABAJO",
+                14f, color = Color(0xFFBDB3A5), fam = "mono", espaciado = 2.4f, modifier = Modifier.padding(top = esc.d(if (conTitulo) 16 else 0)))
+            return@Column
         }
         Row(Modifier.padding(top = esc.d(if (conTitulo) 16 else 0)), horizontalArrangement = Arrangement.spacedBy(esc.d(8)), verticalAlignment = Alignment.CenterVertically) {
             // Para salir con el dedo (B también sale): vuelve a la lista de universos, con este enfocado.
@@ -760,7 +775,8 @@ private fun BoxScope.MesaColeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVis
     val x = if (doble) 0f else 372f
     val y = if (doble) 0f else 70f
     if (!doble) {
-        Box(Modifier.offset(esc.d(1690), esc.d(y + 40))) {
+        // En la Thor, «‹ Colecciones» está abajo: arriba no se repite.
+        if (!LocalThorArriba.current) Box(Modifier.offset(esc.d(1690), esc.d(y + 40))) {
             ChipO("‹  Colecciones", puesto = true, enfocado = false) { Sonidos.atras(); OrigamiSec.salirAdentro(); Origami.cambiar { it.copy(zona = "sec") } }
         }
         KickerO("Colección · ${lista.size} juegos", Modifier.offset(esc.d(x), esc.d(y)))

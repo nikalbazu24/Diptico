@@ -457,6 +457,13 @@ class OrigamiTest {
         try { fotoSec("origami_92_cine_papel", Rol.UNICA, una, 1, OrigamiSecVista(u = 0, dentro = true, modo = "cine", a = 1)) } finally { Marcos.ponerFondoCine("juego") }
     }
 
+    // ——— 3.0.7: en la Thor, lo que está abajo no se repite arriba ———
+    @Test fun f93_thor_universo_sin_repetir() = fotoSec("origami_93_thor_universo_arriba", Rol.SUPERIOR, base(), 1, OrigamiSecVista(u = 0, dentro = true, a = 1))
+    @Test fun f94_thor_estudio_sin_riel() = fotoSec("origami_94_thor_estudio_arriba", Rol.SUPERIOR, base(), 4, OrigamiSecVista(est = 1))
+    @Test fun f95_thor_ficha_sin_botones() = fotoSec("origami_95_thor_ficha_arriba", Rol.SUPERIOR, base(), 1, OrigamiSecVista(ficha = "gba/1"))
+    @Config(qualifiers = ABAJO)
+    @Test fun f96_compania_barra_enfocada() = fotoSec("origami_96_compania_barra", Rol.INFERIOR, base(), 1, OrigamiSecVista(u = 0, dentro = true, barra = 6))
+
     @Test fun alSalirDeUnaPestanaLaCarpetaNoQuedaPegada() {
         Diptico.fijarParaPrueba(base())
         Origami.irASeccion(1)

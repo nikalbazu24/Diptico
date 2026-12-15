@@ -2,6 +2,7 @@ package cl.nikalbazu.diptico.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,7 +76,7 @@ fun CompaneraOrigami(e: Estado, miPantalla: Int) {
                     val abierto = loAbierto(e, v, sv)
                     when {
                         abierto != null -> TarjetaAbierto(e, abierto, Modifier.fillMaxWidth().weight(1f))
-                        sv.ficha != null -> CompaFicha(e, sv.ficha!!, Modifier.fillMaxWidth().weight(1f))
+                        sv.ficha != null -> CompaFicha(e, sv, sv.ficha!!, Modifier.fillMaxWidth().weight(1f))
                         v.seccion == 0 -> {
                             TarjetaAhora(e, Modifier.fillMaxWidth().weight(1f))
                             Spacer(Modifier.height(esc.d(26)))
@@ -339,15 +340,18 @@ private fun HojaCompa(rotulo: String, titulo: String, modifier: Modifier, conten
 private data class Toque(val nombre: String, val sub: String = "", val principal: Boolean = false, val accion: () -> Unit)
 
 @Composable
-private fun RejillaToques(toques: List<Toque>, columnas: Int = 3, alto: Float = 118f) {
+private fun RejillaToques(toques: List<Toque>, columnas: Int = 3, alto: Float = 118f, foco: Int = -1) {
     val esc = LocalEscala.current
     Column(verticalArrangement = Arrangement.spacedBy(esc.d(14))) {
         toques.chunked(columnas).forEach { fila ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
                 fila.forEach { t ->
+                    val enf = toques.indexOf(t) == foco
                     Column(
                         Modifier.weight(1f).height(esc.d(alto)).graphicsLayer { shape = formaHoja(.02f); clip = true }
-                            .background(if (t.principal) OrigamiColor.naranja else Color(0xFF2E3033)).clickable { t.accion() }
+                            .background(if (t.principal) OrigamiColor.naranja else Color(0xFF2E3033))
+                            .then(if (enf) Modifier.border(esc.d(5), OrigamiColor.porcelana, RoundedCornerShape(esc.d(6))) else Modifier)
+                            .clickable { t.accion() }
                             .padding(horizontal = esc.d(22), vertical = esc.d(16)),
                         verticalArrangement = Arrangement.SpaceBetween,
                     ) {
@@ -363,7 +367,7 @@ private fun RejillaToques(toques: List<Toque>, columnas: Int = 3, alto: Float = 
 }
 
 @Composable
-private fun FichasCompa(titulo: String, opciones: List<Pair<String, String>>, puesta: String, alTocar: (String) -> Unit) {
+private fun FichasCompa(titulo: String, opciones: List<Pair<String, String>>, puesta: String, enfocada: String? = null, alTocar: (String) -> Unit) {
     val esc = LocalEscala.current
     Column(verticalArrangement = Arrangement.spacedBy(esc.d(10))) {
         OT(titulo.uppercase(), 15f, color = Color(0xFF6D6357), fam = "mono", espaciado = 2.4f)
@@ -371,6 +375,7 @@ private fun FichasCompa(titulo: String, opciones: List<Pair<String, String>>, pu
             opciones.forEach { (id, nombre) ->
                 val on = id == puesta
                 Box(Modifier.height(esc.d(60)).clip(CircleShape).background(if (on) OrigamiColor.tinta else Color(0xFFE3D6C3))
+                    .then(if (id == enfocada) Modifier.border(esc.d(4), OrigamiColor.naranja, CircleShape) else Modifier)
                     .clickable { alTocar(id) }.padding(horizontal = esc.d(22)), contentAlignment = Alignment.Center) {
                     OT(nombre, 22f, color = if (on) OrigamiColor.porcelana else OrigamiColor.tinta, peso = FontWeight.Bold, lineas = 1)
                 }
@@ -395,11 +400,13 @@ private fun toquesJuego(e: Estado, j: cl.nikalbazu.diptico.data.Juego, volver: T
 }
 
 @Composable
-private fun CompaFicha(e: Estado, clave: String, modifier: Modifier) {
+private fun CompaFicha(e: Estado, sv: OrigamiSecVista, clave: String, modifier: Modifier) {
     val j = e.juegosPorClave[clave] ?: return
     HojaCompa("Ficha abierta arriba", j.titulo, modifier) {
         Spacer(Modifier.weight(1f))
-        RejillaToques(toquesJuego(e, j, Toque("Cerrar", "B") { OrigamiSec.cerrarFicha() }), alto = 128f)
+        // Botones de la ficha con el mando (Jugar, Favorito, Colección, Editar) → su toque aquí abajo.
+        val foco = if (sv.fz == "b") when (sv.fi) { 0 -> 0; 1 -> 2; 2 -> 3; 3 -> 1; else -> -1 } else -1
+        RejillaToques(toquesJuego(e, j, Toque("Cerrar", "B") { OrigamiSec.cerrarFicha() }), alto = 128f, foco = foco)
     }
 }
 
@@ -422,8 +429,12 @@ private fun CompaSeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVista, modifi
             } else {
                 val j = OrigamiSec.juegoEnfocado(e)
                 HojaCompa("${u?.sigla ?: ""} · ${OrigamiSec.listaAdentro(e).size} juegos", j?.titulo ?: "", modifier) {
-                    FichasCompa("Ver como", OrigamiSec.MODOS.map { it to OrigamiSec.NOMBRE_MODO.getValue(it) }, sv.modo) { m -> irASec(); OrigamiSec.cambiar { it.copy(modo = m, barra = -1) } }
-                    FichasCompa("Mostrar", OrigamiSec.FILTROS.map { it to OrigamiSec.NOMBRE_FILTRO.getValue(it) }, sv.filtro) { f -> irASec(); OrigamiSec.cambiar { it.copy(filtro = f, a = 0, barra = -1) } }
+                    // El foco del mando en la barra (arriba ya no se dibuja en la Thor) se ve aquí, con borde naranja.
+                    val nm = OrigamiSec.MODOS.size
+                    FichasCompa("Ver como", OrigamiSec.MODOS.map { it to OrigamiSec.NOMBRE_MODO.getValue(it) }, sv.modo,
+                        OrigamiSec.MODOS.getOrNull(sv.barra)) { m -> irASec(); OrigamiSec.cambiar { it.copy(modo = m, barra = -1) } }
+                    FichasCompa("Mostrar", OrigamiSec.FILTROS.map { it to OrigamiSec.NOMBRE_FILTRO.getValue(it) }, sv.filtro,
+                        if (sv.barra >= nm) OrigamiSec.FILTROS.getOrNull(sv.barra - nm) else null) { f -> irASec(); OrigamiSec.cambiar { it.copy(filtro = f, a = 0, barra = -1) } }
                     Spacer(Modifier.weight(1f))
                     if (j != null) RejillaToques(toquesJuego(e, j, Toque("‹ Universos", "salir") { irASec(); OrigamiSec.salirAdentro() }), alto = 104f)
                 }
