@@ -93,7 +93,7 @@ private fun loAbierto(e: Estado, v: OrigamiVista, sv: OrigamiSecVista): Abierto?
         e.quedaste -> Abierto("Terminaste de jugar", "¿Dónde quedaste?", "Elige arriba cómo anotarlo.", { Diptico.cerrarQuedaste() })
         e.donde != null -> Abierto("Abrir", "¿Dónde lo abro?", "Elige arriba la pantalla.", { Diptico.cerrarDonde() })
         e.panel == Panel.FICHA && e.extra.editorJuego -> Abierto("Editar juego", e.juegosPorClave[e.fichaDe]?.titulo ?: "Editar juego",
-            "Elige qué cambiar con el mando o tocando arriba.", { Diptico.cerrarPanel() })
+            "O toca aquí lo que quieras cambiar.", { Diptico.cerrarPanel() })
         e.panel != Panel.NINGUNO -> Abierto("Ventana abierta", nombrePanel(e.panel), "Muévete con el mando o toca arriba.", { Diptico.cerrarPanel() })
         v.menu != null -> Abierto("Menú abierto", when (v.menu) { "dippo" -> "Menú de DIPPO"; "perfil", "perfil_logros" -> "Tu perfil"; else -> "Opciones" },
             "Elige arriba con el mando.", { Origami.cerrarMenu() })
@@ -210,6 +210,24 @@ private fun TarjetaAbierto(e: Estado, a: Abierto, modifier: Modifier) {
         OT("Está abierto en la pantalla de arriba. ${a.texto}", 25f, color = Color(0xFF4A433B), fam = "texto", lineas = 2,
             modifier = Modifier.padding(top = esc.d(12)))
         Spacer(Modifier.weight(1f))
+        // Editando un juego: lo que más se cambia, a un toque desde abajo, y «Listo».
+        if (e.panel == Panel.FICHA && e.extra.editorJuego) {
+            val ops = Diptico.opcionesFicha()
+            @Composable fun Rapido(t: String, m: Modifier) {
+                val i = ops.indexOfFirst { it.titulo == t }
+                BotonCompania(t, false, m) { if (i >= 0) { Diptico.actualizar { it.copy(indice = i) }; Diptico.usarOpcionEditor(i) } }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(esc.d(16))) {
+                Row(horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
+                    Rapido("Nombre", Modifier.weight(1f)); Rapido("Portada", Modifier.weight(1f)); Rapido("Imagen grande", Modifier.weight(1.25f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
+                    Rapido("Logo", Modifier.weight(1f))
+                    BotonCompania("B · Listo", true, Modifier.weight(2.3f)) { a.cerrar() }
+                }
+            }
+            return@Column
+        }
         val d = e.dialogo
         Row(horizontalArrangement = Arrangement.spacedBy(esc.d(20))) {
             if (a.pregunta && d != null) {

@@ -60,7 +60,7 @@ fun EditorJuegoOrigami(e: Estado) {
             val esc = LocalEscala.current
             Column(Modifier.fillMaxSize().padding(start = esc.d(56), end = esc.d(56), top = esc.d(44), bottom = esc.d(36))) {
                 CabeceraHoja("Editar juego${c?.let { " · ${it.bonito}" } ?: ""}", j.titulo) {
-                    BotonHoja("Listo", principal = true) { Diptico.cerrarPanel() }
+                    PastillaHoja("Listo", activa = true) { Diptico.cerrarPanel() }
                 }
                 Box(Modifier.padding(top = esc.d(22)).fillMaxWidth().height(esc.d(2)).background(LineaEditor))
                 Row(Modifier.weight(1f).fillMaxWidth().padding(top = esc.d(26)), horizontalArrangement = Arrangement.spacedBy(esc.d(44))) {
@@ -155,7 +155,8 @@ private fun ListaEditor(e: Estado, ops: List<Opcion>, modifier: Modifier) {
     val st = rememberLazyListState()
     LaunchedEffect(e.indice) {
         val k = filas.indexOfFirst { it.first == e.indice }
-        if (k >= 0) st.mostrar(if (k > 0 && filas[k - 1].first < 0) k - 1 else k)
+        // Al comienzo se ve la lista desde arriba (con el rótulo del primer grupo).
+        if (k in 0..2) st.animateScrollToItem(0) else if (k > 0) st.mostrar(if (filas[k - 1].first < 0) k - 1 else k)
     }
     LazyColumn(modifier, state = st, contentPadding = PaddingValues(bottom = esc.d(20)), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
         itemsIndexed(filas) { _, (i, grupo) ->
