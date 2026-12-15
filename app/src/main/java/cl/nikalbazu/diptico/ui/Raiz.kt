@@ -100,6 +100,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         rol == Rol.UNICA && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && !e.editandoWidgets -> "inicio"
                         rol == Rol.UNICA -> "unica"
                         rol == Rol.SUPERIOR && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && e.fichaFijada == null && !e.editandoWidgets -> "inicio"
+                        // ORIGAMI: las ventanas con mucho texto se abren en la pantalla de arriba.
+                        rol == Rol.SUPERIOR && origami && !e.unaPantalla && e.sesion == null && e.panel in PANELES_SOLO_ARRIBA -> "origamiArribaVentana"
                         rol == Rol.SUPERIOR && e.fichaFijada != null && e.panel == Panel.NINGUNO && e.sesion == null -> "ficha"
                         rol == Rol.SUPERIOR -> "superior"
                         // ORIGAMI: la pantalla de abajo (CONTROL) mientras no haya nada abierto encima.
@@ -127,6 +129,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         "ficha" -> PantallaSuperior(e.copy(juegoSel = e.fichaFijada, consolaSel = "todo"))
                         "superior" -> PantallaSuperior(e)
                         "origamiAbajo" -> OrigamiAbajo(e)
+                        "origamiArribaVentana" -> PanelArribaOrigami(e)
                         else -> PantallaInferior(e, miPantalla)
                     }
                     }
@@ -156,7 +159,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 if (e.protector && !(rol == Rol.INFERIOR && e.unaPantalla)) Protector(e, rol)
                 // Bienvenida al encender (y el recordatorio si estabas jugando), encima de todo menos la animación de entrada.
                 AnimatedVisibility(
-                    visible = e.bienvenida > 0L && !e.intro && !(rol == Rol.INFERIOR && e.unaPantalla),
+                    visible = e.bienvenida > 0L && !e.intro && !origami && !(rol == Rol.INFERIOR && e.unaPantalla),
                     enter = fadeIn(tween(380)), exit = fadeOut(tween(420)),
                 ) { Bienvenida(e, rol) }
                 // ¿En qué pantalla lo abro?: la ventana va donde está el estante (abajo); arriba, un marco si se abrirá ahí.

@@ -113,6 +113,8 @@ fun PantallaSuperior(e: Estado) {
         PantallaInicio(e)
         return
     }
+    // ORIGAMI: lo que no tiene vista propia muestra el Inicio de Origami, nunca la portada de antes.
+    if (cl.nikalbazu.diptico.estado.origamiUI()) { OrigamiArriba(e, deFondo = true); return }
     // Portada ↔ widgets: dos páginas seguidas que se deslizan con el dedo (el botón y el atajo también las mueven).
     InicioDeslizable(
         e,

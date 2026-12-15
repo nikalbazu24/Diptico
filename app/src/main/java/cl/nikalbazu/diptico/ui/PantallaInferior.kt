@@ -117,7 +117,30 @@ fun PantallaInferior(e: Estado, miDisplay: Int) {
                 else -> ColeccionAbajo(e)
             }
         }
-        Paneles(e, conAyuda = false)
+        // En Origami con dos pantallas, estas ventanas (con mucho texto) se abren en la de arriba: aquí quedan los atajos.
+        if (!(cl.nikalbazu.diptico.estado.origamiUI() && !e.unaPantalla && e.panel in PANELES_SOLO_ARRIBA)) Paneles(e, conAyuda = false)
+    }
+}
+
+/** Las ventanas que en Origami (dos pantallas) viven solo arriba, sobre una hoja de papel. */
+val PANELES_SOLO_ARRIBA = setOf(Panel.BUSCAR, Panel.PASO, Panel.CARPETAS, Panel.ESTADISTICAS, Panel.PORTS, Panel.ESTUDIO)
+
+/** Esa ventana dibujada en la pantalla de arriba: el Inicio de Origami desenfocado detrás y la hoja encima. */
+@Composable
+fun PanelArribaOrigami(e: Estado) {
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().blur(18.dp)) { OrigamiArriba(e, deFondo = true) }
+        HojaOrigami(true) {
+            when (e.panel) {
+                Panel.BUSCAR -> PanelBuscar(e)
+                Panel.PASO -> PanelPaso(e)
+                Panel.CARPETAS -> PanelCarpetas(e)
+                Panel.ESTADISTICAS -> PanelEstadisticas(e)
+                Panel.PORTS -> PanelPorts(e)
+                Panel.ESTUDIO -> PanelEstudio(e)
+                else -> Box(Modifier.fillMaxSize())
+            }
+        }
     }
 }
 

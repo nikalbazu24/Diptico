@@ -148,12 +148,12 @@ private val DIPPO_UNA = Offset(44f, 178f)
 private val DIPPO_ABAJO = Offset(30f, 220f)
 
 @Composable
-fun OrigamiArriba(e: Estado) {
+fun OrigamiArriba(e: Estado, deFondo: Boolean = false) {
     androidx.compose.runtime.SideEffect { Fluidez.contar("Origami arriba") }
     val v by Origami.vista.collectAsState()
     val j = Origami.destacado(e)
     val p = paletaOrigami(j)
-    LaunchedEffect(Unit) { Origami.preparar(Diptico.estado.value) }
+    if (!deFondo) LaunchedEffect(Unit) { Origami.preparar(Diptico.estado.value) }
     val prog by animateFloatAsState(if (v.espacio) 1f else 0f, tween(duracionMovimiento(440)), label = "pliego-arriba")
     LienzoBoceto(1920f, 1080f, Modifier.testTag("origami-arriba"), fondo = OrigamiColor.grafito) {
         val esc = LocalEscala.current
@@ -170,11 +170,13 @@ fun OrigamiArriba(e: Estado) {
             MarcasEditoriales(Modifier.fillMaxSize())
             Puntos(Modifier.offset(esc.d(100), esc.d(430)))
             if (j != null) {
-                InfoJuego(e, j, p, v, conBotones = false, Modifier.offset(esc.d(150), esc.d(250)).width(esc.d(760)))
-                EtiquetaVertical(e, j, Modifier.align(Alignment.TopEnd).offset(x = -esc.d(70), y = esc.d(250)))
+                // Arriba va todo lo que se lee: el juego con sus botones y los recientes. Abajo quedan las pestañas y los atajos.
+                InfoJuego(e, j, p, v, conBotones = true, Modifier.offset(esc.d(150), esc.d(120)).width(esc.d(760)))
+                EtiquetaVertical(e, j, Modifier.align(Alignment.TopEnd).offset(x = -esc.d(70), y = esc.d(180)))
                 OT("COMPOSICIÓN ${nivelOrigami(j)} · ${nombreNivel(nivelOrigami(j))}", 13f, color = Color(0x8CF4EEE4), fam = "mono", espaciado = 2.5f,
                     traducir = false, modifier = Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(300), y = -esc.d(14)))
-                IndiceRecientes(e, j, Modifier.offset(esc.d(150), esc.d(alto - 92f)))
+                RotuloOrigami("Recientes", Modifier.offset(esc.d(148), esc.d(alto - 372f)))
+                CarruselOrigami(e, v, ancho = 262f, alto = 214f, antes = 3, modifier = Modifier.offset(esc.d(150), esc.d(alto - 356f)).fillMaxWidth().height(esc.d(272)))
             } else SinJuegos(Modifier.offset(esc.d(150), esc.d(300)))
         }
         if (!enSeccion && sv.ficha == null && prog > 0f) Box(Modifier.fillMaxSize().graphicsLayer { translationY = (1f - prog) * 160f * esc.factor * density; alpha = prog }) {
@@ -189,6 +191,8 @@ fun OrigamiArriba(e: Estado) {
         }
         }
         VeloDippo(v)
+        // Las ventanas de DIPPO y del perfil se abren en la pantalla grande.
+        VentanaDippo(e, v, doble = false)
         IntroOrigamiArriba(e)
     }
 }
@@ -210,19 +214,17 @@ fun OrigamiAbajo(e: Estado, deFondo: Boolean = false) {
         if (sv.ficha != null) FichaAbajo(e)
         else if (enSeccion) SeccionAbajo(e, v)
         else if (j != null) {
-            Column(Modifier.offset(esc.d(370), esc.d(46)).widthIn(max = esc.d(820))) {
+            Column(Modifier.offset(esc.d(370), esc.d(60)).widthIn(max = esc.d(820))) {
                 RotuloOrigami(if (Origami.jugado(e, j)) "Continuar jugando" else "De tu biblioteca", px = 16f)
-                OT(j.titulo, 46f, peso = FontWeight.Bold, espaciado = -0.7f, traducir = false, modifier = Modifier.padding(top = esc.d(16)))
+                OT(j.titulo, 40f, peso = FontWeight.Bold, espaciado = -0.7f, lineas = 2, traducir = false, modifier = Modifier.padding(top = esc.d(14)))
                 val c = Consolas.porId(j.consolaId)
                 OT(listOfNotNull(c?.nombre, c?.bonito, Origami.emuladorDe(e, j)?.let { "se abre con $it" }).joinToString(" · "), 18f,
                     color = Color(0xFFBFB5A7), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(8)))
             }
-            BotonesJuego(e, j, v, Modifier.offset(esc.d(370), esc.d(226)))
         } else SinJuegos(Modifier.offset(esc.d(370), esc.d(60)))
         if (!enSeccion && sv.ficha == null) {
-            RotuloOrigami("Recientes", Modifier.offset(esc.d(366), esc.d(340)))
-            CarruselOrigami(e, v, ancho = 240f, alto = 196f, antes = 1, modifier = Modifier.offset(esc.d(350), esc.d(344)).fillMaxWidth().height(esc.d(262)))
-            Rapidas(e, v, Modifier.offset(esc.d(370), esc.d(650)))
+            RotuloOrigami("Atajos", Modifier.offset(esc.d(366), esc.d(250)))
+            Rapidas(e, v, Modifier.offset(esc.d(370), esc.d(290)))
         }
         FoldOrigami(v, paso = 122f, Modifier.offset(y = esc.d(40)))
         if (!v.dippoOculto) {
@@ -233,7 +235,9 @@ fun OrigamiAbajo(e: Estado, deFondo: Boolean = false) {
         if (v.menu !in Origami.VENTANAS) GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
         }
-        VentanaDippo(e, v, doble = true)
+        // La ventana de DIPPO o del perfil está arriba: aquí solo se atenúa y se deja la guía de botones.
+        VeloDippo(v)
+        if (v.menu in Origami.VENTANAS) GuiaOrigami(guia(e, v), Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(40), y = -esc.d(34)))
         MenusOrigami(v, dippoEn = Offset(DIPPO_ABAJO.x + 170f, alto - 240f), juegoDerecha = false)
         IntroOrigamiAbajo(e)
     }
@@ -606,20 +610,26 @@ private fun Rapidas(e: Estado, v: OrigamiVista, modifier: Modifier) {
         Triple("emulador", "Emulador", emu),
         Triple("buscar", "Buscar", "en tu biblioteca"),
     )
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
-        datos.forEachIndexed { i, (ic, n, val_) ->
-            val foco = v.zona == "rapidas" && v.indice == i
-            val sube by animateFloatAsState(if (foco) 1f else 0f, tween(200), label = "rapida")
-            Column(
-                Modifier.graphicsLayer { translationY = -sube * 6f * esc.factor * density; shadowElevation = 10f * esc.factor * density; shape = formaHoja(.03f); clip = true }
-                    .size(esc.d(196), esc.d(128))
-                    .drawWithCache { onDrawBehind { drawRect(if (foco) OrigamiColor.naranja else OrigamiColor.porcelana); drawRect(pincelPapel(), alpha = .5f, blendMode = BlendMode.Multiply) } }
-                    .clickable { Origami.cambiar { it.copy(zona = "rapidas", indice = i) }; Origami.usarRapida(i) }
-                    .padding(start = esc.d(20), top = esc.d(20), end = esc.d(14)),
-            ) {
-                IconoOrigami(ic, 34f, OrigamiColor.tinta)
-                OT(n, 22f, color = OrigamiColor.tinta, peso = FontWeight.SemiBold, modifier = Modifier.padding(top = esc.d(10)))
-                OT(val_, 14f, color = if (foco) Color(0xFF2A160A) else Color(0xFF6F6458), fam = "mono", traducir = false, modifier = Modifier.padding(top = esc.d(4)))
+    // Dos por fila y grandes: en la pantalla de abajo son los atajos que se tocan con el pulgar.
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(esc.d(22))) {
+        datos.chunked(2).forEachIndexed { fila, par ->
+            Row(horizontalArrangement = Arrangement.spacedBy(esc.d(22))) {
+                par.forEachIndexed { k, (ic, n, val_) ->
+                    val i = fila * 2 + k
+                    val foco = v.zona == "rapidas" && v.indice == i
+                    val sube by animateFloatAsState(if (foco) 1f else 0f, tween(200), label = "rapida")
+                    Column(
+                        Modifier.graphicsLayer { translationY = -sube * 6f * esc.factor * density; shadowElevation = 10f * esc.factor * density; shape = formaHoja(.03f); clip = true }
+                            .size(esc.d(398), esc.d(200))
+                            .drawWithCache { onDrawBehind { drawRect(if (foco) OrigamiColor.naranja else OrigamiColor.porcelana); drawRect(pincelPapel(), alpha = .5f, blendMode = BlendMode.Multiply) } }
+                            .clickable { Origami.cambiar { it.copy(zona = "rapidas", indice = i) }; Origami.usarRapida(i) }
+                            .padding(start = esc.d(30), top = esc.d(30), end = esc.d(22)),
+                    ) {
+                        IconoOrigami(ic, 48f, OrigamiColor.tinta)
+                        OT(n, 32f, color = OrigamiColor.tinta, peso = FontWeight.SemiBold, modifier = Modifier.padding(top = esc.d(16)))
+                        OT(val_, 18f, color = if (foco) Color(0xFF2A160A) else Color(0xFF6F6458), fam = "mono", lineas = 1, traducir = false, modifier = Modifier.padding(top = esc.d(6)))
+                    }
+                }
             }
         }
     }
