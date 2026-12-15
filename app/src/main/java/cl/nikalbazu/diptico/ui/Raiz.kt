@@ -178,7 +178,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 if ((if (tienda) !arribaFisica || rol == Rol.UNICA else delEstante) && e.dialogo != null) VentanaDialogo(e)
                 // En modo una pantalla, la de abajo no muestra la animación.
                 val sinIntro = rol == Rol.INFERIOR && rolIntro == Rol.INFERIOR && e.unaPantalla
-                if (e.intro && !sinIntro) Intro(rolIntro)
+                // Origami tiene su propia introducción (OrigamiIntro): la animación de entrada vieja ya no se muestra.
+                if (e.intro && !sinIntro && !origamiUI()) Intro(rolIntro)
             }
             if (barra && !(e.relojGrande && rol != Rol.INFERIOR)) BarraSistema(e, Modifier.align(Alignment.TopCenter),
                 estilo = if (miPantalla == android.view.Display.DEFAULT_DISPLAY) e.extra.estiloBarraArriba else e.extra.estiloBarraAbajo)

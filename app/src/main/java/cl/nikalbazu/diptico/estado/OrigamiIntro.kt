@@ -145,7 +145,7 @@ object OrigamiIntro {
     fun terminar(saltada: Boolean = false) {
         val v = _vista.value
         cambiar { it.copy(on = false) }
-        runCatching { Diptico.almacen.guardarTexto("origamiIntroVista", "1") }.onFailure { Fallas.anotar(it) }
+        runCatching { Diptico.almacen.guardarTexto("origamiIntroVista3", "1") }.onFailure { Fallas.anotar(it) }
         Sonidos.aceptar()
         val ctx = Diptico.app
         val bajar = Nativos.PORTS.filter { it.paquete in v.elegidos && !Lanzador.instalado(ctx, it.paquete) }

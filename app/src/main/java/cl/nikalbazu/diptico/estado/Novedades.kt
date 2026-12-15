@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0.1-95"
-    const val NOMBRE = "3.0.1 · Ventanas de papel"
+    const val ID = "origami-3.0.2-96"
+    const val NOMBRE = "3.0.2 · Introducción nueva"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -676,8 +676,11 @@ object Novedades {
         Version("origami-3.0.0-94", "3.0.0 · Origami", listOf(
             Pagina("Origami 3.0.0", "La primera versión oficial de Origami: Universos, Colecciones, Actividad, Origami Studio, tu perfil, la ventana de DIPPO y En partida, todo en papel plegado.", Icono.CHISPA, 0xFFFF5722, "Origami"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0.1-95", "3.0.1 · Ventanas de papel", listOf(
             Pagina("Ventanas de papel", "Buscar, Mi paso, Tu año, tu perfil, tus apps, la guía de botones y las imágenes del juego ahora se abren como hojas de Origami, con el Inicio desenfocado detrás. Start abre Sistema.", Icono.CHISPA, 0xFFFF5722, "Origami"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Introducción nueva", "Al abrir Origami ya no sale la animación de antes: ahora ves la introducción nueva, con las hojas de papel que se pliegan hasta formar el logo.", Icono.CHISPA, 0xFFFF5722, "Origami"),
         )),
     )
 
