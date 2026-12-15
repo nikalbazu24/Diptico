@@ -661,7 +661,7 @@ private fun BoxScope.MesaColeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVis
     val esc = LocalEscala.current
     val c = OrigamiSec.colecciones(e).getOrNull(sv.c) ?: return
     val lista = c.juegos
-    val cols = if (doble) 5 else 6
+    val cols = 5
     val foco = v.zona == "sec"
     val x = if (doble) 0f else 372f
     val y = if (doble) 0f else 70f
@@ -669,7 +669,7 @@ private fun BoxScope.MesaColeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVis
         KickerO("Colección · ${lista.size} juegos", Modifier.offset(esc.d(x), esc.d(y)))
         OTItalica(c.nombre.uppercase(), 56f, sombra = Color(0x66000000), modifier = Modifier.offset(esc.d(x), esc.d(y + 34)))
     } else KickerO("${c.nombre} · ${lista.size} juegos")
-    val hoja = Modifier.offset(esc.d(if (doble) 0 else 352), esc.d(if (doble) 40 else 200)).width(esc.d(if (doble) 880 else 1520)).height(esc.d(if (doble) 860 else 840))
+    val hoja = Modifier.offset(esc.d(if (doble) 0 else 352), esc.d(if (doble) 40 else 200)).width(esc.d(if (doble) 880 else 1500)).height(esc.d(if (doble) 860 else 770))
     Box(hoja.rotate(if (doble) 0f else -.6f).graphicsLayer { shadowElevation = 18f * esc.factor * density; shape = formaHoja(.008f); clip = true }
         .drawWithCache { val p = pincelPapel(); onDrawBehind { drawRect(Color(0xFFEFE5D4)); drawRect(p, alpha = .55f, blendMode = BlendMode.Multiply) } }) {
         if (lista.isEmpty()) Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -689,8 +689,8 @@ private fun BoxScope.MesaColeccion(e: Estado, v: OrigamiVista, sv: OrigamiSecVis
                         if (sv.a == i) OrigamiSec.abrirFicha(j.clave) else OrigamiSec.cambiar { it.copy(a = i) }
                     }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            PegadaO(j, if (doble) 130f else 190f, elegida = el)
-                            OT(j.titulo, 15f, color = OrigamiColor.tinta, peso = FontWeight.SemiBold, lineas = 1, traducir = false, modifier = Modifier.padding(top = esc.d(10)).widthIn(max = esc.d(if (doble) 140 else 200)))
+                            PegadaO(j, if (doble) 130f else 230f, elegida = el)
+                            OT(j.titulo, if (doble) 15f else 21f, color = OrigamiColor.tinta, peso = FontWeight.SemiBold, lineas = 1, traducir = false, modifier = Modifier.padding(top = esc.d(10)).widthIn(max = esc.d(if (doble) 140 else 250)))
                         }
                     }
                 }
@@ -1059,16 +1059,16 @@ private fun BoxScope.SistemaEscenario(e: Estado, v: OrigamiVista, sv: OrigamiSec
     val enf = if (sv.sisSub >= 0) sv.subFila else sv.sisFila
     val x = if (doble) 150f else 372f
     val y = if (doble) 120f else 70f
-    Column(Modifier.offset(esc.d(x), esc.d(y)).width(esc.d(if (doble) 1560 else 860))) {
+    Column(Modifier.offset(esc.d(x), esc.d(y)).width(esc.d(if (doble) 1560 else 1480))) {
         KickerO(if (sv.sisOtra.isNotEmpty()) "Sistema · B para volver" else "Sistema · ${sv.sis + 1} de ${fichas.size}" + (sub?.let { " · ${it.titulo}" } ?: ""), px = if (doble) 22f else 17f)
         val otra = sv.sisOtra.takeIf { it.isNotEmpty() }?.let { runCatching { Seccion.valueOf(it) }.getOrNull() }
         OTItalica((sub?.titulo ?: otra?.titulo ?: s.titulo).uppercase(), if (doble) 80f else 58f, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(14)))
-        OT(sub?.ayuda?.ifBlank { null } ?: otra?.ayuda ?: s.ayuda, if (doble) 26f else 18f, color = Color(0xFFBDB3A5), fam = "texto", lineas = 2, modifier = Modifier.padding(top = esc.d(8)))
+        OT(sub?.ayuda?.ifBlank { null } ?: otra?.ayuda ?: s.ayuda, if (doble) 26f else 21f, color = Color(0xFFBDB3A5), fam = "texto", lineas = if (doble) 2 else 1, modifier = Modifier.padding(top = esc.d(8)))
         val st = rememberLazyListState()
         LaunchedEffect(enf) { if (enf >= 0) st.animateScrollToItem((enf - 2).coerceAtLeast(0)) }
-        LazyColumn(Modifier.padding(top = esc.d(16)).fillMaxWidth().height(esc.d(if (doble) 640 else 340)).clipToBounds(), state = st,
-            verticalArrangement = Arrangement.spacedBy(esc.d(if (doble) 10 else 6)), contentPadding = PaddingValues(bottom = esc.d(20))) {
-            itemsIndexed(filas) { i, o -> FilaAjusteO(o, i == enf && v.zona == "sec", i, grande = doble) }
+        LazyColumn(Modifier.padding(top = esc.d(16)).fillMaxWidth().height(esc.d(if (doble) 640 else 400)).clipToBounds(), state = st,
+            verticalArrangement = Arrangement.spacedBy(esc.d(8)), contentPadding = PaddingValues(bottom = esc.d(20))) {
+            itemsIndexed(filas) { i, o -> FilaAjusteO(o, i == enf && v.zona == "sec", i, grande = true) }
         }
     }
 }

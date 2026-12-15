@@ -144,17 +144,20 @@ private fun TarjetaAhora(e: Estado, modifier: Modifier) {
             OT(listOfNotNull(c?.bonito, Origami.emuladorDe(e, j)).joinToString(" · "), 21f, color = Color(0xFF6D6357), fam = "mono", lineas = 1,
                 traducir = false, modifier = Modifier.padding(top = esc.d(6)))
             val d = e.datos[j.clave]
-            val horas = (d?.tiempo ?: 0L) / 3_600_000.0
+            val seg = d?.tiempo ?: 0L  // segundos
+            val horas = seg / 3600.0
             Row(Modifier.padding(top = esc.d(18)), horizontalArrangement = Arrangement.spacedBy(esc.d(40))) {
-                DatoAhora(if (horas >= 1) "%.1f h".format(horas) else "${((d?.tiempo ?: 0L) / 60_000)} min", "jugado")
+                DatoAhora(if (horas >= 1) "%.1f h".format(horas) else "${seg / 60} min", "jugado")
                 DatoAhora(if (d?.favorito == true) "Sí" else "No", "favorito")
             }
             Spacer(Modifier.weight(1f))
             val paso = d?.paso.orEmpty()
-            if (paso.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = esc.d(16))) {
-                Box(Modifier.size(esc.d(5), esc.d(30)).background(OrigamiColor.naranja))
-                OT(paso, 22f, color = OrigamiColor.tinta, peso = FontWeight.SemiBold, fam = "texto", lineas = 1, traducir = false,
-                    modifier = Modifier.padding(start = esc.d(14)))
+            // Tu próximo paso (o la invitación a anotarlo).
+            Column(Modifier.padding(bottom = esc.d(20)).fillMaxWidth().background(Color(0x14221F1C)).padding(horizontal = esc.d(20), vertical = esc.d(14))) {
+                OT("TU PRÓXIMO PASO", 15f, color = Color(0xFF8A7E70), fam = "mono", espaciado = 2f)
+                OT(paso.ifBlank { "Aún no anotas dónde vas: toca «Mi paso»." }, 24f, color = OrigamiColor.tinta,
+                    peso = if (paso.isBlank()) FontWeight.Medium else FontWeight.SemiBold, fam = "texto", lineas = 2, traducir = paso.isBlank(),
+                    modifier = Modifier.padding(top = esc.d(4)))
             }
             Row(
                 Modifier.height(esc.d(84)).clip(CircleShape).background(OrigamiColor.naranja)
