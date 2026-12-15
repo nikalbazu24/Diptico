@@ -186,7 +186,7 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             Panel.BUSCAR -> BuscarOrigami(e)
             Panel.CARPETAS -> PanelCarpetas(e)
             // En Origami con una pantalla, el teclado ya muestra el texto: la hoja solo se ve sin teclado.
-            Panel.PASO -> if (!e.conTeclado) PasoOrigami(e)
+            Panel.PASO -> if (!e.conTeclado || LocalThorArriba.current) PasoOrigami(e)
             Panel.CLAVE -> PanelClave(e)
             Panel.PORTS -> PanelPorts(e)
             Panel.FICHA -> PanelFicha(e)

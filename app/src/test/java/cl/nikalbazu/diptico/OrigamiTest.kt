@@ -306,7 +306,15 @@ class OrigamiTest {
         Estilo.tema = Temas.incluidos[0]
         Idioma.fijar(ApplicationProvider.getApplicationContext(), "es")
         regla.mainClock.autoAdvance = false
-        regla.setContent { Lienzo(estado.oscuro, Modifier.fillMaxSize(), estado.tamTexto) { Raiz(estado, rol, 0) } }
+        // Como MainActivity en la Thor: arriba va Origami entero (como una pantalla) y abajo la compañera.
+        val thorArriba = rol == Rol.SUPERIOR && !estado.unaPantalla && estado.sesion == null
+        regla.setContent {
+            Lienzo(estado.oscuro, Modifier.fillMaxSize(), estado.tamTexto) {
+                if (thorArriba) androidx.compose.runtime.CompositionLocalProvider(cl.nikalbazu.diptico.ui.LocalThorArriba provides true) {
+                    Raiz(estado.copy(dosDisponibles = false), Rol.UNICA, 0)
+                } else Raiz(estado, rol, 0)
+            }
+        }
         regla.mainClock.advanceTimeBy(1800)
         regla.onRoot().captureRoboImage("capturas/$nombre.png")
     }
@@ -450,6 +458,22 @@ class OrigamiTest {
     @Config(qualifiers = ABAJO)
     @Test fun f67_thor_galeria_personajes() = foto("origami_67_personajes", Rol.INFERIOR, base().copy(panel = Panel.GALERIA, galeria = "personajes"))
     @Test fun f70_reloj() = foto("origami_70_reloj", Rol.UNICA, una.copy(relojGrande = true))
+
+    // ——— Thor 3.0.2: abajo la compañera ———
+    @Config(qualifiers = ABAJO)
+    @Test fun f71_compania_inicio() = foto("origami_71_compania_inicio", Rol.INFERIOR)
+    @Config(qualifiers = ABAJO)
+    @Test fun f72_compania_pregunta() {
+        Diptico.fijarParaPrueba(base())
+        Diptico.mostrarGuiaBotones()
+        foto("origami_72_compania_pregunta", Rol.INFERIOR, Diptico.estado.value)
+    }
+    @Config(qualifiers = ABAJO)
+    @Test fun f73_compania_ventana() = foto("origami_73_compania_ventana", Rol.INFERIOR, base().copy(panel = Panel.APPS))
+    @Test fun f74_thor_arriba_sistema() = fotoSec("origami_74_thor_arriba_sistema", Rol.SUPERIOR, base(), 5, OrigamiSecVista(sis = 0, sisFila = 1))
+    @Test fun f75_thor_arriba_actividad() = fotoSec("origami_75_thor_arriba_actividad", Rol.SUPERIOR, base(), 3, OrigamiSecVista(act = 0))
+    @Test fun f76_thor_arriba_coleccion() = fotoSec("origami_76_thor_arriba_coleccion", Rol.SUPERIOR, base(), 2, OrigamiSecVista(c = 1, cDentro = true))
+    @Test fun f77_thor_arriba_estudio() = fotoSec("origami_77_thor_arriba_estudio", Rol.SUPERIOR, base(), 4, OrigamiSecVista(est = 1))
 
     @Test fun f26_intro_una() {
         OrigamiIntro.abrir()

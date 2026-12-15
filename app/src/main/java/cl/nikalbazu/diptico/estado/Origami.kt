@@ -467,7 +467,7 @@ object Origami {
 
     private fun mover(e: Estado, dx: Int, dy: Int) {
         val v = _vista.value
-        val doble = !e.unaPantalla
+        val doble = false  // desde la 3.0.2 Origami siempre se arma como una pantalla (la Thor arriba entera)
         val lista = recientes(e)
         val iSel = lista.indexOfFirst { it.clave == e.juegoSel }.coerceAtLeast(0)
         fun a(zona: String, i: Int = 0) = cambiar { it.copy(zona = zona, indice = i) }
@@ -523,7 +523,7 @@ object Origami {
         when {
             // En las pestañas, B en la columna vuelve al Inicio.
             v.zona == "nav" && v.seccion != 0 -> { irASeccion(0); cambiar { it.copy(zona = "carrusel", indice = 0) } }
-            v.espacio -> cerrarEspacio(if (!Diptico.estado.value.unaPantalla) "rapidas" else "carrusel")
+            v.espacio -> cerrarEspacio("carrusel")
             v.zona != "carrusel" -> { Sonidos.atras(); cambiar { it.copy(zona = "carrusel", indice = 0) } }
         }
     }

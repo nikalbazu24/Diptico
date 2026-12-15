@@ -989,7 +989,8 @@ object Diptico {
      */
     fun intercambioEfectivo(e: Estado): Boolean {
         val s = e.sesion
-        if (s == null || s.dosPantallas || e.unaPantalla) return e.intercambiar
+        // Origami: sin juego abierto, Origami va siempre arriba entero y abajo la compañera (no se intercambian).
+        if (s == null || s.dosPantallas || e.unaPantalla) return false
         return s.displayId != Display.DEFAULT_DISPLAY
     }
 

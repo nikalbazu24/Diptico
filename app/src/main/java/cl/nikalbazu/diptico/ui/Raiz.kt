@@ -58,6 +58,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
     // Origami dibuja su propia hora y batería: la barra de sistema de antes no se usa.
     val barra = false
     val esc = LocalEscala.current
+    // Thor con Origami: la pantalla de abajo es la compañera (lo elegido, atajos, teclado), sin ventanas propias.
+    val compania = rol == Rol.INFERIOR && origami && !e.unaPantalla && e.sesion == null && e.configurado
     CompositionLocalProvider(
         LocalPantallaId provides miPantalla,
         LocalBarraSistema provides barra,
@@ -76,7 +78,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
         // Desenfoque detrás de lo que se abre encima: el centro de control, la bienvenida, el reloj grande o la continuación.
         val encima = e.extra.perfilEn == miPantalla || editorAqui(e, rol, miPantalla) || e.extra.anioEn == miPantalla || nativosAqui(e, rol) || e.extra.amigosEn == miPantalla || e.extra.discordLogin != null || e.dialogo != null || e.donde != null || e.quedaste || e.marcandoMapa != null || e.relojGrande || (e.continuacion > 0L && e.sesion?.let { miPantalla != it.displayId } == true)
         val desenfoque by animateDpAsState(if (encima && Estilo.efectosCompletos) 18.dp else 0.dp, tween(300), label = "desenfoque")
-        Box(Modifier.fillMaxSize()) {
+        if (compania) CompaneraOrigami(e, miPantalla) else Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().desenfoqueAnimado { desenfoque }) {
                     // Con algo abierto encima, lo de atrás queda quieto: así el desenfoque no se recalcula en cada cuadro.
@@ -128,7 +130,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 ) { RelojGrande(e) }
                 // Teclado de Díptico: en la pantalla contraria a la del texto.
                 AnimatedVisibility(
-                    visible = e.conTeclado && if (s != null && e.textoPara in setOf("asistente", "bisa_paso") && e.panel == Panel.CLAVE)
+                    visible = e.conTeclado && !LocalThorArriba.current && if (s != null && e.textoPara in setOf("asistente", "bisa_paso") && e.panel == Panel.CLAVE)
                         companeraLibre
                     // Origami con dos pantallas: el texto se lee arriba y el teclado va abajo, donde están los pulgares.
                     else if (origami && !e.unaPantalla && s == null) rol == Rol.INFERIOR

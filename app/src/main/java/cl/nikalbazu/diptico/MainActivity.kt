@@ -42,7 +42,11 @@ class MainActivity : BaseActivity() {
             Lienzo(e.oscuro, Modifier.fillMaxSize().margenPorcentaje(margen), t, z) {
                 if (e.unaPantalla) Raiz(e, Rol.UNICA, mi)
                 else Intercambio(Diptico.intercambioEfectivo(e), esArriba = true) { inter ->
-                    if (inter) Raiz(e, Rol.INFERIOR, mi, rolIntro = Rol.SUPERIOR) else Raiz(e, Rol.SUPERIOR, mi)
+                    // Origami en la Thor: arriba va Origami ENTERO, como una consola de una pantalla (la de abajo es la compañera).
+                    if (inter) Raiz(e, Rol.INFERIOR, mi, rolIntro = Rol.SUPERIOR)
+                    else androidx.compose.runtime.CompositionLocalProvider(cl.nikalbazu.diptico.ui.LocalThorArriba provides true) {
+                        Raiz(e.copy(dosDisponibles = false), Rol.UNICA, mi)
+                    }
                 }
             }
         }

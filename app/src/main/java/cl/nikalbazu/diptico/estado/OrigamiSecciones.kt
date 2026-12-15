@@ -243,7 +243,7 @@ object OrigamiSec {
      * conversación con DIPPO, centro de control…). Se ocultan en Sistema; sus datos guardados no se tocan.
      */
     private val NO_ORIGAMI = setOf(
-        "Acomodar el inicio", "Agregar widgets", "Estudio de widgets", "Hablar con DIPPO", "Conversar con DIPPO", "Hablar", "Borrar la conversación",
+        "Acomodar el inicio", "Intercambiar pantallas", "Agregar widgets", "Estudio de widgets", "Hablar con DIPPO", "Conversar con DIPPO", "Hablar", "Borrar la conversación",
         "Responder con voz", "Tienda de temas", "Temas de la comunidad", "Temas de fiestas", "Tema", "Cámbiame el tema", "Mezclar mi tema", "Mezcla",
         "Mi tema · fondo", "Configurar por tema", "Música según el tema", "Animar decoraciones", "Modo de efectos", "Modo", "Mis colores", "Color",
         "Alto contraste", "Tamaño de letra", "Escala de la interfaz", "Fondo", "Fondo del inicio", "Estilo del inicio", "Columnas de la grilla",
@@ -465,7 +465,7 @@ object OrigamiSec {
     private fun mover(e: Estado, dx: Int, dy: Int) {
         val v = _vista.value
         val s = Origami.vista.value.seccion
-        val doble = !e.unaPantalla
+        val doble = false  // Origami siempre como una pantalla
         when (s) {
             1 -> if (!v.dentro) {
                 val n = universos(e).size
