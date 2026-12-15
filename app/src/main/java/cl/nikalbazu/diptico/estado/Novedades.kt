@@ -685,6 +685,10 @@ object Novedades {
             Pagina("Fechas especiales", "Fiestas Patrias, Navidad, Halloween y más de 40 fechas: ese día cambian los colores, cae papel picado y DIPPO te saluda. Se cambia en Estudio › Fechas especiales.", Icono.MUNDO, 0xFFE63946, "Estudio"),
             Pagina("Sonidos de papel", "Moverte, elegir y abrir un juego ahora suenan a papel que se pliega.", Icono.MUSICA, 0xFFFF5722, "Sonidos"),
         )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Origami entero arriba", "En la Thor, la pantalla grande muestra Origami completo, con sus pestañas, igual que en una consola de una pantalla y con su misma escala.", Icono.PANTALLAS, 0xFFFF5722, "Dos pantallas"),
+            Pagina("La compañera de abajo", "La pantalla chica, hecha a su medida, muestra el juego elegido con su botón Continuar, tu próximo paso, seis atajos grandes, el teclado cuando escribes y botones para responder o cerrar lo que esté abierto arriba.", Icono.CHISPA, 0xFFFF5722, "Origami"),
+        )),
     )
 
     /**
@@ -737,10 +741,6 @@ object Novedades {
         Pagina("Ajustes", "Pulsa Start para abrir los ajustes: temas, pantallas, controles, emuladores y más.", Icono.AJUSTES, 0xFF6B4EFF, "Start"),
         Pagina("Tu perfil", "Toca tu foto (o pulsa A) para abrir tu perfil, con tus horas de juego y tus logros.", Icono.MANDO, 0xFF2EC4A6, "A"),
         Pagina("¡Origami es tuyo!", "Ya sabes moverte. Puedes repetir este recorrido cuando quieras desde Ajustes. ¡A jugar!", Icono.BISA, 0xFFFF7A59, "A"),
-        Version(ID, NOMBRE, listOf(
-            Pagina("Origami entero arriba", "En la Thor, la pantalla grande muestra Origami completo, con sus pestañas, igual que en una consola de una pantalla y con su misma escala.", Icono.PANTALLAS, 0xFFFF5722, "Dos pantallas"),
-            Pagina("La compañera de abajo", "La pantalla chica, hecha a su medida, muestra el juego elegido con su botón Continuar, tu próximo paso, seis atajos grandes, el teclado cuando escribes y botones para responder o cerrar lo que esté abierto arriba.", Icono.CHISPA, 0xFFFF5722, "Origami"),
-        )),
     )
 
 }
