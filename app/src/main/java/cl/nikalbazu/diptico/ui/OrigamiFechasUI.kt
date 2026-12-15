@@ -168,7 +168,7 @@ fun efectoDe(f: Fiesta): String = when (f.id) {
     }
 }
 
-private class Particula(val x: Float, val y: Float, val vel: Float, val tam: Float, val fase: Float, val giro: Float, val color: Int)
+private class ParticulaO(val x: Float, val y: Float, val vel: Float, val tam: Float, val fase: Float, val giro: Float, val color: Int)
 
 @Composable
 fun BoxScope.ParticulasFiesta(f: Fiesta, efecto: String = efectoDe(f)) {
@@ -177,7 +177,7 @@ fun BoxScope.ParticulasFiesta(f: Fiesta, efecto: String = efectoDe(f)) {
     val cuantas = when (efecto) { "nieve" -> 110; "estrellas" -> 70; "fuegos" -> 5; "volantines" -> 6; "murcielagos" -> 9; "globos" -> 14; "faroles" -> 16; else -> 30 }
     val ps = remember(f.id, efecto) {
         val r = Random(f.id.hashCode() xor efecto.hashCode())
-        List(cuantas) { k -> Particula(r.nextFloat(), r.nextFloat(), .02f + r.nextFloat() * .05f, r.nextFloat(), r.nextFloat() * 6.28f, (r.nextFloat() - .5f) * 90f, k % 3) }
+        List(cuantas) { k -> ParticulaO(r.nextFloat(), r.nextFloat(), .02f + r.nextFloat() * .05f, r.nextFloat(), r.nextFloat() * 6.28f, (r.nextFloat() - .5f) * 90f, k % 3) }
     }
     val formas = remember { FORMAS_FIESTA.mapValues { camino(it.value) } }
     val t by produceState(0L, mov) {

@@ -1,3 +1,62 @@
+# Origami 3.0.5 — A tu gusto
+
+Todo lo del boceto aprobado, más el perfil nuevo, las carpetas que ya no se quedan pegadas y el «volver» que te deja donde estabas.
+
+**Agregado**
+- **Editor de imágenes por formato.** En «Editar juego › Imágenes» eliges dónde se ve la imagen: **Inicio**, **Cine**, **Galería**, **Ficha**, **Portada** o **Logo**. Cada formato tiene su propia proporción, su propia imagen y su propio encuadre:
+  - La mueves **sin límites** (aunque se salga del marco), la acercas o alejas y la giras. Con el dedo: arrastrar y dos dedos. Con el mando: la cruceta mueve, X acerca e Y aleja.
+  - Botones: Cambiar imagen, Llenar, Que se vea entera, Centrar, Girar ↺ ↻, Espejo, Brillo − +, Lo que sobra (desenfocado, negro o papel) y Como venía.
+  - «Cambiar imagen» usa la imagen grande, la portada o el logo del juego, busca otra en la tienda o toma **una imagen tuya**.
+  - A la derecha ves en vivo cómo queda en todos los demás formatos.
+  - La pestaña **Datos** trae el nombre, el emulador, la música, el favorito, «Buscar todo automático» y «Volver a lo original».
+- **Fondo de Cine:** en Estudio › Fondo de Cine eliges qué va detrás: la imagen de cada juego (con su encuadre de Cine), un paisaje de papel, la portada desenfocada o una imagen tuya.
+- **Botones aparte para «Tu perfil» y «Editar juego»**, arriba y abajo.
+- **La pantalla de abajo cambia según la sección:**
+  - **Inicio:** el juego elegido, como siempre.
+  - **Universos:** vistas, filtros y acciones del juego.
+  - **Colecciones:** abrir, pasar y crear colecciones.
+  - **Actividad:** tus más jugados.
+  - **Estudio:** todas las categorías.
+  - **Sistema:** batería, espacio libre y las fichas de ajustes.
+  - **Ficha:** jugar, editar, favorito, colección y Mi paso.
+- **Look de DIPPO** (Estudio): estilos listos (Clásico, Noche, Menta, Sakura, Grafito, Sol, Uva) o tus colores de papel, reverso de los pliegues y ojos. También eliges su cara, un accesorio (bufanda, gorros, lentes, audífonos o corona) y si cambia solo de noche o en las fechas especiales.
+- **Cada fecha con su efecto:**
+  - Nieve en Navidad.
+  - Fuegos artificiales en Año Nuevo.
+  - Volantines en Fiestas Patrias.
+  - Murciélagos en Halloween.
+  - Corazones en San Valentín.
+  - Globos en el Día del Niño.
+  - En otras fechas: faroles, burbujas, pétalos, hojas o estrellas fugaces.
+
+**Cambiado**
+- **DIPPO renovado:** ahora es un pulpito de papel plegado, con la cabeza facetada y tentáculos en acordeón que muestran el reverso de color.
+- **Vista Cine a pantalla completa:** la imagen del juego llena la pantalla y la lista va a la izquierda. Se carga al tamaño real (1920 px), así que ya no se ve pixelada. Si el juego no tiene imagen grande, la portada se desenfoca de verdad en vez de estirarse.
+- **Batería, hora y perfil más grandes**, sobre una pastilla oscura que se lee sobre cualquier imagen.
+- **«Tu espacio»** es ahora una lengüeta grande, con su ícono y el botón que la abre (Select).
+- **Editar perfil** usa la hoja de papel de Origami, arriba. Abajo quedan Guardar y Cancelar.
+- **Personajes nuevos de papel:** Michi, Grulla, Rana, Dragón, Ballena, Pingüino, Zorro y Koi. Reemplazan a los de antes y nadie pierde su elección.
+
+**Corregido**
+- Una carpeta (universo o colección) quedaba pegada aunque fueras al Inicio y volvieras. Ahora, al cambiar de pestaña, vuelve a su primer nivel. Tocar la pestaña en la que estás también te saca, y hay un botón «‹ Universos» / «‹ Colecciones» para salir con el dedo.
+- **Volver atrás te deja donde estabas:** al salir de un universo o una colección queda enfocado el mismo. Al volver a entrar aparece el mismo juego, y cambiar de vista ya no te devuelve al primero.
+
+**Quitado**
+- El **Estudio de Cajas** del editor del juego (lo que tenías guardado no se borra).
+- Las opciones sueltas «Encuadrar la portada» y «Encuadrar la imagen grande»: ahora todo eso está en los formatos.
+
+**Qué probar en la Thor**
+1. Edita un juego › Imágenes › Inicio. Muévelo con el dedo, acércalo con dos dedos y gíralo. Vuelve al Inicio y revisa que se vea igual.
+2. Prueba «Una imagen tuya» en el formato Cine y revisa la vista Cine de su universo.
+3. Estudio › Fondo de Cine › Paisaje de papel: revisa que cambie para todos los juegos.
+4. Entra a un universo, ve al Inicio y vuelve a Universos: debe estar la lista de universos, con el que tenías enfocado.
+5. Recorre las pestañas mirando la pantalla de abajo: cada una debe mostrar lo suyo.
+6. Estudio › Look de DIPPO: cambia sus colores, su cara y el accesorio, y revisa la esquina.
+7. Tu perfil › Editar: revisa la hoja nueva arriba y los personajes de papel. Guarda desde abajo.
+8. Hoy es diciembre: en el Inicio debería nevar (Navidad). En Estudio › Fechas especiales prueba Año Nuevo para ver los fuegos.
+
+---
+
 # Origami 3.0.4 — Compañera, grabar y editar
 
 La pantalla de abajo atenuada, mientras juegas en la Thor, ahora acompaña mejor. Además, ya puedes grabar tu juego, y volvió el editor de cada juego.

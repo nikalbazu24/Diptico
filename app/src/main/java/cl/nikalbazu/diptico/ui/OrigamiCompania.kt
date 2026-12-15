@@ -223,7 +223,7 @@ private fun TarjetaAbierto(e: Estado, a: Abierto, modifier: Modifier) {
         Spacer(Modifier.weight(1f))
         // Editando un juego: un control a mano para enmarcar la imagen del formato elegido arriba, y «Listo».
         if (e.panel == Panel.FICHA && e.extra.editorJuego) {
-            val clave = e.fichaDe
+            val clave = e.fichaDe ?: return@Column
             val f = EditorJuego.formatoActual()
             Column(verticalArrangement = Arrangement.spacedBy(esc.d(14))) {
                 Row(horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
