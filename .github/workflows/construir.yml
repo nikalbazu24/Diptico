@@ -165,6 +165,11 @@ jobs:
         if: github.ref == 'refs/heads/fix/revision-capturas' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capturas]')
         run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas" --no-daemon
 
+      # Fotos de Origami (OrigamiTest, origami_*.png): con [origami] en el mensaje del commit.
+      - name: Sacar fotos de Origami
+        if: contains(github.event.head_commit.message, '[origami]')
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.OrigamiTest" --no-daemon
+
       - name: Juntar las fotos
         if: always()
         run: |
@@ -200,7 +205,7 @@ jobs:
   capturas_revision:
     # Solo en la rama de revisión: deja las fotos en un borrador para revisarlas sin descargar artefactos.
     needs: [apk]
-    if: github.ref == 'refs/heads/fix/revision-capturas' || contains(github.event.head_commit.message, '[capturas]')
+    if: github.ref == 'refs/heads/fix/revision-capturas' || contains(github.event.head_commit.message, '[capturas]') || contains(github.event.head_commit.message, '[origami]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
