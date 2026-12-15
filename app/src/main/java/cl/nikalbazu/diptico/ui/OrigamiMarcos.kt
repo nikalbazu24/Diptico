@@ -36,6 +36,16 @@ fun ImagenMarco(j: Juego, formato: String, modifier: Modifier = Modifier, maxLad
             "papel" -> Box(Modifier.fillMaxSize().background(Color(0xFFE3D6C3)))
             else -> FondoDesenfocado(uri)
         }
+        // Sin imagen (el juego todavía no tiene): su paisaje de papel con la grulla, o el nombre en el logo.
+        if (uri == null) {
+            if (f.transparente) Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                OTItalica(j.titulo.uppercase(), 34f, lineas = 2, centrado = true)
+            } else {
+                val p = paletaDe(colorJuego(j))
+                PaisajeOrigami(p, j.clave.hashCode(), Modifier.fillMaxSize())
+                GrullaOrigami(p.grulla, Modifier.fillMaxSize().graphicsLayer { scaleX = .6f; scaleY = .6f })
+            }
+        }
         if (img != null) Image(
             img, j.titulo,
             contentScale = if (f.transparente) ContentScale.Fit else ContentScale.Crop,

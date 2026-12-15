@@ -224,7 +224,7 @@ private val HOJAS_ORIGAMI = setOf(Panel.MENU, Panel.APPS, Panel.FICHA, Panel.POR
  * desenfocado alrededor. Sin Origami, la ventana ocupa la pantalla como siempre.
  */
 @Composable
-private fun HojaOrigami(activa: Boolean, contenido: @Composable () -> Unit) {
+internal fun HojaOrigami(activa: Boolean, contenido: @Composable () -> Unit) {
     if (!activa) { contenido(); return }
     val esc = LocalEscala.current
     Box(Modifier.fillMaxSize().background(Color(0x59101113)), contentAlignment = Alignment.Center) {

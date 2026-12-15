@@ -135,7 +135,7 @@ fun OrigamiUnica(e: Estado, deFondo: Boolean = false) {
             DippoOrigami(e, v, 150f, Modifier.offset(esc.d(DIPPO_UNA.x), esc.d(alto - DIPPO_UNA.y)))
             NotaDippo(v, Modifier.offset(esc.d(DIPPO_UNA.x + 172f), esc.d(alto - DIPPO_UNA.y + 30f)))
         }
-        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(820), esc.d(alto - 100f)))
+        if (!enSeccion && sv.ficha == null) Lengueta(e, v, Modifier.offset(esc.d(560), esc.d(alto - 100f)))
         if (v.menu !in Origami.VENTANAS) GuiaOrigami(if (sv.ficha != null || (enSeccion && v.zona == "sec")) OrigamiSec.guia(e) else guia(e, v),
             Modifier.align(Alignment.BottomEnd).offset(x = -esc.d(46), y = -esc.d(40)))
         }

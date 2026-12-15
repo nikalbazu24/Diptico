@@ -1109,7 +1109,7 @@ private fun BoxScope.LookDippo(v: OrigamiVista, sv: OrigamiSecVista) {
     val editando = sv.estOpc >= 0
     // DIPPO en grande, sobre una hoja.
     Box(Modifier.align(Alignment.TopEnd).offset(x = -esc.d(if (editando) 90 else 130), y = esc.d(if (editando) 150 else 90))
-        .size(esc.d(if (editando) 560 else 440), esc.d(if (editando) 640 else 480)).rotate(1.2f)
+        .size(esc.d(if (editando) 520 else 440), esc.d(if (editando) 640 else 480)).rotate(1.2f)
         .graphicsLayer { shadowElevation = 26f * esc.factor * density; shape = formaHoja(.01f); clip = true }
         .background(Brush.radialGradient(listOf(Color(0xFF3A3530), Color(0xFF141618))))) {
         val mueve = LocalMovimiento.current
@@ -1121,7 +1121,7 @@ private fun BoxScope.LookDippo(v: OrigamiVista, sv: OrigamiSecVista) {
         OT(DippoEstilo.nombreEstilo().uppercase(), 16f, color = Color(0xFFCFC5B6), fam = "mono", espaciado = 3f, traducir = false,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(26)))
     }
-    Column(Modifier.offset(esc.d(372), esc.d(if (editando) 70 else 96)).width(esc.d(if (editando) 880 else 760))) {
+    Column(Modifier.offset(esc.d(372), esc.d(if (editando) 70 else 96)).width(esc.d(if (editando) 900 else 760))) {
         KickerO("Origami Studio")
         OTItalica("LOOK DE DIPPO", if (editando) 54f else 66f, sombra = Color(0x66000000), modifier = Modifier.padding(top = esc.d(16)))
         if (!editando) {
@@ -1150,9 +1150,9 @@ private fun BoxScope.LookDippo(v: OrigamiVista, sv: OrigamiSecVista) {
                     } else Box(
                         Modifier.height(esc.d(50)).clip(CircleShape).background(if (puesto) OrigamiColor.porcelana else Color.Transparent)
                             .border(esc.d(if (enf) 3 else 2), if (enf) OrigamiColor.naranja else if (puesto) OrigamiColor.porcelana else Color(0x59F1E7D8), CircleShape)
-                            .clickable { tocar() }.padding(horizontal = esc.d(18)),
+                            .clickable { tocar() }.padding(horizontal = esc.d(14)),
                         contentAlignment = Alignment.Center,
-                    ) { OT(texto, 18f, color = if (puesto) OrigamiColor.tinta else OrigamiColor.blanco, peso = FontWeight.SemiBold, lineas = 1) }
+                    ) { OT(texto, 16f, color = if (puesto) OrigamiColor.tinta else OrigamiColor.blanco, peso = FontWeight.SemiBold, lineas = 1) }
                 }
             }
         }

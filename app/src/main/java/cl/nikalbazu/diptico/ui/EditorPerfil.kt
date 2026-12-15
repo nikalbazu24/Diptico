@@ -102,7 +102,8 @@ fun EditorPerfilPantalla(e: Estado, rol: Rol, miPantalla: Int) {
 private fun Editor(e: Estado, ed: EdicionPerfil) {
     val acento = Color(ed.perfil.color)
     val conDiscord = e.extra.discordAvatar.isNotBlank()
-    Box(Modifier.fillMaxSize().background(Color(0xD90D0F10)).clickable(remember { MutableInteractionSource() }, indication = null) {}.testTag("editor-perfil")) {
+    Box(Modifier.fillMaxSize().background(Color(0xB30D0F10)).clickable(remember { MutableInteractionSource() }, indication = null) {}.testTag("editor-perfil")) {
+      HojaOrigami(true) {
         LienzoBoceto(HOJA_ANCHO, HOJA_ALTO, Modifier.sinCerrar()) {
             val esc = LocalEscala.current
             Column(Modifier.fillMaxSize().padding(start = esc.d(56), end = esc.d(56), top = esc.d(40), bottom = esc.d(32))) {
@@ -125,6 +126,7 @@ private fun Editor(e: Estado, ed: EdicionPerfil) {
                 GuiaHoja(listOf("A" to "Cambiar", "◀ ▶" to "Elegir", "Start" to "Guardar", "B" to "Cancelar"), Modifier.align(Alignment.End).padding(top = esc.d(12)))
             }
         }
+      }
     }
 }
 
