@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "origami-3.0.2-96"
-    const val NOMBRE = "3.0.2 · Origami completo"
+    const val ID = "origami-3.0.3-97"
+    const val NOMBRE = "3.0.3 · La Thor como una pantalla"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -679,7 +679,7 @@ object Novedades {
         Version("origami-3.0.1-95", "3.0.1 · Ventanas de papel", listOf(
             Pagina("Ventanas de papel", "Buscar, Mi paso, Tu año, tu perfil, tus apps, la guía de botones y las imágenes del juego ahora se abren como hojas de Origami, con el Inicio desenfocado detrás. Start abre Sistema.", Icono.CHISPA, 0xFFFF5722, "Origami"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("origami-3.0.2-96", "3.0.2 · Origami completo", listOf(
             Pagina("Lo que se lee, arriba", "En la Thor, el juego con sus botones y recientes, Buscar, tus apps, Mi paso, las preguntas y las ventanas de DIPPO y del perfil se abren en la pantalla grande. Abajo quedan las pestañas, los atajos y el teclado.", Icono.PANTALLAS, 0xFFFF5722, "Dos pantallas"),
             Pagina("Todo de papel y más grande", "Buscar, tus apps, Mi paso, ¿Dónde quedaste?, la carga de un juego, la retoma, las preguntas y los avisos se rehicieron en papel, con letras más grandes.", Icono.CHISPA, 0xFFFF5722, "Origami"),
             Pagina("Fechas especiales", "Fiestas Patrias, Navidad, Halloween y más de 40 fechas: ese día cambian los colores, cae papel picado y DIPPO te saluda. Se cambia en Estudio › Fechas especiales.", Icono.MUNDO, 0xFFE63946, "Estudio"),
@@ -737,6 +737,10 @@ object Novedades {
         Pagina("Ajustes", "Pulsa Start para abrir los ajustes: temas, pantallas, controles, emuladores y más.", Icono.AJUSTES, 0xFF6B4EFF, "Start"),
         Pagina("Tu perfil", "Toca tu foto (o pulsa A) para abrir tu perfil, con tus horas de juego y tus logros.", Icono.MANDO, 0xFF2EC4A6, "A"),
         Pagina("¡Origami es tuyo!", "Ya sabes moverte. Puedes repetir este recorrido cuando quieras desde Ajustes. ¡A jugar!", Icono.BISA, 0xFFFF7A59, "A"),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Origami entero arriba", "En la Thor, la pantalla grande muestra Origami completo, con sus pestañas, igual que en una consola de una pantalla y con su misma escala.", Icono.PANTALLAS, 0xFFFF5722, "Dos pantallas"),
+            Pagina("La compañera de abajo", "La pantalla chica, hecha a su medida, muestra el juego elegido con su botón Continuar, tu próximo paso, seis atajos grandes, el teclado cuando escribes y botones para responder o cerrar lo que esté abierto arriba.", Icono.CHISPA, 0xFFFF5722, "Origami"),
+        )),
     )
 
 }

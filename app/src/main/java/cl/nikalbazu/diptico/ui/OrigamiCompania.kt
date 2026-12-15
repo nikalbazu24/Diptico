@@ -64,6 +64,7 @@ fun CompaneraOrigami(e: Estado, miPantalla: Int) {
                 PerfilOrigami(e)
             }
             when {
+                e.conTeclado -> {}
                 intro.on -> IntroCompania(Modifier.align(Alignment.Center))
                 else -> Column(Modifier.offset(esc.d(48), esc.d(128)).width(esc.d(ANCHO - 96f)).height(esc.d(alto - 160f))) {
                     val abierto = loAbierto(e, v, sv)

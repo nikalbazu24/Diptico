@@ -103,7 +103,11 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   primera en main fue **Origami 3.0.0** (etiqueta `v3.0.0`, más un puente `v2.0.1-beta.N` con el mismo APK para las copias
   2.x); luego `3.0.1-beta.N`. El actualizador acepta `2.0.N-beta.N` y `3.0.N-beta.N`. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
 - Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
-- 3.0.2 (Origami completo): en la Thor lo que se lee va ARRIBA (Inicio con botones y recientes, `PANELES_SOLO_ARRIBA`:
+- 3.0.3 (15 dic): en la Thor, ARRIBA va Origami ENTERO como una pantalla (MainActivity → `Raiz(e.copy(dosDisponibles = false),
+  Rol.UNICA)` con `LocalThorArriba`) y ABAJO la compañera `ui/OrigamiCompania.kt` (lienzo 1240×1080 = proporción real: juego
+  elegido + 6 atajos + teclado + cerrar/responder lo abierto). Sin juego no se intercambian pantallas. Pedido de Nicolás:
+  «considera siempre las proporciones de las pantallas de la Thor» (arriba 16:9, abajo ~1,15:1).
+- 3.0.2 (Origami completo, reemplazado en parte por 3.0.3): en la Thor lo que se lee va ARRIBA (Inicio con botones y recientes, `PANELES_SOLO_ARRIBA`:
   Buscar, Apps, Mi paso, Clave, Carpetas, Estadísticas, Ports, Estudio; preguntas; ventanas DIPPO/perfil) y abajo pestañas,
   atajos y TECLADO. Ventanas nativas en `ui/OrigamiVentanas.kt` (Buscar, Apps, Paso, Diálogo, Aviso, Carga, ¿Dónde
   quedaste?, Retoma, ¿Dónde lo abro?, Partida en curso). El menú de ajustes viejo no existe: `abrirMenu`/Panel.MENU → Sistema
