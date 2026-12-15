@@ -103,6 +103,12 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   primera en main fue **Origami 3.0.0** (etiqueta `v3.0.0`, más un puente `v2.0.1-beta.N` con el mismo APK para las copias
   2.x); luego `3.0.1-beta.N`. El actualizador acepta `2.0.N-beta.N` y `3.0.N-beta.N`. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
 - Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
+- 3.0.4 (15 dic): pantalla de abajo atenuada mientras juegas (`ReposoEnJuego`: logo grande o nombre, hora y tiempo en chico,
+  5 rápidas: Mi paso, Guías, Mapa, Grabar, Más). `Diptico.despertar()` no vuelve a atenuar mientras `usandoAbajo(e)` (panel,
+  diálogo, teclado, cajón Más vía `despiertaPorUI`). Grabar: `estado/Grabador.kt` + `grabar/` (MediaProjection + MediaRecorder,
+  sonido del juego con AudioPlaybackCapture → AAC, unidos con MediaMuxer → Películas/Origami). Editor del juego:
+  `Diptico.abrirEditorJuego(clave)` = Panel.FICHA pestaña 3 + `extra.editorJuego`, dibujo `ui/OrigamiEditorJuego.kt`
+  (opcionesFicha() pestaña 3); botones grandes en la compañera. Ojo: `abrirFicha()` sin sesión manda a la ficha de papel.
 - 3.0.3 (15 dic): en la Thor, ARRIBA va Origami ENTERO como una pantalla (MainActivity → `Raiz(e.copy(dosDisponibles = false),
   Rol.UNICA)` con `LocalThorArriba`) y ABAJO la compañera `ui/OrigamiCompania.kt` (lienzo 1240×1080 = proporción real: juego
   elegido + 6 atajos + teclado + cerrar/responder lo abierto). Sin juego no se intercambian pantallas. Pedido de Nicolás:
