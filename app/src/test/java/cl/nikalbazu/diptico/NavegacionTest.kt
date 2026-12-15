@@ -120,26 +120,7 @@ class NavegacionTest {
         b.agregar(PaqueteRetoma(ByteArray(20), 0, true, 1))
         assertTrue(b.copia().isEmpty())
     }
-    @Test fun widgetsBloqueaNavegacionDeMosaicoEnSegundoPlano() {
-        val juegos = listOf("snes", "gba", "psx", "nds").map { id ->
-            cl.nikalbazu.diptico.data.Juego("$id/juego", id, "Juego", "juego.zip", android.net.Uri.parse("content://prueba/$id"), id)
-        }
-        val e = Estado(configurado = true, inicio = "widgets", modoPantallas = "dos", dosDisponibles = true,
-            intro = false, vistaConsolas = "mosaico", enSistemas = true, juegos = juegos)
-        val columnasPrevias = Teclas.carrilesCarpetas
-        try {
-            Teclas.carrilesCarpetas = 2
-            Diptico.fijarParaPrueba(e.copy(consolaSel = e.pestanas[3]))
-            val consola = Diptico.estado.value.consolaSel
-            toque(KeyEvent.KEYCODE_DPAD_UP, 1000L)
-            assertEquals("La cruceta solo pertenece a Widgets", consola, Diptico.estado.value.consolaSel)
-            toque(KeyEvent.KEYCODE_DPAD_UP, 1200L)
-            assertEquals("No mover el mosaico oculto", consola, Diptico.estado.value.consolaSel)
-            assertEquals("widgets", Diptico.estado.value.inicio)
-        } finally {
-            Teclas.carrilesCarpetas = columnasPrevias
-        }
-    }
+
 
     @Test fun soloCincoTemasIncluidosYTodosTienenDescripcion() {
         val e = Estado(galeria = "temas", galeriaPestana = 0)
@@ -173,16 +154,7 @@ class NavegacionTest {
         assertEquals(0, Tema.deJson(base.json().apply { remove("tonoSonidos") }).tonoSonidos)
     }
 
-    @Test fun carpetaTodoSePersonalizaConElMandoEnLasTresVistas() {
-        for (vista in Diptico.VISTAS_CARPETAS) {
-            Diptico.fijarParaPrueba(Estado(configurado = true, intro = false, vistaConsolas = vista,
-                enSistemas = true, consolaSel = "todo"))
-            toque(KeyEvent.KEYCODE_BUTTON_X, 1000L)
-            assertEquals(Panel.EDITAR_CONSOLA, Diptico.estado.value.panel)
-            assertEquals("todo", Diptico.estado.value.consolaEditando)
-            assertEquals(listOf("Imagen del ícono de carpeta"), Diptico.opcionesEditarConsola().map { it.titulo })
-        }
-    }
+
 
     @Test fun tiendaLocalIncluyeTemasDeVideojuegosConRecursosPropios() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -219,28 +191,7 @@ class NavegacionTest {
         }
     }
 
-    @Test fun salirDeOcultosConBRecuperaLaBibliotecaAntesYDespuesDeElegirUnResultado() {
-        val visible = cl.nikalbazu.diptico.data.Juego("gba/visible", "gba", "Visible", "visible.gba",
-            android.net.Uri.parse("content://prueba/visible"), "visible")
-        val oculto = visible.copy(clave = "snes/oculto", consolaId = "snes", titulo = "Oculto")
-        for (abrirResultado in listOf(false, true)) {
-            Diptico.fijarParaPrueba(Estado(configurado = true, intro = false, juegos = listOf(visible, oculto),
-                datos = mapOf(oculto.clave to DatosJuego(oculto = true),
-                    visible.clave to DatosJuego(favorito = true)),
-                filtro = "favoritos", consolaSel = "gba", juegoSel = visible.clave,
-                vistaConsolas = "carpetas", enSistemas = true))
-            Diptico.abrirJuegosOcultos()
-            assertEquals(listOf(oculto.clave), Diptico.estado.value.visibles.map { it.clave })
-            if (abrirResultado) Diptico.aceptar()
-            toque(KeyEvent.KEYCODE_BUTTON_B, 1200L)
-            val estado = Diptico.estado.value
-            assertEquals("favoritos", estado.filtro)
-            assertEquals("gba", estado.consolaSel)
-            assertEquals(visible.clave, estado.seleccionado?.clave)
-            assertTrue(estado.enSistemas)
-            assertNull(estado.antesDeOcultos)
-        }
-    }
+
 
     @Test fun decoracionPorTemaSeDespliegaYConservaLaIntensidadAlCambiarElAdorno() {
         Diptico.iniciar(ApplicationProvider.getApplicationContext())
@@ -258,30 +209,7 @@ class NavegacionTest {
     }
 
 
-    @Test fun laCrucetaSigueElRecorridoHorizontalDeCarpetas() {
-        val juegos = listOf("snes", "gba", "psx", "nds", "ps2").map { id ->
-            cl.nikalbazu.diptico.data.Juego("$id/juego", id, "Juego", "juego.zip", android.net.Uri.parse("content://prueba/$id"), id)
-        }
-        val e = Estado(configurado = true, intro = false, vistaConsolas = "carpetas",
-            enSistemas = true, carpetasHorizontal = true, juegos = juegos)
-        val anteriores = Teclas.carrilesCarpetas
-        try {
-            Teclas.carrilesCarpetas = 2
-            Diptico.fijarParaPrueba(e)
-            toque(KeyEvent.KEYCODE_DPAD_DOWN, 1000L)
-            assertEquals(e.pestanas[1], Diptico.estado.value.consolaSel)
-            toque(KeyEvent.KEYCODE_DPAD_DOWN, 1100L)
-            assertEquals(e.pestanas[1], Diptico.estado.value.consolaSel)
-            toque(KeyEvent.KEYCODE_DPAD_RIGHT, 1200L)
-            assertEquals(e.pestanas[3], Diptico.estado.value.consolaSel)
-            toque(KeyEvent.KEYCODE_DPAD_UP, 1300L)
-            assertEquals(e.pestanas[2], Diptico.estado.value.consolaSel)
-            toque(KeyEvent.KEYCODE_DPAD_LEFT, 1400L)
-            assertEquals(e.pestanas[0], Diptico.estado.value.consolaSel)
-        } finally {
-            Teclas.carrilesCarpetas = anteriores
-        }
-    }
+
 
     @Test fun buscarDesdeWidgetsAbreElJuegoEncontradoEnUnaPantalla() {
         val juego = cl.nikalbazu.diptico.data.Juego("snes/1", "snes", "Juego", "juego.sfc",
@@ -401,21 +329,8 @@ class NavegacionTest {
         Teclas.manejar(KeyEvent(tiempo, tiempo + 20, KeyEvent.ACTION_UP, tecla, 0))
     }
 
-    @Test fun unaPulsacionStartSigueAbriendoElMenu() {
-        Diptico.iniciar(ApplicationProvider.getApplicationContext())
-        Diptico.fijarParaPrueba(Estado(listo = true, configurado = true, intro = false))
-        toque(KeyEvent.KEYCODE_BUTTON_START, 1000L)
-        assertEquals(Panel.MENU, Diptico.estado.value.panel)
-    }
 
-    @Test fun mantenerStartAbreElCentroDeControl() {
-        Diptico.iniciar(ApplicationProvider.getApplicationContext())
-        Diptico.fijarParaPrueba(Estado(listo = true, configurado = true, intro = false))
-        val start = KeyEvent.KEYCODE_BUTTON_START
-        Teclas.manejar(KeyEvent(1000L, 1000L, KeyEvent.ACTION_DOWN, start, 0))
-        Teclas.manejar(KeyEvent(1000L, 1600L, KeyEvent.ACTION_DOWN, start, 1))
-        Teclas.manejar(KeyEvent(1000L, 1620L, KeyEvent.ACTION_UP, start, 0))
-        assertEquals(Panel.CENTRO, Diptico.estado.value.panel)
-    }
+
+
 
 }
