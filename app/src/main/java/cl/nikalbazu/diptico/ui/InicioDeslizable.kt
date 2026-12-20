@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -63,6 +64,8 @@ private fun nombreDe(pagina: Int) = if (pagina == WIDGETS) "widgets" else "heroe
 @Composable
 fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composable () -> Unit, widgets: @Composable () -> Unit) {
     val esc = LocalEscala.current
+    // Desde un inicio intercambiado podemos deslizar hacia Widgets, pero la página real nunca se dibuja abajo.
+    val widgetsAqui = e.unaPantalla || e.sesion != null || pantallaActual() == android.view.Display.DEFAULT_DISPLAY
     val alcance = rememberCoroutineScope()
     var actual by remember { mutableIntStateOf(paginaDe(e.inicio)) }
     // Corrimiento de la cinta en píxeles: negativo = la siguiente entra por la derecha.
@@ -88,7 +91,7 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
                 val destino = if (haciaIzquierda) -ancho else ancho
                 // El sonido acompaña al movimiento (antes sonaba recién al terminar de deslizar).
                 Sonidos.deslizar()
-                if (conMovimiento) corrido.animateTo(destino, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
+                if (conMovimiento && (widgetsAqui || actual != PORTADA)) corrido.animateTo(destino, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
                 actual = 1 - actual
                 corrido.snapTo(0f)
                 Diptico.fijarInicio(nombreDe(actual))
@@ -163,7 +166,16 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
                         // Desplazamiento limpio 1:1 sin encoger ni cortar los bordes.
                         translationX = if (esActual) c else c + if (c <= 0f) ancho else -ancho
                     },
-                ) { if (pagina == WIDGETS) widgets() else portada() }
+                ) {
+                    if (pagina != WIDGETS) portada()
+                    else if (widgetsAqui) widgets()
+                    else Box(Modifier.fillMaxSize().background(LocalPaleta.current.fondo), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Texto("↑", 36f, traducir = false)
+                            Texto("Widgets siempre arriba", 24f)
+                        }
+                    }
+                }
             }
         }
 

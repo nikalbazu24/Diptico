@@ -309,7 +309,7 @@ fun Modifier.veloColeccion(fondo: Color): Modifier = this
  * con la vista previa real. Con las pantallas intercambiadas, al revés.
  */
 /** Ajustes: la lista va arriba y la demostración abajo (como siempre); al intercambiar pantallas se invierte. */
-fun menuIntercambiado(e: Estado): Boolean = e.intercambiar
+fun menuIntercambiado(e: Estado): Boolean = e.intercambiar && !e.widgetsFijosArriba
 
 /** El dock de apps a la medida de 5 apps, en una píldora de vidrio (si no hay apps fijadas, invita a fijarlas). */
 @Composable

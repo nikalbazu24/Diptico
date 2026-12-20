@@ -940,6 +940,11 @@ inicio != "widgets"
             textoPara == "discord_webhook" || textoPara.startsWith("ia_clave") || textoPara == "ra_clave" ||
             (textoPara.startsWith("ras_") && textoPara != "ras_ssUsuario"))
 
+    /** Tu espacio y las ventanas de widgets viven arriba físicamente, sin cambiar la preferencia de Inicio. */
+    val widgetsFijosArriba: Boolean
+        get() = !unaPantalla && sesion == null &&
+            (inicio == "widgets" || editandoWidgets || panel == Panel.WIDGET || panel == Panel.ESTUDIO)
+
     /** Se está escribiendo con el teclado de Díptico. */
     val conTeclado: Boolean
         get() = tecladoPropio && (panel == Panel.PASO || panel == Panel.CLAVE)

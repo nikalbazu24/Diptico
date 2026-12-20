@@ -177,7 +177,7 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             }
             Panel.ENCUADRE -> PanelEncuadre(e)
             // Con dos pantallas, el widget abierto se muestra arriba (donde están los widgets).
-            Panel.WIDGET -> if (!conAyuda && !e.intercambiar) Box(Modifier.fillMaxSize()) else PanelWidget(e)
+            Panel.WIDGET -> if (!conAyuda && (e.widgetsFijosArriba || !e.intercambiar)) Box(Modifier.fillMaxSize()) else PanelWidget(e)
             Panel.GALERIA -> if (!conAyuda && e.galeria == "cajas") VistaGaleria(e) else PanelGaleria(e, conPrevia = conAyuda)
             Panel.ESTUDIO -> PanelEstudio(e)
             Panel.EDITAR_CONSOLA -> when {
@@ -204,7 +204,7 @@ fun Modifier.difuminar(e: Estado): Modifier =
 fun ventanaEncima(e: Estado): Boolean = when (e.panel) {
     Panel.NINGUNO, Panel.CENTRO -> false
     Panel.ASISTENTE -> e.sesion == null
-    Panel.WIDGET -> e.intercambiar
+    Panel.WIDGET -> e.intercambiar && !e.widgetsFijosArriba
     else -> true
 } || e.extra.amigosEn >= 0 || e.extra.perfilEn >= 0 || e.extra.anioEn >= 0 || e.extra.nativosEn >= 0 || e.extra.cajaJuego.isNotEmpty()
 

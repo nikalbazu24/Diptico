@@ -317,7 +317,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             }
             lista += Opcion(
                 "Intercambiar pantallas", if (e.intercambiar) "Sí" else "No", Icono.INTERCAMBIAR,
-                "Pone el estante arriba y el juego elegido abajo. También está en la barra de abajo.",
+                "Intercambia la colección y el estante. Los widgets siempre quedan en la pantalla de arriba.",
                 apagada = e.unaPantalla,
             ) { intercambiar() }
             lista += Opcion(
