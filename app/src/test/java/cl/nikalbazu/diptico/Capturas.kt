@@ -1819,6 +1819,14 @@ class Capturas {
     @Test fun t526_config_cuentas_abajo() = foto("526_config_cuentas_abajo", cfg(PasoTuto.CUENTAS, 1), Rol.INFERIOR, mi = 1)
     @Test fun t527_config_pantallas_arriba() = foto("527_config_pantallas_arriba", cfg(PasoTuto.PANTALLAS, 0), Rol.SUPERIOR)
     @Test fun t527_config_pantallas_abajo() = foto("527_config_pantallas_abajo", cfg(PasoTuto.PANTALLAS, 0), Rol.INFERIOR, mi = 1)
+    private fun entradaThor() = base().copy(panel = Panel.CLAVE, textoPara = "consola_nombre", borrador = "Mi Super Nintendo", tecladoPropio = true)
+
+    @Test fun entrada_texto_arriba() = foto("entrada_texto_arriba", entradaThor(), Rol.SUPERIOR)
+    @Test fun entrada_texto_arriba_intercambiada() = foto("entrada_texto_arriba_intercambiada", entradaThor().copy(intercambiar = true), Rol.INFERIOR)
+    @Config(qualifiers = ABAJO)
+    @Test fun entrada_teclado_respaldo_abajo() = foto("entrada_teclado_respaldo_abajo", entradaThor(), Rol.INFERIOR, mi = 1)
+    @Test fun entrada_busqueda_consola() = foto("entrada_busqueda_consola", cv().copy(panel = Panel.IMAGENES, candidatoPara = "c_portada", consolaEditando = "snes", nombreImagen = "Super Nintendo", buscandoCandidatos = true), Rol.SUPERIOR)
+
     @Test fun refinamiento_nieve_arriba() = foto("refinamiento_nieve_arriba", cfg(PasoTuto.APARIENCIA, 1).copy(tema = "r_nieve"), Rol.SUPERIOR, Temas.incluidos.first { it.id == "r_nieve" })
     @Config(qualifiers = ABAJO)
     @Test fun refinamiento_nieve_abajo() = foto("refinamiento_nieve_abajo", cfg(PasoTuto.APARIENCIA, 1).copy(tema = "r_nieve"), Rol.INFERIOR, Temas.incluidos.first { it.id == "r_nieve" }, mi = 1)

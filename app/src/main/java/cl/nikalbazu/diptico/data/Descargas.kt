@@ -463,7 +463,7 @@ object Descargas {
                 else -> urlsSgdb("/heroes/game/$id", claveSgdb)
             }
         }
-        if (wiki != null && tipo != "c_icono") {
+        if (wiki != null) {
             lista += if (tipo == "c_logo") wiki.imagenes.filter { "logo" in it.nombre.lowercase() } else listOfNotNull(wiki.principal) + wiki.imagenes.filter { "logo" !in it.nombre.lowercase() }
         }
         return lista.distinctBy { it.url }

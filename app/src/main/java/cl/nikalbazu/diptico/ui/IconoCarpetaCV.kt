@@ -57,9 +57,26 @@ internal fun IconoCarpetaCV(e: Estado, lista: List<ImagenWeb>) {
         val esc = LocalEscala.current
         val col = LocalColeccion.current
         Column(Modifier.fillMaxSize().testTag("icono-carpeta").padding(horizontal = esc.d(32), vertical = esc.d(22)), verticalArrangement = Arrangement.spacedBy(esc.d(14))) {
-            Column {
-                TB("${(c?.bonito ?: "Consola").uppercase()} · ÍCONO DE LA CARPETA", 18f, color = col.tenue, peso = FontWeight.ExtraBold, espaciado = 2f)
-                TB("Elige cómo se ve", 42f, titulo = true)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
+                Column(Modifier.weight(1f)) {
+                    TB("${(c?.bonito ?: "Consola").uppercase()} · ÍCONO DE LA CARPETA", 18f, color = col.tenue, peso = FontWeight.ExtraBold, espaciado = 2f)
+                    TB("Elige cómo se ve", 36f, titulo = true)
+                    TB(e.nombreImagen, 20f, color = col.sub, lineas = 1, traducir = false)
+                }
+                Row(Modifier.clip(CircleShape).background(col.vidrioFuerte)
+                    .clickable { Diptico.abrirTexto("buscar_imagen", e.nombreImagen) }.padding(horizontal = esc.d(20), vertical = esc.d(14)),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
+                    IconoDiptico(Icono.BUSCAR, col.texto, 22f, acento = Coral)
+                    TB("Otro nombre", 20f, color = col.texto)
+                }
+            }
+            if (e.buscandoCandidatos) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
+                    Girador(18f)
+                    TB("Buscando en las fuentes disponibles…", 20f, color = col.texto, lineas = 1)
+                }
+            } else if (e.candidatos.isEmpty()) {
+                TB("No encontré opciones con ese nombre. Prueba \"Otro nombre\" o elige una de tus imágenes.", 18f, color = col.sub, lineas = 2)
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
                 items(fuentes.size) { i ->
@@ -98,8 +115,7 @@ internal fun IconoCarpetaCV(e: Estado, lista: List<ImagenWeb>) {
                 // Candidatos.
                 val grilla = rememberLazyGridState()
                 LaunchedEffect(e.indice) { if (lista.isNotEmpty()) grilla.animateScrollToItem(e.indice.coerceIn(0, lista.size - 1)) }
-                if (e.buscandoCandidatos && lista.isEmpty()) Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { TB("Buscando en las fuentes…", 22f, color = col.sub) }
-                else LazyVerticalGrid(GridCells.Fixed(columnas), Modifier.weight(1f).fillMaxHeight(), state = grilla,
+                LazyVerticalGrid(GridCells.Fixed(columnas), Modifier.weight(1f).fillMaxHeight(), state = grilla,
                     verticalArrangement = Arrangement.spacedBy(esc.d(16)), horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
                     itemsIndexed(lista, key = { _, x -> x.url }) { i, x ->
                         val activa = i == e.indice
@@ -153,6 +169,7 @@ internal fun PreviaIconoCarpetaCV(e: Estado) {
             verticalArrangement = Arrangement.spacedBy(esc.d(24), Alignment.CenterVertically),
         ) {
             TB("${(c?.bonito ?: "Consola").uppercase()} · ASÍ QUEDA", 20f, color = col.tenue, peso = FontWeight.ExtraBold, espaciado = 2f)
+            if (e.buscandoCandidatos) TB("Buscando en las fuentes disponibles…", 20f, color = col.texto, lineas = 1)
             Muestra(img, 320f, 72f, c?.color ?: col.acento)
             Row(horizontalArrangement = Arrangement.spacedBy(esc.d(28)), verticalAlignment = Alignment.Bottom) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {

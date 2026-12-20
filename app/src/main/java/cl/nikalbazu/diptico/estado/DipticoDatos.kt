@@ -931,7 +931,16 @@ data class Estado(
             modoCarpeta != "completa" && sesion == null &&
 inicio != "widgets"
 
-    /** Se está escribiendo con el teclado de Díptico (en la pantalla contraria a la del texto). */
+    /** Fuera de una partida, texto arriba y entrada abajo, sin depender del rol intercambiado. */
+    val textoSeparado: Boolean
+        get() = !unaPantalla && sesion == null && (panel == Panel.PASO || panel == Panel.CLAVE)
+
+    val textoSecreto: Boolean
+        get() = panel == Panel.CLAVE && (textoPara == "sgdb" || textoPara == "discord_secreto" ||
+            textoPara == "discord_webhook" || textoPara.startsWith("ia_clave") || textoPara == "ra_clave" ||
+            (textoPara.startsWith("ras_") && textoPara != "ras_ssUsuario"))
+
+    /** Se está escribiendo con el teclado de Díptico. */
     val conTeclado: Boolean
         get() = tecladoPropio && (panel == Panel.PASO || panel == Panel.CLAVE)
 

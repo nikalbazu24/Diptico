@@ -45,7 +45,7 @@ object Musica {
     private var mp: MediaPlayer? = null
     private var sonando: String? = null
     private var nivel = 0f
-    private var volumenMax = 0.6f
+    private var volumenMax = nivelMusica(0.6f)
     private var fundido: Job? = null
     private var debe = false
     private var focoPerdido = false
@@ -119,7 +119,7 @@ object Musica {
      */
     fun sincronizar(sonar: Boolean, pista: String, volumen: Float, carpeta: Uri?) {
         if (!::app.isInitialized) return
-        volumenMax = volumen.coerceIn(0f, 1f)
+        volumenMax = nivelMusica(volumen)
         val clave = if (pista == "mia") "mia:$carpeta" else pista
         if (!sonar) {
             if (debe) {
@@ -461,3 +461,6 @@ object Musica {
         }
     }
 }
+
+/** Ajuste de ganancia interno: no cambia el volumen físico ni supera el máximo del reproductor. */
+internal fun nivelMusica(volumen: Float): Float = (volumen * 1.4f).coerceIn(0f, 1f)

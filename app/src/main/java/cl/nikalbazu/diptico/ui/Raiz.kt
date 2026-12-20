@@ -138,7 +138,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 ) { RelojGrande(e) }
                 // Teclado de Díptico: en la pantalla contraria a la del texto.
                 AnimatedVisibility(
-                    visible = e.conTeclado && if (s != null && e.textoPara in setOf("asistente", "bisa_paso") && e.panel == Panel.CLAVE)
+                    visible = !e.textoSeparado && e.conTeclado && if (s != null && e.textoPara in setOf("asistente", "bisa_paso") && e.panel == Panel.CLAVE)
                         companeraLibre else (rol == Rol.SUPERIOR || rol == Rol.UNICA),
                     enter = fadeIn(tween(200)) + androidx.compose.animation.slideInVertically(tween(300)) { it / 3 },
                     exit = fadeOut(tween(160)),
@@ -194,6 +194,13 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
             PantallaCaja(e, rol)
             // Iniciando sesión con Discord: el QR va encima de todo (en las dos pantallas, para encontrarlo donde mires).
             if (e.extra.discordLogin != null && !(rol == Rol.INFERIOR && e.unaPantalla)) PanelDiscord(e)
+            // En modo dual, la posición física (no el rol) determina el diálogo y la entrada.
+            if (e.textoSeparado) {
+                if (miPantalla == android.view.Display.DEFAULT_DISPLAY) {
+                    if (e.panel == Panel.PASO) PanelPaso(e) else PanelClave(e)
+                } else if (e.tecladoPropio) TecladoDiptico(e)
+                else TecladoAndroidInferior(e)
+            }
             // Al encender o desbloquear la consola (o volver de un juego), la pantalla se abre desde el centro.
             CortinaDespertar(e.aLaVista > 0 && e.configurado)
             // Medidor de fluidez (Ajustes › Fluidez): encima de todo, en cada pantalla.

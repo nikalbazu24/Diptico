@@ -172,6 +172,14 @@ fun Diptico.cerrarPanel() {
     val e = estado.value
     cadenaRaspador = emptyList()
     if (e.panel == Panel.CLAVE && e.enlaceUrl != null) { Enlace.detener(); actualizar { it.copy(enlaceUrl = null) } }
+    if (e.panel == Panel.CLAVE && e.textoPara == "buscar_imagen") {
+        actualizar { it.copy(panel = Panel.IMAGENES, indice = 0) }
+        return
+    }
+    if (e.panel == Panel.IMAGENES) {
+        busquedaImagenes?.cancel()
+        actualizar { it.copy(buscandoCandidatos = false) }
+    }
     // Lo abriste desde Ajustes: B vuelve a esa misma opción (y a su subventana), no al inicio ni al comienzo del menú.
     if (e.panel != Panel.MENU && !(e.panel == Panel.GALERIA && e.decoracionAbierta != null) && volverAlMenu()) return
     // Desde la clave, se vuelve a donde estabas (menú o tutorial).
@@ -199,10 +207,6 @@ fun Diptico.cerrarPanel() {
     }
     if (e.panel == Panel.CLAVE && e.textoPara == "buscar_ajuste") {
         actualizar { it.copy(panel = Panel.MENU, seccion = Seccion.ESENCIAL, enOpciones = false) }
-        return
-    }
-    if (e.panel == Panel.CLAVE && e.textoPara == "buscar_imagen") {
-        actualizar { it.copy(panel = Panel.IMAGENES, indice = 0) }
         return
     }
     // Escribiendo un dato del perfil desde el editor: se vuelve al editor (no a los ajustes).
@@ -233,7 +237,6 @@ fun Diptico.cerrarPanel() {
         return
     }
     if (e.panel == Panel.IMAGENES) {
-        busquedaImagenes?.cancel()
         if (e.candidatoPara.startsWith("c_")) {
             val i = opcionesEditarConsola().indexOfFirst { it.titulo == when (e.candidatoPara) { "c_icono" -> "Ícono"; "c_portada" -> "Imagen del ícono de carpeta"; "c_logo" -> "Logo"; else -> "Imagen grande (hero)" } }
             actualizar { it.copy(panel = Panel.EDITAR_CONSOLA, indice = i.coerceAtLeast(0), candidatoPara = "") }

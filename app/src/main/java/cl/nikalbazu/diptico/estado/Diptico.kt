@@ -275,7 +275,7 @@ object Diptico {
             fluidez = almacen.texto("fluidez", "auto"),
             fluidezDetectada = detectarFluidez(),
             sonidos = almacen.bool("sonidos", true),
-            tecladoPropio = almacen.bool("tecladoPropio", true),
+            tecladoPropio = almacen.bool("tecladoPropio", false),
             protectorMin = almacen.texto("protectorMin", "5").toIntOrNull() ?: 5,
             gridCols = almacen.texto("gridCols", "6").toIntOrNull() ?: 6,
             huecoInicio = almacen.texto("huecoInicio", "10").toIntOrNull() ?: 10,
@@ -3165,7 +3165,7 @@ object Diptico {
     /** Aplica lo que cambia en la tele: efectos y volumen de los sonidos. */
     internal fun aplicarSobremesa() {
         val e = estado.value
-        Sonidos.volumen = if (e.sobremesa && e.sobremesaSonidos) 0.9f else 0.6f
+        Sonidos.volumen = if (e.sobremesa && !e.sobremesaSonidos) 0.85f else 1f
         aplicarFluidez()
     }
 

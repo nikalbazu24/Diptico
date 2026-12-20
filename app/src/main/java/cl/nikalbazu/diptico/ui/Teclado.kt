@@ -78,7 +78,7 @@ fun TextoEscrito(
     val t = rememberInfiniteTransition(label = "cursor")
     val brillo by t.animateFloat(1f, 0f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "cursor")
     val c = if (cursor < 0 || cursor > valor.length) valor.length else cursor
-    val mostrar = if (oculto && valor.length > 6) valor.take(4) + "•".repeat(valor.length - 4) else valor
+    val mostrar = if (oculto) "•".repeat(valor.length) else valor
     val diseno = remember { mutableStateOf<TextLayoutResult?>(null) }
     // Lo dibujado lleva el cursor «▏» como una letra más: se descuenta para saber en qué letra cayó el dedo.
     // Se leen al momento del toque (no al armar el gesto): así arrastrar no se corta cuando el cursor se mueve.
@@ -154,11 +154,11 @@ fun TecladoDiptico(e: Estado) {
         e.textoPara == "pc_steam" -> "Nombre del juego de Steam"
         else -> "Escribe"
     }
-    val oculto = e.panel == Panel.CLAVE && (e.textoPara == "sgdb" || e.textoPara.startsWith("ia_clave") || e.textoPara == "ra_clave")
+    val oculto = e.textoSecreto
     val sel = Diptico.seleccion(e)
     Box(Modifier.fillMaxSize()) {
         // Arriba se sigue viendo la pantalla, apenas oscurecida.
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Black.copy(alpha = 0.25f), 0.45f to p.fondo.copy(alpha = 0.9f))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Black.copy(alpha = 0.25f), 0.45f to p.fondo.copy(alpha = 0.9f))).then(if (e.textoSeparado) Modifier.sinCerrar() else Modifier))
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.78f)
                 .clip(RoundedCornerShape(topStart = esc.d(22), topEnd = esc.d(22))).background(p.fondo2.copy(alpha = 0.98f)).sinCerrar()
