@@ -541,7 +541,7 @@ fun IconoConsola(c: Consola?, tam: Float, fondo: Color, modifier: Modifier = Mod
                 .border(esc.d(tam * 0.06f), c.color, RoundedCornerShape(esc.d(tam * 0.28f))),
             contentAlignment = Alignment.Center,
         ) { IconoHardware(c, c.color, fondo, tam = tam * 0.62f) }
-        dibujo == "pixel" -> ConsolaPixel(c, c.color, fondo, modifier, tam)
+        dibujo == "pixel" || dibujo == "diptico" -> ConsolaPixel(c, c.color, fondo, modifier, tam)
         else -> IconoHardware(c, c.color, fondo, modifier, tam)
     }
 }

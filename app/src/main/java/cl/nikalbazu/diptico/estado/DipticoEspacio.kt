@@ -97,13 +97,12 @@ fun nombreTamPagina(an: Int, al: Int): String = when {
 fun Diptico.pasoEspacio(d: Int) {
     val e = estado.value
     if (e.inicio != "widgets") {
-        almacen.guardarTexto("inicio", "widgets")
-        actualizar { it.copy(inicio = "widgets", widgetFoco = -1, paginaInicio = if (d > 0) 0 else (it.paginas - 1).coerceAtLeast(0)) }
+        fijarInicio("widgets")
+        actualizar { it.copy(paginaInicio = if (d > 0) 0 else (it.paginas - 1).coerceAtLeast(0)) }
     } else {
         val p = e.paginaInicio + d
         if (p < 0 || p >= e.paginas) {
-            almacen.guardarTexto("inicio", "heroe")
-            actualizar { it.copy(inicio = "heroe", widgetFoco = -1, extra = it.extra.copy(tiendaLado = false, galeria = false)) }
+            fijarInicio("heroe")
         }
         else irAPagina(p)
     }
@@ -270,7 +269,7 @@ fun Diptico.editarEspacio(pestana: Int = 0) {
 /** B: guarda y vuelve a Tu espacio. */
 fun Diptico.terminarEspacio() {
     almacen.guardarTexto("widgets", escribirWidgets(estado.value.widgets))
-    actualizar { it.copy(editandoWidgets = false, estudioMover = false, burbuja = null, celdaCatalogo = null, extra = it.extra.copy(espacioEdita = -1)) }
+    actualizar { it.sinEditorInicio() }
     Sonidos.atras()
 }
 

@@ -336,7 +336,6 @@ object Diptico {
         aplicarTema()
         publicarJuegos()
         vigilarAppsInstaladas()
-        refrescarBiomeria()
         Medios.revisar(app)
         if (almacen.android == null) detectarAndroid(silencioso = true)
         // Arranque rápido: tu colección guardada aparece al tiro y la revisión de carpetas espera a que las dos
@@ -782,7 +781,7 @@ object Diptico {
 
     internal fun todosCrudos(): List<Juego> {
         val paquetes = mutableSetOf<String>()
-        val archivos = crudos.distinctBy { it.uri }.filter { j ->
+        val archivos = crudos.filterNot { it.consolaId == Integraciones.CONSOLA_BIOMERIA }.distinctBy { it.uri }.filter { j ->
             if (!esAccesoAndroid(j)) true
             else accesosAndroid[j.uri]?.let { Lanzador.appDisponible(app, it) && paquetes.add(it) } == true
         }
@@ -791,7 +790,7 @@ object Diptico {
         val ports = PortsConsola.juegosDePorts(app, paquetesPorts, e.extra.portsConsola)
         paquetes.addAll(ports.map { it.archivo })
         val android = juegosApps(e.android.filterNot { it in paquetes }, Consolas.ANDROID)
-        return (archivos + ports + android + juegosDePC() + Integraciones.juegosBiomeria(app)).distinctBy { it.clave }
+        return (archivos + ports + android + juegosDePC()).distinctBy { it.clave }
     }
 
     internal fun vigilarAppsInstaladas() {
@@ -806,7 +805,6 @@ object Diptico {
                 if (intent.action == Intent.ACTION_PACKAGE_REMOVED && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
                 if (intent.action == Intent.ACTION_PACKAGE_REMOVED) instalarTrasDesinstalar(intent.data?.schemeSpecificPart)
                 Lanzador.olvidar()
-                if (Integraciones.esBiomeria(intent.data?.schemeSpecificPart)) refrescarBiomeria()
                 publicarJuegos()
                 if (estado.value.panel == Panel.APPS) cargarApps()
             }
@@ -1989,7 +1987,6 @@ object Diptico {
         )
         almacen.guardarDatos(datos)
         TuAno.registrar(s.clave, duracion)
-        if (s.clave.startsWith(Integraciones.CONSOLA_BIOMERIA + "/")) refrescarBiomeria()
         respaldarPartida(s.clave, s.inicio, duracion)
         SocialDiscord.sinJuego()
         // Si el emulador se cerró a los pocos segundos, el juego no llegó a abrir: Díptico explica por qué y ofrece otro emulador.
@@ -2402,7 +2399,10 @@ object Diptico {
     fun alternarReloj() = actualizar { it.copy(relojGrande = !it.relojGrande) }
 
     /** El botón Inicio de Android con Díptico como launcher: cierra todo y vuelve al inicio. */
-    fun alInicio() = actualizar { it.copy(panel = Panel.NINGUNO, relojGrande = false, editandoWidgets = false, pregunta = false) }
+    fun alInicio() {
+        if (estado.value.editandoWidgets) almacen.guardarTexto("widgets", escribirWidgets(estado.value.widgets))
+        actualizar { it.sinEditorInicio().copy(panel = Panel.NINGUNO, relojGrande = false, pregunta = false) }
+    }
 
     // ---------- Guardar listas en JSON ----------
 
@@ -2461,10 +2461,10 @@ object Diptico {
     // ---------- Temas ----------
     // ---------- Íconos de consola ----------
 
-    internal fun estilosIconos(): List<String> = listOf("diptico", "insignia", "solido", "contorno", "neon", "pixel", "siglas") + Descargas.PAQUETES.map { it.id }
+    internal fun estilosIconos(): List<String> = listOf("diptico", "insignia", "solido", "contorno", "neon", "siglas") + Descargas.PAQUETES.map { it.id }
 
     fun nombreEstiloIconos(s: String) = when (s) {
-        "diptico" -> "Formatos de Díptico"
+        "diptico" -> "Píxeles"
         "siglas" -> "Siglas"
         "insignia" -> "Insignias"
         "contorno" -> "Contornos"
@@ -2482,7 +2482,7 @@ object Diptico {
                 opcionLista(
                     "Íconos de consola", Icono.EMULADOR,
                     "Los íconos de la fila de consolas, del carrusel de sistemas y de la pantalla de arriba. Estilos de Díptico (formatos, insignias, contornos, píxeles o siglas) o paquetes de RetroArch (se descargan una vez).",
-                    l, l.map(::nombreEstiloIconos), e.estiloIconos,
+                    l, l.map(::nombreEstiloIconos), if (e.estiloIconos == "pixel") "diptico" else e.estiloIconos,
                 ) { s ->
                     almacen.guardarTexto("estiloIconos", s)
                     actualizar { it.copy(estiloIconos = s) }

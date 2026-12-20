@@ -91,7 +91,7 @@ private fun dichoDe(e: Estado): DichoPaso = when (e.pasoTuto) {
  */
 @Composable
 fun ConfigArribaCV(e: Estado, modifier: Modifier = Modifier, logoChico: Boolean = false) {
-    LienzoBoceto(1920f, 1080f, modifier.testTag("config-arriba"), fondo = LocalColeccion.current.fondo, zoom = ZOOM_ARRIBA) {
+    LienzoBoceto(1920f, 1080f, modifier.testTag("config-arriba"), fondo = LocalPaleta.current.fondo, zoom = ZOOM_ARRIBA) {
         val esc = LocalEscala.current
         val col = LocalColeccion.current
         val opciones = Diptico.opcionesTuto()
@@ -205,7 +205,7 @@ private fun PieConfig(e: Estado, pasos: List<PasoTuto>, enSiguiente: Boolean) {
  */
 @Composable
 fun ConfigAbajoCV(e: Estado, modifier: Modifier = Modifier) {
-    LienzoBoceto(1240f, 1080f, modifier.testTag("config-abajo"), fondo = LocalColeccion.current.fondo, zoom = ZOOM_ABAJO) {
+    LienzoBoceto(1240f, 1080f, modifier.testTag("config-abajo"), fondo = LocalPaleta.current.fondo, zoom = ZOOM_ABAJO) {
         val esc = LocalEscala.current
         val col = LocalColeccion.current
         val mov = LocalMovimiento.current
@@ -290,9 +290,13 @@ private fun FilaConfig(e: Estado, o: Opcion, elegida: Boolean, onClick: () -> Un
         }
         when (o.titulo) {
             "Tu personaje" -> TiraElegible(PERSONAJES.map { it.first } + INICIAL, e.extra.perfil.personaje) { id, on ->
-                Box(Modifier.size(esc.d(96)).clip(CircleShape).border(if (on) 4.dp else 0.dp, col.texto, CircleShape)
-                    .clickable { Diptico.cambiarPerfil { it.copy(personaje = id, foto = "", fotoDiscord = false) } }, contentAlignment = Alignment.Center) {
-                    FotoPerfil(e.extra.perfil.copy(fotoDiscord = false), 84f, anillo = false, personaje = id)
+                Column(Modifier.width(esc.d(142)).clip(RoundedCornerShape(esc.d(18)))
+                    .background(if (on) col.elegido else col.vidrioFuerte)
+                    .border(if (on) 3.dp else 1.dp, if (on) col.texto else col.borde, RoundedCornerShape(esc.d(18)))
+                    .clickable { Diptico.cambiarPerfil { it.copy(personaje = id, foto = "", fotoDiscord = false) } }
+                    .padding(vertical = esc.d(8)), horizontalAlignment = Alignment.CenterHorizontally) {
+                    FotoPerfil(e.extra.perfil.copy(foto = "", fotoDiscord = false), 84f, anillo = false, personaje = id)
+                    TB(nombrePersonaje(id), 17f, color = if (on) col.enElegido else col.texto, lineas = 1, traducir = false)
                 }
             }
             "Tu color" -> TiraElegible(Perfil.COLORES.map { it.second }, e.extra.perfil.color) { c, on ->
@@ -302,8 +306,11 @@ private fun FilaConfig(e: Estado, o: Opcion, elegida: Boolean, onClick: () -> Un
             "Tema" -> TiraElegible(TEMAS_INICIALES, TEMAS_INICIALES.firstOrNull { it.id == e.tema }) { t, on ->
                 Column(Modifier.width(esc.d(150)).clip(RoundedCornerShape(esc.d(20))).border(if (on) 4.dp else 1.dp, if (on) col.texto else col.borde, RoundedCornerShape(esc.d(20)))
                     .clickable { Diptico.elegirTema(t.id) }) {
-                    Box(Modifier.fillMaxWidth().height(esc.d(64)).background(Brush.linearGradient(listOf(Color(t.acento), Color(if (t.fondo != 0L) t.fondo else 0xFF07080F)))))
-                    TB(t.nombre, 17f, peso = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = esc.d(12), vertical = esc.d(8)))
+                    val muestra = paletaDe(t, e.oscuro)
+                    Box(Modifier.fillMaxWidth().height(esc.d(64)).background(Brush.linearGradient(listOf(Color(t.acento), muestra.fondo))))
+                    Box(Modifier.fillMaxWidth().background(muestra.fondo)) {
+                        TB(t.nombre, 17f, color = muestra.tinta, peso = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = esc.d(12), vertical = esc.d(8)))
+                    }
                 }
             }
             else -> Unit

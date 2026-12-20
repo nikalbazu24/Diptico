@@ -136,7 +136,7 @@ internal fun EspacioVacioCV(e: Estado, modifier: Modifier = Modifier) {
 @Composable
 fun EspacioAbajoCV(e: Estado) {
     if (e.extra.galeria && e.extra.espacioEdita < 0) { GaleriaAbajoCV(e); return }
-    val editando = e.extra.espacioEdita >= 0
+    val editando = e.editandoWidgets && e.extra.espacioEdita >= 0
     LienzoBoceto(1240f, 1080f, Modifier.testTag("espacio-abajo"), fondo = LocalColeccion.current.fondo) {
         val esc = LocalEscala.current
         Box(Modifier.fillMaxSize().drawBehind {
@@ -163,7 +163,7 @@ fun EspacioAbajoCV(e: Estado) {
 private fun CabeceraEspacio(e: Estado) {
     val esc = LocalEscala.current
     val col = LocalColeccion.current
-    val editando = e.extra.espacioEdita >= 0
+    val editando = e.editandoWidgets && e.extra.espacioEdita >= 0
     Row(Modifier.fillMaxWidth().height(esc.d(84)).anclaRecorrido("paginas"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(20))) {
         TB("Tu espacio", 54f, titulo = true)
         Gatillo("L2") { if (editando) Diptico.irAPagina(e.paginaInicio - 1) else Diptico.pasoEspacio(-1) }

@@ -134,6 +134,32 @@ object Teclas {
             }
             return true
         }
+        // Configuración de la primera vez: ↑↓ entre filas (la última es «Siguiente»), ◀▶ cambian la fila, A usa,
+        // Start pasa al paso siguiente desde donde estés y B vuelve.
+        if (!e.configurado && !e.intro && !e.conTeclado && e.panel == Panel.NINGUNO) {
+            if (abajo) {
+                val d = dir(code)
+                if (d != null) {
+                    if (d.second != 0) Diptico.moverConfig(d.second) else Diptico.ladoConfig(d.first)
+                    return true
+                }
+                return esA(code) || esB(code) || code in botonesControl
+            }
+            if (arriba) {
+                when {
+                    esA(code) -> Diptico.aceptar()
+                    esB(code) -> Diptico.atras()
+                    esY(code) && e.pasoTuto == PasoTuto.LISTO -> Diptico.terminarConfiguracion(recorrido = true)
+                    code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_BUTTON_R1 -> Diptico.siguientePaso()
+                    code == KeyEvent.KEYCODE_BUTTON_L1 -> Diptico.pasoAnterior()
+                    code in botonesControl -> Unit
+                    else -> return false
+                }
+                return true
+            }
+            return false
+        }
+
         // Tu espacio tiene prioridad absoluta: L1/R1 recorren sus páginas (no las carpetas ocultas).
         // En Tu espacio L1/R1 nunca deben llegar a cambiarConsola() del Home.
         // Capturar también con foco en widgets y en la galería; el recorrido tiene su propio controlador.
@@ -447,32 +473,6 @@ object Teclas {
             }
             if (code == KeyEvent.KEYCODE_BUTTON_START) {
                 if (arriba) { if (e.panel == Panel.PASO) Diptico.guardarPaso() else Diptico.guardarClave() }
-                return true
-            }
-            return false
-        }
-
-        // Configuración de la primera vez: ↑↓ entre filas (la última es «Siguiente»), ◀▶ cambian la fila, A usa,
-        // Start pasa al paso siguiente desde donde estés y B vuelve.
-        if (!e.configurado && e.panel == Panel.NINGUNO) {
-            if (abajo) {
-                val d = dir(code)
-                if (d != null) {
-                    if (d.second != 0) Diptico.moverConfig(d.second) else Diptico.ladoConfig(d.first)
-                    return true
-                }
-                return esA(code) || esB(code) || code in botonesControl
-            }
-            if (arriba) {
-                when {
-                    esA(code) -> Diptico.aceptar()
-                    esB(code) -> Diptico.atras()
-                    esY(code) && e.pasoTuto == PasoTuto.LISTO -> Diptico.terminarConfiguracion(recorrido = true)
-                    code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_BUTTON_R1 -> Diptico.siguientePaso()
-                    code == KeyEvent.KEYCODE_BUTTON_L1 -> Diptico.pasoAnterior()
-                    code in botonesControl -> Unit
-                    else -> return false
-                }
                 return true
             }
             return false
@@ -1179,6 +1179,11 @@ object Teclas {
         val deJuegos = when (modo) { "invertido" -> !izquierdo; "clasico" -> false; else -> izquierdo }
         val libre = e.sesion == null && !e.conTeclado && e.configurado && !e.intro && e.bienvenida == 0L
         if (e.extra.emusDescarga != null) return
+        // Durante la configuración ambos sticks son cruceta, nunca cambian de consola ni de paso.
+        if (!e.configurado && !e.intro && e.sesion == null) {
+            pulsar(d, if (repetido) 1 else 0)
+            return
+        }
         // Si existe un panel, el stick actúa exclusivamente como cruceta DEL PANEL.
         if (modalVisible(e) && !e.editandoWidgets) {
             if (libre) pulsar(d, if (repetido) 1 else 0)
@@ -1252,7 +1257,7 @@ object Teclas {
         stickIzq.cambiar(direccion(ev.getAxisValue(MotionEvent.AXIS_X), ev.getAxisValue(MotionEvent.AXIS_Y)))
         // En la vitrina de cajas y en el inicio de Colección viva el stick derecho SOLO mueve la caja o la consola
         // (de forma continua, como tenerla en la mano); no cambia de consola ni desplaza.
-        if (cl.nikalbazu.diptico.ui.stickDerechoGira(Diptico.estado.value)) {
+        if (Diptico.estado.value.configurado && cl.nikalbazu.diptico.ui.stickDerechoGira(Diptico.estado.value)) {
             val gx = ev.getAxisValue(MotionEvent.AXIS_Z)
             val gy = ev.getAxisValue(MotionEvent.AXIS_RZ)
             cl.nikalbazu.diptico.ui.GiroCaja.x = if (kotlin.math.abs(gx) > 0.15f) gx else 0f

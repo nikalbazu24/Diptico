@@ -1819,6 +1819,13 @@ class Capturas {
     @Test fun t526_config_cuentas_abajo() = foto("526_config_cuentas_abajo", cfg(PasoTuto.CUENTAS, 1), Rol.INFERIOR, mi = 1)
     @Test fun t527_config_pantallas_arriba() = foto("527_config_pantallas_arriba", cfg(PasoTuto.PANTALLAS, 0), Rol.SUPERIOR)
     @Test fun t527_config_pantallas_abajo() = foto("527_config_pantallas_abajo", cfg(PasoTuto.PANTALLAS, 0), Rol.INFERIOR, mi = 1)
+    @Test fun refinamiento_nieve_arriba() = foto("refinamiento_nieve_arriba", cfg(PasoTuto.APARIENCIA, 1).copy(tema = "r_nieve"), Rol.SUPERIOR, Temas.incluidos.first { it.id == "r_nieve" })
+    @Config(qualifiers = ABAJO)
+    @Test fun refinamiento_nieve_abajo() = foto("refinamiento_nieve_abajo", cfg(PasoTuto.APARIENCIA, 1).copy(tema = "r_nieve"), Rol.INFERIOR, Temas.incluidos.first { it.id == "r_nieve" }, mi = 1)
+    @Test fun refinamiento_personajes() = foto("refinamiento_personajes", cfg(PasoTuto.BIENVENIDA, 1), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO)
+    @Test fun refinamiento_ajustes() = foto("refinamiento_ajustes", base().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true), Rol.INFERIOR, mi = 1)
+
     @Test fun t508_config_estilo_arriba() = foto("508_config_estilo_arriba", cfg(PasoTuto.APARIENCIA, 1), Rol.SUPERIOR)
     @Config(qualifiers = ABAJO)
     @Test fun t508_config_estilo_abajo() = foto("508_config_estilo_abajo", cfg(PasoTuto.APARIENCIA, 1), Rol.INFERIOR, mi = 1)

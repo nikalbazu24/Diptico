@@ -88,16 +88,9 @@ fun coloresColeccion(): ColoresColeccion {
         vidrio = if (oscura) vidrio else Color.White.copy(alpha = 0.72f),
         vidrioFuerte = if (oscura) vidrio.copy(alpha = 0.78f) else Color.White.copy(alpha = 0.86f),
         borde = p.tinta.copy(alpha = if (oscura) 0.12f else 0.16f),
-        texto = p.tinta, sub = p.tenue, tenue = p.tenue.copy(alpha = 0.8f),
-        elegido = if (oscura) p.tinta else acento, enElegido = if (oscura) legibleSobre(p.tinta, p.fondo) else Color.White, acento = acento, radio = radio,
+        texto = p.tinta, sub = p.tenue, tenue = p.tenue,
+        elegido = if (oscura) p.tinta else acento, enElegido = tintaLegibleSobre(if (oscura) p.tinta else acento, if (oscura) p.fondo else Color.White), acento = acento, radio = radio,
     )
-}
-
-/** El fondo del tema si se lee bien sobre [claro]; si no (temas de color medio, como el azul), casi negro. */
-private fun legibleSobre(claro: Color, preferido: Color): Color {
-    val a = claro.luminance() + 0.05f
-    val b = preferido.luminance() + 0.05f
-    return if (maxOf(a, b) / minOf(a, b) >= 4.5f) preferido else Color(0xFF0B0C16)
 }
 
 /**
@@ -109,7 +102,10 @@ private fun legibleSobre(claro: Color, preferido: Color): Color {
 fun LienzoBoceto(ancho: Float, alto: Float, modifier: Modifier = Modifier, fondo: Color? = null, zoom: Float = 1f, contenido: @Composable BoxScope.() -> Unit) {
     val base = LocalEscala.current
     val colores = coloresColeccion()
-    BoxWithConstraints(modifier.fillMaxSize().clipToBounds().then(if (fondo != null) Modifier.background(fondo) else Modifier), contentAlignment = Alignment.Center) {
+    // Cuando el llamador pide el fondo de Colección, usa el tema actual, no el valor oscuro
+    // por defecto del CompositionLocal que todavía no se ha proporcionado.
+    val fondoReal = if (fondo == LocalColeccion.current.fondo) colores.fondo else fondo
+    BoxWithConstraints(modifier.fillMaxSize().clipToBounds().then(if (fondoReal != null) Modifier.background(fondoReal) else Modifier), contentAlignment = Alignment.Center) {
         // La escala la manda el ALTO: así, con las pantallas intercambiadas, el diseño ancho de arriba en la pantalla
         // más angosta de abajo no queda en miniatura. Solo si queda muy angosto (menos del 62 % del ancho del boceto)
         // se achica para que quepa.

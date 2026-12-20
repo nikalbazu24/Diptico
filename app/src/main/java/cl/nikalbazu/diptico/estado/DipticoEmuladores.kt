@@ -19,7 +19,7 @@ private fun Diptico.eleccionesEmulador(c: Consola, tipo: String?, conConsola: Bo
     val paquetes = conocidos.mapNotNull { it.paquete }.toSet()
     val paqueteActual = actualId?.takeIf { it.startsWith("app:") }?.removePrefix("app:")
     val otras = appsInstaladasRapido()
-        .filter { it.paquete !in paquetes && it.paquete != app.packageName && (pareceEmulador(it.nombre, it.paquete) || it.paquete == paqueteActual) }
+        .filter { it.paquete !in paquetes && it.paquete != app.packageName && !Integraciones.esBiomeria(it.paquete) && (pareceEmulador(it.nombre, it.paquete) || it.paquete == paqueteActual) }
         .sortedBy { it.nombre.lowercase() }
     return buildList {
         if (conConsola) add(EleccionEmu(null, "El de la consola"))

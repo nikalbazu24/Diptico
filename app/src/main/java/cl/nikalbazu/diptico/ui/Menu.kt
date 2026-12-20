@@ -92,7 +92,7 @@ fun colorSeccion(s: Seccion): Color = when (s) {
     Seccion.G_PERFIL, Seccion.PERFIL -> Color(0xFFFF7A59)
 }
 
-private fun tintaSobre(c: Color) = if (c.luminance() > 0.55f) Tinta else Color.White
+private fun tintaSobre(c: Color) = tintaLegibleSobre(c, Color.White)
 
 /**
  * El menú de ajustes: a la izquierda todas las secciones (siempre a la vista), a la derecha sus opciones.
@@ -240,7 +240,7 @@ internal fun VentanaDesplegable(e: Estado) {
                             // Una muestra del estilo: tres consolas dibujadas con él.
                             androidx.compose.runtime.CompositionLocalProvider(LocalIconos provides IconosCfg(if (estilo == "igual") e.estiloIconos else estilo, emptyMap(), e.iconosVersion)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(esc.d(4))) {
-                                    listOf("snes", "switch", "gba").forEach { id -> IconoConsola(cl.nikalbazu.diptico.data.Consolas.porId(id), 22f, LocalPaleta.current.fondo2) }
+                                    listOf("snes", "nds", "gba").forEach { id -> IconoConsola(cl.nikalbazu.diptico.data.Consolas.porId(id), 30f, LocalPaleta.current.fondo2) }
                                 }
                             }
                             Spacer(Modifier.width(esc.d(12)))
