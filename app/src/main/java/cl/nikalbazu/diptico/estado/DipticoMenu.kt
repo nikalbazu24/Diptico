@@ -228,26 +228,19 @@ fun Diptico.usarSubOpcion(i: Int = estado.value.extra.subSel, menos: Boolean = f
 
 /** Ajustes que más se usan, sacados de todas las secciones. O, si se buscó algo, lo que coincide. */
 internal fun Diptico.opcionesEsenciales(e: Estado): List<Opcion> {
-    val todas = Seccion.values().filter { it != Seccion.ESENCIAL && it != Seccion.MAS && it != Seccion.PERFIL && !esGrupoAjustes(it) }.flatMap { s -> armarOpciones(s).map { s to it } }
     if (e.buscarAjuste.isNotBlank()) {
+        val todas = Seccion.values().filter { it != Seccion.ESENCIAL && it != Seccion.MAS && !esGrupoAjustes(it) }.flatMap { s -> armarOpciones(s).map { s to it } }
         val q = Busqueda.normalizar(e.buscarAjuste)
         val res = todas.filter { (s, o) ->
             listOf(o.titulo, o.ayuda, s.titulo, Idioma.t(o.titulo), Idioma.t(s.titulo)).any { Busqueda.normalizar(it).contains(q) }
         }.map { (s, o) -> o.copy(valor = o.valor.ifEmpty { s.titulo }) }
         return listOf(Opcion("Quitar la búsqueda", "\"${e.buscarAjuste}\" · ${res.size}", Icono.CERRAR) { actualizar { it.copy(buscarAjuste = "", indice = 0) } }) + res
     }
-    val elegidos = listOf(
-        "Tienda de temas", "Modo", "Tamaño de letra", "Escala de la interfaz", "Modo de pantallas", "Intercambiar pantallas",
-        "Música de fondo", "Música completa", "Sonidos al moverte", "Volver a buscar juegos", "Guía de botones",
-        "Respaldo en Google Drive", "Control desde el teléfono",
-    )
+    // Una portada corta; cada ajuste tiene un lugar único en su categoría.
     val lista = mutableListOf(
         Opcion("Buscar un ajuste", "Y", Icono.BUSCAR, "Escribe una palabra (música, tema, teclado…) y te muestro dónde está, aunque esté en una sección avanzada.") { abrirTexto("buscar_ajuste") },
-        Opcion("Idioma", (Idioma.IDIOMAS.firstOrNull { it.first == e.idioma }?.second ?: e.idioma), Icono.IDIOMA) { abrirMenu(Seccion.IDIOMA) },
-        Opcion("Acomodar el inicio", icono = Icono.EDITAR, ayuda = "Mueve, agranda y cambia el estilo de tus widgets. También manteniendo apretado el inicio.") { cerrarPanel(); editarWidgets() },
-        Opcion("Hablar con DIPPO", icono = Icono.BISA) { abrirAsistente() },
+        Opcion("Mi perfil", icono = Icono.PERFIL, ayuda = Seccion.PERFIL.ayuda) { abrirMenu(Seccion.PERFIL) },
     )
-    for (t in elegidos) todas.firstOrNull { it.second.titulo == t }?.let { lista += it.second }
     return lista
 }
 
@@ -257,7 +250,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
     val lista = mutableListOf<Opcion>()
     when (s) {
         Seccion.G_PERFIL, Seccion.G_ESTILO, Seccion.G_TEMAS, Seccion.G_WIDGETS, Seccion.G_BIBLIOTECA, Seccion.G_JUEGOS, Seccion.G_CUENTAS, Seccion.G_CONTROLES, Seccion.G_SONIDO, Seccion.G_DIPPO, Seccion.G_SISTEMA -> Unit
-        Seccion.PERFIL -> { lista += opcionesPerfil(e); lista += opcionesDiscord(e) }
+        Seccion.PERFIL -> lista += opcionesPerfil(e)
         Seccion.ESTANTE -> lista += opcionesEstante(e)
         Seccion.CONSOLA -> lista += opcionesConsola(e)
         Seccion.SOBREMESA -> lista += opcionesSobremesa(e)
@@ -379,7 +372,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
         Seccion.LOGROS -> {
             lista += opcionesDiscord(e)
             lista += opcionesLogros(e).map { if (it.grupo.isNullOrBlank()) it.copy(grupo = "RetroAchievements") else it }
-            lista += opcionesBiomeria()
             lista += opcionesNativosVinculacion()
             lista += (listOf(Opcion(
                 "Clave de SteamGridDB", if (e.claveSgdb.isNotBlank()) "Conectada ✓" else "Opcional", Icono.CLAVE,
@@ -752,7 +744,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             lista += Opcion("Recorrido por Díptico", icono = Icono.TUTORIAL, ayuda = "El paseo de la primera vez por todas las opciones y botones.") { verRecorrido() }
             lista += Opcion("Repetir el tutorial", icono = Icono.TUTORIAL, ayuda = "Vuelve a configurar todo paso a paso.") { reiniciarTutorial() }
             lista += Opcion(
-                "Acerca de Díptico", "Versión $VERSION" + if (Actualizador.esCopiaDePrueba()) " · copia de prueba" else " · oficial", Icono.INFO,
+                "Acerca de Díptico", "Versión $VERSION" + if (Actualizador.esCopiaDePrueba() || VERSION.contains("-rc.")) " · copia de prueba" else " · oficial", Icono.INFO,
                 "Hecho para consolas de dos pantallas y de una. Abre los emuladores con las reglas de ES-DE. «Oficial» se actualiza sola; una «copia de prueba» se reemplaza a mano desde GitHub.",
             ) { avisar("Díptico $VERSION · hecho con cariño para jugar") }
         }
@@ -822,8 +814,10 @@ internal fun Diptico.submenus(s: Seccion, partes: List<Seccion>): List<Opcion> {
         if (principales.size >= MAX_PRINCIPALES) break
         if (o !in principales && principales.none { it.grupo == o.grupo }) principales += o
     }
-    val resto = todas.filter { it !in principales }
-    val salida = principales.map { it.copy(grupo = null) }.toMutableList()
+    // Un submenú no puede estar dentro de otro: conserva accesibles los que ya tienen su propia lista.
+    val directas = principales + todas.filter { it.sub != null && it !in principales }
+    val resto = todas.filter { it !in directas }
+    val salida = directas.map { it.copy(grupo = null) }.toMutableList()
     if (resto.isNotEmpty()) {
         val nombre = "Más de ${s.titulo.lowercase()}"
         val grupos = resto.mapNotNull { it.grupo }.distinct()
@@ -837,17 +831,17 @@ internal fun Diptico.submenus(s: Seccion, partes: List<Seccion>): List<Opcion> {
 }
 
 /** Cuántas opciones van a la vista en cada sección (el resto, en «Más de …»). */
-private const val MAX_PRINCIPALES = 6
+private const val MAX_PRINCIPALES = 3
 
 /** Lo más usado de cada sección de Ajustes, en el orden en que se muestra. */
 private val PRINCIPALES: Map<Seccion, List<String>> = mapOf(
-    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Tamaño en la pantalla de arriba", "Escala de la interfaz", "Íconos de consola", "Medidor de fluidez"),
+    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo de pantallas", "Íconos de consola"),
     Seccion.G_BIBLIOTECA to listOf("Estilo de las carpetas", "Tono de las carpetas", "Ordenar carpetas", "Carpetas de juegos", "Switch 2 y ports nativos", "Descargar portadas que faltan"),
-    Seccion.G_WIDGETS to listOf("Estudio de widgets", "Agregar widgets", "Elegir las apps del dock", "Barra de accesos", "Preguntar dónde quedaste", "Usar el inicio nuevo"),
+    Seccion.G_WIDGETS to listOf("Estudio de widgets", "Estilo del inicio", "Agregar widgets", "Al abrir Díptico"),
     Seccion.G_JUEGOS to listOf(TITULO_EMU_CONSOLAS, "Emuladores al día", TITULO_EMU_JUEGOS, "Modo turbo al jugar", "Optimizar ahora"),
     Seccion.G_DIPPO to listOf("Hablar con DIPPO", "Logros de DIPPO", "Premios de los logros", "DIPPO en el inicio", "Avisos de DIPPO en la campana", "Responder con voz"),
     Seccion.G_CONTROLES to listOf("Sticks", "Música de fondo", "Volumen", "Sonidos al moverte"),
-    Seccion.G_SISTEMA to listOf("Respaldo en Google Drive", "Respaldar ahora", "Idioma", "Buscar actualizaciones", "Ver las novedades de esta versión", "Recorrido por Díptico"),
+    Seccion.G_SISTEMA to listOf("Respaldo en Google Drive", "Buscar actualizaciones", "Idioma", "Recorrido por Díptico"),
 )
 
 /** Qué hace una opción y cómo se cambia: su ayuda, o una explicación armada con su valor si no tiene. */
@@ -914,7 +908,7 @@ private fun servicioDe(titulo: String): String = when {
  */
 private fun Diptico.cuentasPorServicio(e: Estado, todas: List<Opcion>): List<Opcion> {
     val porServicio = todas.groupBy { it.grupo ?: "" }
-    val orden = listOf("Discord", "RetroAchievements", "Biomeria", "Banana Native", "Peanuts Native", "ScreenScraper", "TheGamesDB", "SteamGridDB", "IGDB", "RAWG")
+    val orden = listOf("Discord", "RetroAchievements", "Banana Native", "Peanuts Native", "ScreenScraper", "TheGamesDB", "SteamGridDB", "IGDB", "RAWG")
     val servicios = porServicio.keys.sortedBy { orden.indexOf(it).let { i -> if (i < 0) 99 else i } }
     return servicios.map { nombre ->
         val ops = porServicio.getValue(nombre)
@@ -923,12 +917,6 @@ private fun Diptico.cuentasPorServicio(e: Estado, todas: List<Opcion>): List<Opc
             val estadoTexto = when (nombre) {
                 "Discord" -> if (e.extra.discordUsuario.isNotBlank()) "Conectado ✓ ›" else "Sin conectar ›"
                 "RetroAchievements" -> if (e.usuarioRA.isNotBlank() && e.claveRA.isNotBlank()) "Conectado ✓ ›" else "Sin conectar ›"
-                "Biomeria" -> when {
-                    Integraciones.paqueteBiomeria(app) == null -> "Sin instalar ›"
-                    Integraciones.motivoBiomeria != null -> "Falta permiso ›"
-                    Integraciones.instancias.isNotEmpty() -> "Vinculado · ${Integraciones.instancias.size} ›"
-                    else -> "Vinculado ✓ ›"
-                }
                 else -> "Sin conectar ›"
             }
             val titulo = nombre.ifBlank { "Otras conexiones" }

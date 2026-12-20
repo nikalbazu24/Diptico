@@ -24,7 +24,7 @@ import cl.nikalbazu.diptico.estado.Icono
 @Composable
 fun IconoDiptico(icono: Icono, color: Color, tam: Float = 24f, modifier: Modifier = Modifier, acento: Color = color) {
     val esc = LocalEscala.current
-    Canvas(modifier.size(esc.d(tam))) { dibujarIcono(icono, color, acento) }
+    Canvas(modifier.size(esc.d(tam))) { if (!dibujarIconoPixel(icono, color, acento)) dibujarIcono(icono, color, acento) }
 }
 
 private fun DrawScope.dibujarIcono(icono: Icono, c: Color, a: Color) {

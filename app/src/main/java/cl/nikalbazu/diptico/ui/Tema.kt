@@ -94,12 +94,29 @@ val Sol: Color get() = Color(Estilo.tema.acento3)
 val Tinta = Color(0xFF1C1A33)
 val Cielo = Color(0xFF3BA8FF)
 
-/** Color de letra que se lee bien sobre el color principal (blanco, o tinta si el color es muy claro). */
-val SobreUva: Color get() = if (Uva.luminance() > 0.55f) Tinta else Color.White
+/** Contraste de texto sobre un fondo opaco; conserva el color preferido si ya es legible. */
+internal fun contrasteTexto(a: Color, b: Color): Float {
+    val x = a.luminance() + 0.05f
+    val y = b.luminance() + 0.05f
+    return maxOf(x, y) / minOf(x, y)
+}
+
+internal fun tintaLegibleSobre(fondo: Color, preferida: Color): Color =
+    if (contrasteTexto(fondo, preferida) >= 4.5f) preferida
+    else if (contrasteTexto(fondo, Tinta) >= 4.5f) Tinta
+    else if (contrasteTexto(fondo, Color.White) >= 4.5f) Color.White else Color.Black
+
+/** Color de letra que se lee bien sobre el color principal. */
+val SobreUva: Color get() = tintaLegibleSobre(Uva, Color.White)
 
 /** Arma la paleta de fondo, superficies y letras a partir del tema y del modo claro/oscuro. */
 fun paletaDe(t: Tema, oscuroPersona: Boolean): Paleta {
-    val base = paletaBase(t, oscuroPersona)
+    val original = paletaBase(t, oscuroPersona)
+    val base = original.copy(
+        tinta = tintaLegibleSobre(original.fondo, original.tinta),
+        tenue = tintaLegibleSobre(original.fondo, original.tenue),
+        acentoTexto = tintaLegibleSobre(original.fondo, original.acentoTexto),
+    )
     if (t.forma != "cristal") return base
     val claro = base.fondo.luminance() > 0.45f
     val fondo = if (t.id == "diptico_vidrio") {

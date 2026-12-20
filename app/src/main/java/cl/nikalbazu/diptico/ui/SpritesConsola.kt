@@ -109,12 +109,151 @@ internal object SpritesConsola {
         "................",
     )
 
+    private val PORTATIL = listOf(
+        "..KKKKKKKKKKKK..",
+        ".KMMMMMMMMMMMMK.",
+        ".KMLKNNNNKMLMMK.",
+        ".KMKNNGGNNKMMMK.",
+        ".KMKNGNNNNKMMMK.",
+        ".KMKNNNNNNKMMMK.",
+        ".KMKKKKKKKKMMMK.",
+        ".KMMLMMMMMLMMMK.",
+        ".KMKXMMMMMWMMMK.",
+        ".KXXXMMMMMWMWMK.",
+        ".KMKXMMMMMWMMMK.",
+        ".KMDMMDMDDMMDDK.",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................",
+        "................",
+    )
+
+    private val DOBLE = listOf(
+        "...KKKKKKKKKK...",
+        "..KMMMMMMMMMMK..",
+        "..KMKNNNNNNKMK..",
+        "..KMKNGGNNNKMK..",
+        "..KMKNNNNNNKMK..",
+        "..KMKKKKKKKKMK..",
+        "..KKKKKKKKKKKK..",
+        "..KMMMMMMMMMMK..",
+        "..KMKNNNNNNKMK..",
+        "..KXKNGGNNNKWK..",
+        "..KXKNNNNNNKWK..",
+        "..KMKKKKKKKKMK..",
+        "..KDDDDDDDDDDK..",
+        "...KKKKKKKKKK...",
+        "................",
+        "................",
+    )
+
+    private val CARTUCHO = listOf(
+        "....KKKKKKKK....",
+        ".KKKLLLLLLLLKKK.",
+        "KLLLLMMMMMMLLLLK",
+        "KMMLKKKKKKKKMMMK",
+        "KMMKNNNNNNNNKMMK",
+        "KMMKNNGGNNNNKMMK",
+        "KMMKNNNNNNNNKMMK",
+        "KMMLKKKKKKKKMMMK",
+        "KMMMMMMMMMMMMMMK",
+        "KMMDDDDDDDDDDMMK",
+        ".KDDDDDDDDDDDDK.",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................",
+        "................",
+        "................",
+    )
+
+    private val DISCO = listOf(
+        ".....KKKKKK.....",
+        "...KKLLLLLLKK...",
+        "..KLLMMMMMMMLK..",
+        ".KLLMMMMMMMMMLK.",
+        "KLLMMMGGMMMMMMLK",
+        "KLMMMMGKKGMMMMMK",
+        "KMMMMMGKKGMMMMMK",
+        "KMMMMMMGGMMMMMDK",
+        ".KMMMMMMMMMMMDK.",
+        "..KMMMMMMMMMDK..",
+        "...KKDDDDDDKK...",
+        ".....KKKKKK.....",
+        "................",
+        "................",
+        "................",
+        "................",
+    )
+
+    private val SOBREMESA = listOf(
+        "................",
+        "................",
+        "..KKKKKKKKKKKK..",
+        ".KLLLLLLLLLLLLK.",
+        "KLLLLMMMMMLLLLLK",
+        "KMMKKKKKKKKMMMMK",
+        "KMMMMLLLLLMMMMMK",
+        "KMMKNNNNNNKMMMWK",
+        "KMMMDDDDDDMMMMMK",
+        "KDDDDDDDDDDDDDDK",
+        ".KKKKKKKKKKKKKK.",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    )
+
+    private val ARCADE = listOf(
+        "....KKKKKKKK....",
+        "...KLLLLLLLLK...",
+        "..KMMMMMMMMMMK..",
+        "..KMKNNNNNNKMK..",
+        "..KMKNGGNNNKMK..",
+        "..KMKNNNNNNKMK..",
+        "..KMKKKKKKKKMK..",
+        "..KMMMMMMMMMMK..",
+        ".KMMMXXMMWMMMMMK",
+        ".KMMMXMMWMMWMMK.",
+        ".KMMMMMMMMMMMDK.",
+        ".KMKNNNNNNNKMDK.",
+        ".KMKNNNNNNNKMDK.",
+        "..KDDDDDDDDDDK..",
+        "...KKKKKKKKKK...",
+        "................",
+    )
+
+    private val PC = listOf(
+        "................",
+        ".KKKKKKKKKKKKKK.",
+        "KMMMMMMMMMMMMMMK",
+        "KMKNNNNNNNNNNKMK",
+        "KMKNGGNNNNNNNKMK",
+        "KMKNGNNNNNNNNKMK",
+        "KMKNNNNNNNNNNKMK",
+        "KMKKKKKKKKKKKKMK",
+        "KMMMMMMMMMMMWMMK",
+        ".KKKKKKKKKKKKKK.",
+        "......KDDK......",
+        "....KKDDDDKK....",
+        "...KDDDDDDDDK...",
+        "....KKKKKKKK....",
+        "................",
+        "................",
+    )
     fun de(id: String): List<String>? = when (id) {
         "wiiu" -> WIIU
         "android", "androidapps", "androidgames" -> ANDROID
         "switch" -> SWITCH
         "switch2" -> SWITCH2
         "rpgmaker", "easyrpg" -> FANGAMES
+        "gb", "sgb", "gbc", "gba", "gamegear", "lynx", "atarilynx", "ngp", "ngpc", "wonderswan", "wonderswancolor", "psp", "psvita" -> PORTATIL
+        "nds", "n3ds" -> DOBLE
+        "nes", "famicom", "snes", "sfc", "snesna", "n64", "genesis", "megadrive", "mastersystem", "atari2600", "atari7800", "neogeo", "pcengine", "tg16" -> CARTUCHO
+        "gc", "dreamcast", "saturn", "saturnjp", "psx", "3do", "segacd", "megacd" -> DISCO
+        "ps2", "ps3", "ps4", "xbox", "xbox360", "xboxone", "wii" -> SOBREMESA
+        "arcade", "mame", "fbneo", "cps", "cps1", "cps2", "cps3" -> ARCADE
+        "pc", "dos", "windows", "amiga", "c64", "msx", "zxspectrum", "steam" -> PC
         else -> null
     }
 }

@@ -76,7 +76,6 @@ internal fun Diptico.opcionesInicio(e: Estado): List<Opcion> = listOf(
             app.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${app.packageName}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) { avisar("No pude abrir el permiso") }
     },
-    Opcion("Tu nombre", e.nombre.ifBlank { "Sin nombre" }, Icono.TEXTO, "Para que DIPPO te salude por tu nombre.") { abrirTexto("nombre", estado.value.nombre) },
     Opcion("Preguntar dónde quedaste", if (e.preguntarQuedaste) "Sí" else "No", Icono.LAPIZ,
         "Al terminar de jugar, una tarjeta para anotar dónde quedaste: escribiendo, con una nota de voz o marcando en el mapa del juego. Siempre se puede pasar de largo.") {
         val v = !estado.value.preguntarQuedaste
@@ -125,18 +124,29 @@ fun Diptico.abrirWidgetTipo(tipo: String) {
     if (i >= 0) abrirWidget(i)
 }
 
-/** Deja el inicio en la portada ("heroe") o en los widgets (al deslizar la pantalla de arriba). */
+/** Cierra ambos editores del inicio en una sola transición, sin tocar la distribución guardada. */
+internal fun Estado.sinEditorInicio(): Estado = copy(
+    editandoWidgets = false, estudioMover = false, estudioZona = "grilla",
+    widgetSel = -1, widgetFoco = -1, burbuja = null, celdaCatalogo = null,
+    panel = if (panel == Panel.ESTUDIO || panel == Panel.WIDGET) Panel.NINGUNO else panel,
+    extra = extra.copy(espacioEdita = -1, galeria = false, tiendaLado = false),
+)
+
+/** Deja el inicio en la portada ("heroe") o en los widgets. Guarda antes de abandonar el editor. */
 fun Diptico.fijarInicio(v: String) {
-    if (estado.value.inicio == v || v !in setOf("heroe", "widgets")) return
+    val e = estado.value
+    if (v !in setOf("heroe", "widgets")) return
+    val cambia = e.inicio != v
+    val editorPegado = v == "heroe" && (e.editandoWidgets || e.extra.espacioEdita >= 0 || e.panel == Panel.ESTUDIO)
+    if (!cambia && !editorPegado) return
+    if (e.editandoWidgets || e.extra.espacioEdita >= 0 || e.panel == Panel.ESTUDIO)
+        almacen.guardarTexto("widgets", escribirWidgets(e.widgets))
     almacen.guardarTexto("inicio", v)
-    actualizar { it.copy(inicio = v, widgetFoco = -1, extra = if (v == "heroe") it.extra.copy(galeria = false, tiendaLado = false) else it.extra) }
+    actualizar { it.sinEditorInicio().copy(inicio = v, avisoInicio = if (v == "widgets") System.currentTimeMillis() else 0L) }
 }
 
 fun Diptico.alternarInicio() {
-    actualizar { it.copy(widgetFoco = -1) }
-    val v = if (estado.value.inicio == "widgets") "heroe" else "widgets"
-    almacen.guardarTexto("inicio", v)
-    actualizar { it.copy(inicio = v, editandoWidgets = false, avisoInicio = if (v == "widgets") System.currentTimeMillis() else 0L) }
+    fijarInicio(if (estado.value.inicio == "widgets") "heroe" else "widgets")
     Sonidos.deslizar()
 }
 
@@ -149,13 +159,12 @@ internal fun Diptico.guardarWidgets(l: List<Widget>) {
 fun Diptico.editarWidgets() {
     almacen.guardarTexto("inicio", "widgets")
     val primero = widgetsDePagina().firstOrNull() ?: -1
-    actualizar { it.copy(inicio = "widgets", editandoWidgets = true, widgetSel = primero, panel = Panel.ESTUDIO, estudioPestana = 0, estudioMover = false, indice = 0, widgetFoco = -1, estudioZona = "grilla", burbuja = null, celdaCatalogo = null) }
+    actualizar { it.copy(inicio = "widgets", editandoWidgets = true, widgetSel = primero, panel = Panel.ESTUDIO, estudioPestana = 0, estudioMover = false, indice = 0, widgetFoco = -1, estudioZona = "grilla", burbuja = null, celdaCatalogo = null, extra = it.extra.copy(espacioEdita = -1)) }
 }
 
 fun Diptico.terminarEdicion() {
     almacen.guardarTexto("widgets", escribirWidgets(estado.value.widgets))
-    actualizar { it.copy(editandoWidgets = false, estudioMover = false, burbuja = null, celdaCatalogo = null,
-        panel = if (it.panel == Panel.ESTUDIO) Panel.NINGUNO else it.panel, extra = it.extra.copy(espacioEdita = -1)) }
+    actualizar { it.sinEditorInicio() }
     avisar("Inicio guardado")
 }
 

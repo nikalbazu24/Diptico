@@ -258,7 +258,7 @@ private const val CADA_MS = 20 * 3_600_000L
 internal fun Diptico.emuladoresInstalados(e: Estado): List<EmuRevisado> {
     // Qué emulador abre cada consola con juegos, y cuánto se jugó en ella.
     val uso = HashMap<String, Pair<MutableList<String>, Long>>()
-    for (c in e.consolasConJuegos) {
+    for (c in e.consolasEmu) {
         val pkg = runCatching { Lanzador.elegida(app, c, e.emuladores[c.id])?.paquete }.getOrNull() ?: continue
         val seg = e.juegosPorConsola[c.id].orEmpty().sumOf { e.datos[it.clave]?.tiempo?.toLong() ?: 0L }
         val (l, s) = uso.getOrPut(pkg) { mutableListOf<String>() to 0L }

@@ -91,6 +91,7 @@ private class Pincel(val s: DrawScope, val k: Float) {
 private val TINTA = Color(0xFF1A1424)
 
 fun DrawScope.dibujarPersonaje(id: String, lado: Float = size.minDimension) {
+    if (dibujarPersonajePixel(id, lado)) return
     val p = Pincel(this, lado / 64f)
     when (id) {
         "robot" -> robotin(p)
