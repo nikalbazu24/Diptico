@@ -57,7 +57,11 @@ import cl.nikalbazu.diptico.estado.Icono
 import cl.nikalbazu.diptico.estado.Opcion
 import cl.nikalbazu.diptico.estado.Seccion
 
-fun colorSeccion(s: Seccion): Color = when (s) {
+fun colorSeccion(s: Seccion): Color = if (cl.nikalbazu.diptico.estado.Temas.identidad(Estilo.tema.id) != null) when (s) {
+    Seccion.MUSICA, Seccion.G_SONIDO, Seccion.G_DIPPO, Seccion.LOGROS, Seccion.DECORACIONES, Seccion.G_PERFIL, Seccion.PERFIL -> Coral
+    Seccion.SISTEMA, Seccion.G_SISTEMA, Seccion.CONTROLES, Seccion.G_CONTROLES, Seccion.RENDIMIENTO, Seccion.MAS -> Sol
+    else -> Uva
+} else when (s) {
     Seccion.ESENCIAL -> Color(0xFFFF6E8A)
     Seccion.PANTALLAS -> Color(0xFF6B4EFF)
     Seccion.INICIO -> Color(0xFF00ACC1)

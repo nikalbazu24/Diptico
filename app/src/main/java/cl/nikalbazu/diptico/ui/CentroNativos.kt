@@ -40,12 +40,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import cl.nikalbazu.diptico.estado.*
 
-private val Claro = Color(0xFFF4F5FB)
-private val Suave = Color(0xFFA5A8BD)
+private val Claro: Color
+    @Composable get() = LocalPaleta.current.tinta
+private val Suave: Color
+    @Composable get() = LocalPaleta.current.tenue
 private val Verde = Color(0xFF23C486)
 /** Color del centro: el celeste de Switch 2. */
-private val Acento = Color(0xFF00C3E3)
-private val Naranjo = Color(0xFFFF9F43)
+private val Acento get() = Uva
+private val Naranjo get() = Coral
 
 /** El centro está abierto en esta pantalla: con dos pantallas, abajo la lista y arriba el detalle; con una, todo junto. */
 fun nativosAqui(e: Estado, rol: Rol): Boolean = e.extra.nativosEn >= 0 && (rol != Rol.INFERIOR || !e.unaPantalla)
@@ -78,7 +80,7 @@ fun CentroNativos(e: Estado, rol: Rol) {
             val forma = RoundedCornerShape(esc.d(26))
             Box(
                 Modifier.fillMaxSize().clip(forma)
-                    .background(Brush.linearGradient(listOf(Color(0xF2121A2C), Color(0xF20A0C16))))
+                    .background(Brush.linearGradient(listOf(LocalPaleta.current.fondo2, LocalPaleta.current.fondo)))
                     .background(Brush.radialGradient(listOf(Acento.copy(alpha = 0.20f), Color.Transparent), center = Offset(0f, 0f), radius = 1000f))
                     .border(esc.d(1.5f), Acento.copy(alpha = 0.45f), forma)
                     .clickable(remember { MutableInteractionSource() }, indication = null) {},
@@ -90,7 +92,7 @@ fun CentroNativos(e: Estado, rol: Rol) {
                     esc.angosta -> Lista(e, filas, sel)
                     else -> Row(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1.1f).fillMaxHeight()) { Lista(e, filas, sel) }
-                        Box(Modifier.width(esc.d(1)).fillMaxHeight().background(Color.White.copy(alpha = 0.08f)))
+                        Box(Modifier.width(esc.d(1)).fillMaxHeight().background(Claro.copy(alpha = 0.08f)))
                         Box(Modifier.weight(1f).fillMaxHeight()) { Detalle(filas.getOrNull(sel), e.extra.nativosPestana, grande = false) }
                     }
                 }
@@ -150,12 +152,12 @@ private fun Fila(f: EntradaNativa, elegida: Boolean, alPulsar: () -> Unit) {
     val forma = RoundedCornerShape(esc.d(14))
     Row(
         Modifier.fillMaxWidth().clip(forma)
-            .background(if (elegida) Acento.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.04f))
+            .background(if (elegida) Acento.copy(alpha = 0.18f) else Claro.copy(alpha = 0.04f))
             .then(if (elegida) Modifier.border(esc.d(2), Acento, forma) else Modifier)
             .clickable(onClick = alPulsar).padding(horizontal = esc.d(10), vertical = esc.d(8)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(esc.d(38)).clip(RoundedCornerShape(esc.d(10))).background(Color.White.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(esc.d(38)).clip(RoundedCornerShape(esc.d(10))).background(Claro.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
             when {
                 f.paquete != null && f.instalada -> IconoApp(f.paquete, 34f, desnudo = true)
                 f.id == "equipo" -> IconoDiptico(cl.nikalbazu.diptico.estado.Icono.CHISPA, Claro, 18f)
@@ -169,7 +171,7 @@ private fun Fila(f: EntradaNativa, elegida: Boolean, alPulsar: () -> Unit) {
             Texto(f.detalle, 11.5f, color = Suave, lineas = 1)
         }
         Spacer(Modifier.width(esc.d(8)))
-        Box(Modifier.size(esc.d(9)).clip(CircleShape).background(if (f.lista) Verde else if (f.id == "equipo") Naranjo else Color.White.copy(alpha = 0.18f)))
+        Box(Modifier.size(esc.d(9)).clip(CircleShape).background(if (f.lista) Verde else if (f.id == "equipo") Naranjo else Claro.copy(alpha = 0.18f)))
     }
 }
 
@@ -221,16 +223,16 @@ private fun Detalle(f: EntradaNativa?, pestana: Int, grande: Boolean) {
 private fun Pestana(texto: String, activa: Boolean, alPulsar: () -> Unit) {
     val esc = LocalEscala.current
     Box(
-        Modifier.clip(RoundedCornerShape(50)).background(if (activa) Acento else Color.White.copy(alpha = 0.07f))
+        Modifier.clip(RoundedCornerShape(50)).background(if (activa) Acento else Claro.copy(alpha = 0.07f))
             .clickable(onClick = alPulsar).padding(horizontal = esc.d(14), vertical = esc.d(6)),
-    ) { Texto(texto, 13f, color = if (activa) Color(0xFF06222A) else Claro, peso = FontWeight.Bold, lineas = 1) }
+    ) { Texto(texto, 13f, color = if (activa) tintaLegibleSobre(Acento, Color.White) else Claro, peso = FontWeight.Bold, lineas = 1) }
 }
 
 @Composable
 private fun Pastilla(texto: String, lleno: Boolean = false, alPulsar: () -> Unit) {
     val esc = LocalEscala.current
     Box(
-        Modifier.clip(RoundedCornerShape(50)).background(if (lleno) Claro else Color.White.copy(alpha = 0.1f))
+        Modifier.clip(RoundedCornerShape(50)).background(if (lleno) Claro else Claro.copy(alpha = 0.1f))
             .clickable(onClick = alPulsar).padding(horizontal = esc.d(16), vertical = esc.d(7)),
-    ) { Texto(texto, 13.5f, color = if (lleno) Color(0xFF15121D) else Claro, peso = FontWeight.Bold, lineas = 1) }
+    ) { Texto(texto, 13.5f, color = if (lleno) tintaLegibleSobre(Claro, LocalPaleta.current.fondo) else Claro, peso = FontWeight.Bold, lineas = 1) }
 }

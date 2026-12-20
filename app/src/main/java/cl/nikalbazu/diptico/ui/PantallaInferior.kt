@@ -260,11 +260,11 @@ private fun EnJuego(e: Estado) {
     }
     val seg = ((ahoraMin - s.inicio) / 1000).coerceAtLeast(0)
     val color = if (e.experiencia.universo && e.colorUniverso != 0L) Color(e.colorUniverso) else juego?.let { colorDe(it.clave) } ?: Uva
-    val tenue = Color(0xFFB9B5D6)
+    val tenue = LocalPaleta.current.tenue
     var mas by remember(s.inicio) { mutableStateOf(false) }
 
     Box(
-        Modifier.fillMaxSize().background(Color(0xFF07060C)).pointerInput(Unit) {
+        Modifier.fillMaxSize().background(LocalPaleta.current.fondo).pointerInput(Unit) {
             detectTapGestures { Diptico.despertar() }
         },
     ) {
@@ -276,8 +276,8 @@ private fun EnJuego(e: Estado) {
         Column(Modifier.fillMaxSize().padding(horizontal = esc.d(16), vertical = esc.d(12))) {
             // 1 · Una línea fina: qué juegas, cuánto llevas y la hora (sin temperatura).
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (c != null) { IconoConsola(c, 18f, Color(0xFF07060C)); Spacer(Modifier.width(esc.d(8))) }
-                Texto(juego?.titulo ?: "En partida", 14f, color = Color.White, lineas = 1, traducir = false, modifier = Modifier.weight(1f))
+                if (c != null) { IconoConsola(c, 18f, LocalPaleta.current.fondo); Spacer(Modifier.width(esc.d(8))) }
+                Texto(juego?.titulo ?: "En partida", 14f, color = LocalPaleta.current.tinta, lineas = 1, traducir = false, modifier = Modifier.weight(1f))
                 CronometroSesion(s.inicio, tenue)
                 if (!LocalBarraSistema.current) {
                     Spacer(Modifier.width(esc.d(10)))
@@ -329,7 +329,7 @@ private fun LogoEnPartida(juego: cl.nikalbazu.diptico.data.Juego?, color: Color,
             if (logo != null) Image(
                 logo, contentDescription = juego?.titulo, contentScale = ContentScale.Fit,
                 modifier = Modifier.heightIn(max = esc.d(170)).widthIn(max = esc.d(420)).padding(esc.d(6)),
-            ) else Texto(juego?.titulo ?: "Jugando", 32f, color = Color.White, lineas = 2, interlineado = 36f, alinear = TextAlign.Center, traducir = false,
+            ) else Texto(juego?.titulo ?: "Jugando", 32f, color = LocalPaleta.current.tinta, lineas = 2, interlineado = 36f, alinear = TextAlign.Center, traducir = false,
                 modifier = Modifier.padding(horizontal = esc.d(20)))
         }
     }
@@ -371,7 +371,7 @@ internal fun ConsejoDippo(
         else -> "¡Aquí estoy! Si te atascas en ${juego?.titulo ?: "el juego"}, toca Pista." to CaraDippo.FELIZ
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(18))).background(Color.White.copy(alpha = 0.06f))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(18))).background(LocalPaleta.current.tinta.copy(alpha = 0.06f))
             .clickable { Diptico.prepararAyuda() }.padding(esc.d(10)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -379,8 +379,8 @@ internal fun ConsejoDippo(
         Spacer(Modifier.width(esc.d(10)))
         if (logro != null) Column(Modifier.weight(1f)) {
             Detalle("¡Logro de DIPPO desbloqueado!", 13f, color = Sol, lineas = 1)
-            Texto("🏆 $logro", 17f, color = Color.White, peso = FontWeight.Black, lineas = 2, traducir = false)
-        } else Detalle(texto, 14f, color = Color.White, lineas = 3, modifier = Modifier.weight(1f))
+            Texto("🏆 $logro", 17f, color = LocalPaleta.current.tinta, peso = FontWeight.Black, lineas = 2, traducir = false)
+        } else Detalle(texto, 14f, color = LocalPaleta.current.tinta, lineas = 3, modifier = Modifier.weight(1f))
     }
 }
 
@@ -392,23 +392,23 @@ internal fun TuPartida(e: Estado, clave: String) {
     val d = e.extra.duraciones[clave]?.takeIf { it.tiene }
     val jugado = e.datos[clave]?.tiempo ?: 0L
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(14))).background(Color.White.copy(alpha = 0.06f))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(14))).background(LocalPaleta.current.tinta.copy(alpha = 0.06f))
             .clickable { Diptico.abrirPaso() }.padding(horizontal = esc.d(12), vertical = esc.d(8)),
         verticalArrangement = Arrangement.spacedBy(esc.d(5)),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoDiptico(Icono.LAPIZ, Color(0xFFC9B8FF), 12f)
+            IconoDiptico(Icono.LAPIZ, LocalPaleta.current.acentoTexto, 12f)
             Spacer(Modifier.width(esc.d(8)))
-            Texto(paso.ifBlank { "Toca para anotar dónde vas" }, 13.5f, color = if (paso.isBlank()) Color(0xFF8E89A8) else Color.White,
+            Texto(paso.ifBlank { "Toca para anotar dónde vas" }, 13.5f, color = if (paso.isBlank()) LocalPaleta.current.tenue else LocalPaleta.current.tinta,
                 lineas = 1, modifier = Modifier.weight(1f))
             if (d != null && d.principal > 0f) cl.nikalbazu.diptico.estado.CuantoDura.teQueda(d, jugado)?.let {
                 Spacer(Modifier.width(esc.d(8)))
-                Detalle(it, 11f, color = Color(0xFFB9B5D6), lineas = 1)
+                Detalle(it, 11f, color = LocalPaleta.current.tenue, lineas = 1)
             }
         }
         if (d != null && d.principal > 0f) {
             val avance = (jugado / 3600f / d.principal).coerceIn(0f, 1f)
-            Box(Modifier.fillMaxWidth().height(esc.d(3)).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f))) {
+            Box(Modifier.fillMaxWidth().height(esc.d(3)).clip(RoundedCornerShape(50)).background(LocalPaleta.current.tinta.copy(alpha = 0.12f))) {
                 Box(Modifier.fillMaxWidth(avance).fillMaxHeight().clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(Coral, Sol))))
             }
         }
@@ -421,9 +421,9 @@ private fun MasHerramientas(e: Estado, s: cl.nikalbazu.diptico.estado.Sesion, mo
     val esc = LocalEscala.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Texto("Más herramientas", 17f, color = Color.White, modifier = Modifier.weight(1f))
-            Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = cerrar)
-                .padding(horizontal = esc.d(12), vertical = esc.d(6))) { Texto("Volver", 13f, color = Color.White) }
+            Texto("Más herramientas", 17f, color = LocalPaleta.current.tinta, modifier = Modifier.weight(1f))
+            Box(Modifier.clip(RoundedCornerShape(50)).background(LocalPaleta.current.tinta.copy(alpha = 0.1f)).clickable(onClick = cerrar)
+                .padding(horizontal = esc.d(12), vertical = esc.d(6))) { Texto("Volver", 13f, color = LocalPaleta.current.tinta) }
         }
         val herramientas = buildList<Triple<Icono, String, () -> Unit>> {
             if (s.displayId == android.view.Display.DEFAULT_DISPLAY) add(Triple(Icono.BUSCAR, "Lupa", { Diptico.alternarLupaJuego(s.clave, true) }))
@@ -443,10 +443,10 @@ private fun MasHerramientas(e: Estado, s: cl.nikalbazu.diptico.estado.Sesion, mo
         }
         Spacer(Modifier.weight(1f))
         // Por si la consola no se dio cuenta (por ejemplo, abriste otra app encima del juego).
-        Detalle("¿Ya no estás jugando? Díptico lo nota solo al volver al inicio en esa pantalla.", 11.5f, color = Color(0xFF8E89A8), lineas = 2)
-        Box(Modifier.clip(RoundedCornerShape(50)).border(esc.d(1), Color.White.copy(alpha = 0.2f), RoundedCornerShape(50))
+        Detalle("¿Ya no estás jugando? Díptico lo nota solo al volver al inicio en esa pantalla.", 11.5f, color = LocalPaleta.current.tenue, lineas = 2)
+        Box(Modifier.clip(RoundedCornerShape(50)).border(esc.d(1), LocalPaleta.current.tinta.copy(alpha = 0.2f), RoundedCornerShape(50))
             .clickable { cerrar(); Diptico.cerrarSesion(preguntar = true) }.padding(horizontal = esc.d(12), vertical = esc.d(6))) {
-            Texto("Marcar como terminada", 12f, color = Color(0xFFB9B5D6))
+            Texto("Marcar como terminada", 12f, color = LocalPaleta.current.tenue)
         }
     }
 }
@@ -458,23 +458,23 @@ internal fun MusicaEnJuego() {
     val m by cl.nikalbazu.diptico.audio.Medios.sonando.collectAsState()
     val musica = m ?: return
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(16))).background(Color.White.copy(alpha = 0.07f))
-            .border(esc.d(1), Color.White.copy(alpha = 0.08f), RoundedCornerShape(esc.d(16))).padding(esc.d(8)),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(16))).background(LocalPaleta.current.tinta.copy(alpha = 0.07f))
+            .border(esc.d(1), LocalPaleta.current.tinta.copy(alpha = 0.08f), RoundedCornerShape(esc.d(16))).padding(esc.d(8)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(esc.d(40)).clip(RoundedCornerShape(esc.d(10))).background(Uva.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
             val img = musica.portada
             if (img != null) Image(img.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else IconoDiptico(Icono.MUSICA, Color.White, 20f, acento = Coral)
+            else IconoDiptico(Icono.MUSICA, LocalPaleta.current.tinta, 20f, acento = Coral)
         }
         Spacer(Modifier.width(esc.d(10)))
         Column(Modifier.weight(1f)) {
-            Texto(musica.titulo.ifBlank { musica.app }, 14f, color = Color.White, lineas = 1, traducir = false)
-            Detalle(listOf(musica.artista, musica.app).filter { it.isNotBlank() }.joinToString(" · "), 11.5f, color = Color(0xFFB9B5D6), lineas = 1)
+            Texto(musica.titulo.ifBlank { musica.app }, 14f, color = LocalPaleta.current.tinta, lineas = 1, traducir = false)
+            Detalle(listOf(musica.artista, musica.app).filter { it.isNotBlank() }.joinToString(" · "), 11.5f, color = LocalPaleta.current.tenue, lineas = 1)
         }
         val boton = Modifier.size(esc.d(36)).clip(CircleShape)
-        Box(boton.background(Color.White.copy(alpha = 0.1f)).clickable { cl.nikalbazu.diptico.audio.Medios.anterior() }, contentAlignment = Alignment.Center) {
-            IconoDiptico(Icono.CONTINUAR, Color.White, 16f, modifier = Modifier.graphicsLayer { scaleX = -1f })
+        Box(boton.background(LocalPaleta.current.tinta.copy(alpha = 0.1f)).clickable { cl.nikalbazu.diptico.audio.Medios.anterior() }, contentAlignment = Alignment.Center) {
+            IconoDiptico(Icono.CONTINUAR, LocalPaleta.current.tinta, 16f, modifier = Modifier.graphicsLayer { scaleX = -1f })
         }
         Spacer(Modifier.width(esc.d(6)))
         Box(boton.size(esc.d(42)).fondoBoton(Uva).clickable { cl.nikalbazu.diptico.audio.Medios.alternar() }, contentAlignment = Alignment.Center) {
@@ -484,8 +484,8 @@ internal fun MusicaEnJuego() {
             } else IconoDiptico(Icono.JUGAR, SobreUva, 18f)
         }
         Spacer(Modifier.width(esc.d(6)))
-        Box(boton.background(Color.White.copy(alpha = 0.1f)).clickable { cl.nikalbazu.diptico.audio.Medios.siguiente() }, contentAlignment = Alignment.Center) {
-            IconoDiptico(Icono.CONTINUAR, Color.White, 16f)
+        Box(boton.background(LocalPaleta.current.tinta.copy(alpha = 0.1f)).clickable { cl.nikalbazu.diptico.audio.Medios.siguiente() }, contentAlignment = Alignment.Center) {
+            IconoDiptico(Icono.CONTINUAR, LocalPaleta.current.tinta, 16f)
         }
     }
     Spacer(Modifier.height(esc.d(8)))
@@ -495,21 +495,21 @@ internal fun MusicaEnJuego() {
 private fun BotonRedondo(texto: String, accion: () -> Unit) {
     val esc = LocalEscala.current
     Box(
-        Modifier.size(esc.d(32)).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable { accion() },
+        Modifier.size(esc.d(32)).clip(CircleShape).background(LocalPaleta.current.tinta.copy(alpha = 0.1f)).clickable { accion() },
         contentAlignment = Alignment.Center,
-    ) { Texto(texto, 16f, color = Color.White, traducir = false) }
+    ) { Texto(texto, 16f, color = LocalPaleta.current.tinta, traducir = false) }
 }
 
 @Composable
-private fun AccionCompa(icono: Icono, texto: String, modifier: Modifier, fondo: Color = Color.White.copy(alpha = 0.08f), accion: () -> Unit) {
+private fun AccionCompa(icono: Icono, texto: String, modifier: Modifier, fondo: Color = LocalPaleta.current.tinta.copy(alpha = 0.08f), accion: () -> Unit) {
     val esc = LocalEscala.current
     Column(
         modifier.height(esc.d(62)).clip(RoundedCornerShape(esc.d(16))).background(fondo).clickable { accion() }.padding(esc.d(4)),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        IconoDiptico(icono, Color.White, 20f, acento = Coral)
+        IconoDiptico(icono, LocalPaleta.current.tinta, 20f, acento = Coral)
         Spacer(Modifier.height(esc.d(4)))
-        Texto(texto, 11.5f, color = Color.White, lineas = 1)
+        Texto(texto, 11.5f, color = LocalPaleta.current.tinta, lineas = 1)
     }
 }
 

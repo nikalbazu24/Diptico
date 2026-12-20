@@ -264,7 +264,7 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                 },
         ) {
             val u = size.width / w
-            val velo = Color(0xFF030308).copy(alpha = .74f)
+            val velo = Color.Black.copy(alpha = .74f)
             if (fw <= 1f) drawRect(velo)
             if (fw > 1f) {
                 val o = androidx.compose.ui.geometry.Offset(fx * u, fy * u)
@@ -277,16 +277,16 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                     addRoundRect(androidx.compose.ui.geometry.RoundRect(androidx.compose.ui.geometry.Rect(o, sz), r))
                 }
                 drawPath(camino, velo)
-                drawRoundRect(Color(0xFF8FEAFF).copy(alpha = .45f * pulso.value), o, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(14f * u))
-                drawRoundRect(Color(0xFFF4F3FA), o, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(4f * u))
+                drawRoundRect(Uva.copy(alpha = .45f * pulso.value), o, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(14f * u))
+                drawRoundRect(Uva, o, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(4f * u))
             }
         }
         if (!aqui) {
             // La otra pantalla: solo una indicación de dónde mirar.
-            Row(Modifier.align(Alignment.Center).clip(RoundedCornerShape(50)).background(Color(0xFFF4F3FA)).padding(horizontal = esc.d(30), vertical = esc.d(16)),
+            Row(Modifier.align(Alignment.Center).clip(RoundedCornerShape(50)).background(LocalPaleta.current.superficie).padding(horizontal = esc.d(30), vertical = esc.d(16)),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
-                IconoDiptico(if (abajo) Icono.ARRIBA else Icono.ABAJO, Color(0xFF12131F), 34f)
-                TB("DIPPO te muestra en la otra pantalla", 26f, color = Color(0xFF12131F), peso = FontWeight.ExtraBold)
+                IconoDiptico(if (abajo) Icono.ARRIBA else Icono.ABAJO, LocalPaleta.current.tinta, 34f)
+                TB("DIPPO te muestra en la otra pantalla", 26f, color = LocalPaleta.current.tinta, peso = FontWeight.ExtraBold)
             }
             return@LienzoBoceto
         }
@@ -328,8 +328,8 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
         val fraseY = if (dyAnim >= 86f) dyAnim - 70f else (dyAnim + 188f).coerceAtMost((h - 96f).coerceAtLeast(16f))
         androidx.compose.animation.AnimatedVisibility(frase != null, Modifier.offset(x = esc.d(fraseX), y = esc.d(fraseY)),
             enter = fadeIn(tween(140)) + scaleIn(spring(dampingRatio = 0.5f), initialScale = 0.6f), exit = fadeOut(tween(160))) {
-            Box(Modifier.widthIn(max = esc.d(fraseMaxAncho)).clip(RoundedCornerShape(esc.d(20))).background(Color.White).padding(horizontal = esc.d(18), vertical = esc.d(10))) {
-                TB(frase ?: "", 22f, color = Color(0xFF1B1630), peso = FontWeight.ExtraBold, lineas = 3)
+            Box(Modifier.widthIn(max = esc.d(fraseMaxAncho)).clip(RoundedCornerShape(esc.d(20))).background(LocalPaleta.current.superficie).padding(horizontal = esc.d(18), vertical = esc.d(10))) {
+                TB(frase ?: "", 22f, color = LocalPaleta.current.tinta, peso = FontWeight.ExtraBold, lineas = 3)
             }
         }
         Column(
@@ -338,22 +338,22 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                     val medido = tam.height / unidad
                     if (kotlin.math.abs(medido - globoAltoMedido) > 1f) globoAltoMedido = medido
                 }
-                .clip(RoundedCornerShape(esc.d(32))).background(Color(0xFFF4F3FA)).padding(horizontal = esc.d(30), vertical = esc.d(24)),
+                .clip(RoundedCornerShape(esc.d(32))).background(LocalPaleta.current.superficie).padding(horizontal = esc.d(30), vertical = esc.d(24)),
             verticalArrangement = Arrangement.spacedBy(esc.d(10)),
         ) {
-            TB("${k + 1} de ${paginas.size} · ${pg.titulo}", 21f, color = Color(pg.color), peso = FontWeight.ExtraBold, lineas = 2)
+            TB("${k + 1} de ${paginas.size} · ${pg.titulo}", 21f, color = LocalPaleta.current.acentoTexto, peso = FontWeight.ExtraBold, lineas = 2)
             TextoQueEscribeDippo(pg.texto)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
                 if (reto != null) {
                     val p2 = rememberInfiniteTransition(label = "reto").animateFloat(.6f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "r")
                     Box(Modifier.graphicsLayer { alpha = if (retoHecho) 1f else p2.value }.clip(RoundedCornerShape(50))
-                        .background(if (retoHecho) Color(0xFF2EC4A6) else Color(0xFF6B4EFF))
+                        .background(if (retoHecho) Color(0xFF2EC4A6) else Uva)
 .padding(horizontal = esc.d(18), vertical = esc.d(8))) {
-                        TB(if (retoHecho) "¡Eso! ✓" else pistaReto(id), 21f, color = Color.White, peso = FontWeight.ExtraBold, lineas = 1)
+                        TB(if (retoHecho) "¡Eso! ✓" else pistaReto(id), 21f, color = tintaLegibleSobre(if (retoHecho) Color(0xFF2EC4A6) else Uva, Color.White), peso = FontWeight.ExtraBold, lineas = 1)
                     }
                 }
                 TB(if (reto != null && !RecorridoVivo.puedeSeguir(k)) "Hazlo para seguir" else if (k == paginas.size - 1) "¡A jugar!" else "Listo para seguir",
-                    19f, color = Color(0xFF4A4B63), peso = FontWeight.ExtraBold, lineas = 2, modifier = Modifier.weight(1f))
+                    19f, color = LocalPaleta.current.tenue, peso = FontWeight.ExtraBold, lineas = 2, modifier = Modifier.weight(1f))
             }
             // La acción de ejemplo es real: cambia el estado de la pantalla de fondo.
             // Mantener este botón disponible permite completar el tour también sin mando físico.
@@ -361,17 +361,17 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                 val falta = reto != null && !RecorridoVivo.puedeSeguir(k)
                 if (k > 0) {
                     Box(Modifier.clip(RoundedCornerShape(esc.d(16)))
-                        .background(Color(0xFFE3E0F2))
+                        .background(LocalPaleta.current.fondo2)
                         .clickable { Diptico.moverNovedades(-1) }
                         .testTag("tour-anterior")
                         .padding(horizontal = esc.d(16), vertical = esc.d(12)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        TB("Anterior", 20f, color = Color(0xFF1B1630), peso = FontWeight.ExtraBold)
+                        TB("Anterior", 20f, color = LocalPaleta.current.tinta, peso = FontWeight.ExtraBold)
                     }
                 }
                 Box(Modifier.clip(RoundedCornerShape(esc.d(16)))
-                    .background(Color(0xFF6B4EFF))
+                    .background(Uva)
                     .clickable {
                         if (falta) RecorridoVivo.probar(k)
                         else Diptico.moverNovedades(1)
@@ -380,18 +380,18 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                     .padding(horizontal = esc.d(18), vertical = esc.d(12)),
                     contentAlignment = Alignment.Center
                 ) {
-                    TB(if (falta) "Probar ahora" else if (k == paginas.lastIndex) "Finalizar" else "Siguiente", 21f, color = Color.White, peso = FontWeight.ExtraBold)
+                    TB(if (falta) "Probar ahora" else if (k == paginas.lastIndex) "Finalizar" else "Siguiente", 21f, color = SobreUva, peso = FontWeight.ExtraBold)
                 }
                 if (k < paginas.lastIndex) {
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.clip(RoundedCornerShape(esc.d(16)))
-                        .background(Color(0xFFEAE7F5))
+                        .background(LocalPaleta.current.fondo2)
                         .clickable { Diptico.cerrarNovedades() }
                         .testTag("tour-saltar")
                         .padding(horizontal = esc.d(16), vertical = esc.d(12)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        TB("Saltar · mantén B", 20f, color = Color(0xFF4A4B63), peso = FontWeight.ExtraBold, lineas = 1)
+                        TB("Saltar · mantén B", 20f, color = LocalPaleta.current.tenue, peso = FontWeight.ExtraBold, lineas = 1)
                     }
                 }
             }
@@ -409,6 +409,6 @@ private fun TextoQueEscribeDippo(texto: String) {
     Box {
         // El texto completo invisible reserva el alto: el globo no cambia de tamaño mientras se escribe.
         TB(t, 27f, color = Color.Transparent, peso = FontWeight.ExtraBold, lineas = 7, traducir = false)
-        TB(t.take(n), 27f, color = Color(0xFF12131F), peso = FontWeight.ExtraBold, lineas = 7, traducir = false)
+        TB(t.take(n), 27f, color = LocalPaleta.current.tinta, peso = FontWeight.ExtraBold, lineas = 7, traducir = false)
     }
 }

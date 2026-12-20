@@ -69,8 +69,8 @@ data class ColoresColeccion(
 
 val LocalColeccion = staticCompositionLocalOf {
     ColoresColeccion(
-        Color(0xFF07080F), Color(0xFF0B0C16), Color(0x8C121424), Color(0x99121424), Color(0x1FFFFFFF),
-        Color(0xFFF4F3FA), Color(0xFFB9BBD6), Color(0xFF8E90AE), Color(0xFFF4F3FA), Color(0xFF12131F), Color(0xFF6B8CFF), 1f,
+        Color(0xFF101916), Color(0xFF1B2C25), Color(0xFF1B2C25), Color(0xFF283F34), Color(0xFF425D4D),
+        Color(0xFFEAF5EC), Color(0xFFB7CDBE), Color(0xFFB7CDBE), Color(0xFF69E6AB), Color(0xFF101916), Color(0xFF69E6AB), 1f,
     )
 }
 
@@ -81,6 +81,10 @@ fun coloresColeccion(): ColoresColeccion {
     val radio = when (tema.forma) { "pixel", "recorte" -> 0.25f; "recta" -> 0.4f; "burbuja" -> 1.3f; "neon" -> 0.8f; else -> 1f }
     val acento = Uva
     val oscura = p.fondo.luminance() < 0.3f
+    if (cl.nikalbazu.diptico.estado.Temas.identidad(tema.id) != null) return ColoresColeccion(
+        p.fondo, p.fondo2, p.fondo2.copy(alpha = .93f), p.superficie, p.linea,
+        p.tinta, p.tenue, p.tenue, acento, tintaLegibleSobre(acento, p.fondo), acento, radio,
+    )
     // Todo sale del tema: así cada tema cambia de verdad el diseño nuevo (antes los oscuros quedaban todos iguales).
     val vidrio = androidx.compose.ui.graphics.lerp(p.fondo, p.tinta, if (oscura) 0.07f else 0.0f).copy(alpha = if (oscura) 0.62f else 0.82f)
     return ColoresColeccion(

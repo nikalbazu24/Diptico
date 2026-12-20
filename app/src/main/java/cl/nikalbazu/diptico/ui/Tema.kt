@@ -43,27 +43,8 @@ data class Paleta(
     val estante: Color,
 )
 
-val PaletaOscura = Paleta(
-    fondo = Color(0xFF0F0D18),
-    fondo2 = Color(0xFF14121F),
-    superficie = Color(0xFF25223A),
-    tinta = Color(0xFFF2F0FF),
-    tenue = Color(0xFFB2AED0),
-    linea = Color(0xFF2E2B47),
-    acentoTexto = Color(0xFFB3A4FF),
-    estante = Color(0x1AFFFFFF),
-)
-
-val PaletaClara = Paleta(
-    fondo = Color(0xFFF4F1FF),
-    fondo2 = Color(0xFFFBFAFF),
-    superficie = Color(0xFFFFFFFF),
-    tinta = Color(0xFF1C1A33),
-    tenue = Color(0xFF55526F),
-    linea = Color(0xFFDCD5F3),
-    acentoTexto = Color(0xFF5B3FD9),
-    estante = Color(0x241C1A33),
-)
+val PaletaOscura: Paleta get() = paletaDe(Temas.identidad(Temas.PRINCIPAL)!!.tema, true)
+val PaletaClara: Paleta get() = paletaDe(Temas.identidad(Temas.CLARO)!!.tema, false)
 
 /** Tema elegido y si se dibujan sus decoraciones. Al cambiarlos, toda la app se repinta sola. */
 object Estilo {
@@ -91,8 +72,8 @@ fun conContraste(p: Paleta): Paleta = p.copy(
 val Uva: Color get() = Color(Estilo.tema.acento)
 val Coral: Color get() = Color(Estilo.tema.acento2)
 val Sol: Color get() = Color(Estilo.tema.acento3)
-val Tinta = Color(0xFF1C1A33)
-val Cielo = Color(0xFF3BA8FF)
+val Tinta = Color(0xFF101916)
+val Cielo: Color get() = if (Temas.identidad(Estilo.tema.id) != null) Coral else Color(0xFF3BA8FF)
 
 /** Contraste de texto sobre un fondo opaco; conserva el color preferido si ya es legible. */
 internal fun contrasteTexto(a: Color, b: Color): Float {
@@ -143,7 +124,27 @@ private fun paletaBase(t: Tema, oscuroPersona: Boolean): Paleta {
         "claro" -> false
         else -> oscuroPersona
     }
-    if (t.id == "diptico" && t.acento == Temas.incluidos[0].acento && t.fondo == 0L && t.tinta == 0L) return if (oscuro) PaletaOscura else PaletaClara
+    // Los temas de identidad tienen superficies explícitas además del fondo y acentos.
+    Temas.identidad(t.id)?.takeIf { it.tema.fondo == t.fondo }?.let { i ->
+        val f = Color(t.fondo)
+        val f2 = Color(i.fondo2)
+        val sup = Color(i.superficie)
+        val tinta = Color(t.tinta)
+        val fondos = listOf(f, f2, sup)
+        val claro = t.base == "claro"
+        fun legible(preferida: Color): Color {
+            // Mantiene el matiz, acercándose a la tinta solo en lo necesario.
+            if (fondos.all { contrasteTexto(it, preferida) >= 4.5f }) return preferida
+            for (paso in 1..20) {
+                val c = lerp(preferida, tinta, paso / 20f)
+                if (fondos.all { contrasteTexto(it, c) >= 4.5f }) return c
+            }
+            return tinta
+        }
+        return Paleta(f, f2, sup, tinta, legible(lerp(tinta, f, .27f)),
+            if (i.linea != 0L) Color(i.linea) else lerp(sup, tinta, .24f),
+            legible(Color(t.acento)), tinta.copy(alpha = if (claro) .12f else .10f))
+    }
     val a = Color(t.acento)
     // Fondo y letras propios (Mi tema › Colores).
     if (t.fondo != 0L || t.tinta != 0L) {

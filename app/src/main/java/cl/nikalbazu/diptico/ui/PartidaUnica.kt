@@ -53,19 +53,19 @@ fun PartidaEnCurso(e: Estado) {
     val min = ((hasta - s.inicio) / 60_000).toInt().coerceAtLeast(0)
     val sel = e.extra.partidaSel
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0B0D17)).testTag("partida-en-curso")) {
+    Column(Modifier.fillMaxSize().background(LocalPaleta.current.fondo).testTag("partida-en-curso")) {
         // 1 · Barra: la partida, cuánto llevas, hora y batería.
         Row(
-            Modifier.fillMaxWidth().height(esc.d(44)).background(Color(0xFF11131F)).padding(horizontal = esc.d(16)),
+            Modifier.fillMaxWidth().height(esc.d(44)).background(LocalPaleta.current.fondo2).padding(horizontal = esc.d(16)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF3EE08F)).padding(horizontal = esc.d(10), vertical = esc.d(3))) {
-                Texto("PARTIDA EN CURSO", 11f, color = Color(0xFF0B0D17), peso = FontWeight.Black, familia = Nunito, lineas = 1)
+                Texto("PARTIDA EN CURSO", 11f, color = tintaLegibleSobre(Color(0xFF3EE08F), Color.Black), peso = FontWeight.Black, familia = Nunito, lineas = 1)
             }
             Spacer(Modifier.width(esc.d(10)))
-            Texto(juego?.titulo ?: "Tu juego", 14f, color = Color.White, peso = FontWeight.Black, lineas = 1, traducir = false, modifier = Modifier.weight(1f, fill = false))
+            Texto(juego?.titulo ?: "Tu juego", 14f, color = LocalPaleta.current.tinta, peso = FontWeight.Black, lineas = 1, traducir = false, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.width(esc.d(8)))
-            Texto(listOfNotNull(c?.nombre, if (min > 0) "$min min" else null).joinToString(" · "), 12.5f, color = Color(0xFFA9ADC4), lineas = 1, traducir = false)
+            Texto(listOfNotNull(c?.nombre, if (min > 0) "$min min" else null).joinToString(" · "), 12.5f, color = LocalPaleta.current.tenue, lineas = 1, traducir = false)
             Spacer(Modifier.weight(1f))
             RelojBateria()
         }
@@ -75,7 +75,7 @@ fun PartidaEnCurso(e: Estado) {
                 val forma = RoundedCornerShape(esc.d(22))
                 Box(
                     Modifier.fillMaxWidth().weight(1f).clip(forma)
-                        .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.35f), Color(0xFF1A1230))))
+                        .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.35f), Color(0xFF101916))))
                         .then(if (sel == 0) Modifier.border(esc.d(3), Color.White, forma) else Modifier)
                         .clickable { Diptico.volverAlJuegoUnica() }
                         .testTag("partida-volver"),
@@ -100,11 +100,11 @@ fun PartidaEnCurso(e: Estado) {
                             val i = 1 + f * 2 + k
                             val forma = RoundedCornerShape(esc.d(16))
                             Box(
-                                Modifier.weight(1f).fillMaxHeight().clip(forma).background(Color(0xFF171B34))
+                                Modifier.weight(1f).fillMaxHeight().clip(forma).background(LocalPaleta.current.superficie)
                                     .then(if (sel == i) Modifier.border(esc.d(3), Color.White, forma) else Modifier)
                                     .clickable { Diptico.usarPartidaUnica(i) },
                                 contentAlignment = Alignment.Center,
-                            ) { Texto(t, 15f, color = Color.White, peso = FontWeight.Black, lineas = 1) }
+                            ) { Texto(t, 15f, color = LocalPaleta.current.tinta, peso = FontWeight.Black, lineas = 1) }
                         }
                     }
                 }
@@ -112,15 +112,15 @@ fun PartidaEnCurso(e: Estado) {
         }
         // 3 · Pie con las pistas y «Terminar partida» a la vista.
         Row(
-            Modifier.fillMaxWidth().height(esc.d(40)).background(Color(0xFF11131F)).padding(horizontal = esc.d(16)),
+            Modifier.fillMaxWidth().height(esc.d(40)).background(LocalPaleta.current.fondo2).padding(horizontal = esc.d(16)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Pistas("A" to "Usar", "Cruceta" to "Elegir", "B" to "Volver al juego", "Select" to "Terminar partida")
             Spacer(Modifier.weight(1f))
             Box(
-                Modifier.clip(RoundedCornerShape(50)).border(esc.d(1), Color.White.copy(alpha = 0.25f), RoundedCornerShape(50))
+                Modifier.clip(RoundedCornerShape(50)).border(esc.d(1), LocalPaleta.current.linea, RoundedCornerShape(50))
                     .clickable { Diptico.terminarPartidaUnica() }.padding(horizontal = esc.d(12), vertical = esc.d(5)).testTag("partida-terminar"),
-            ) { Texto("Terminar partida", 12.5f, color = Color(0xFFCFD2E6), peso = FontWeight.ExtraBold, lineas = 1) }
+            ) { Texto("Terminar partida", 12.5f, color = LocalPaleta.current.tenue, peso = FontWeight.ExtraBold, lineas = 1) }
         }
     }
 }

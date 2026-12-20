@@ -142,7 +142,36 @@ object Temas {
      * Colección viva (16 nov 2026): el catálogo se rehízo entero para el diseño nuevo. Cada tema trae su fondo, sus letras, su forma,
      * su decoración (que va DETRÁS del contenido) y sus sonidos. Los de antes se quitaron; quedan las fechas especiales.
      */
-    val incluidos = listOf(
+    // Identidad 3.1: las ocho paletas son adicionales; los IDs y datos de todos los temas anteriores se conservan.
+    const val PRINCIPAL = "esmeralda"
+    const val CLARO = "marfil"
+    data class Identidad(val tema: Tema, val fondo2: Long, val superficie: Long, val linea: Long = 0L)
+    val identidades = listOf(
+        Identidad(Tema("esmeralda", "Esmeralda", 0xFF69E6ABL, 0xFFF5C879L, 0xFFB7F5D5L, "oscuro", fondo = 0xFF101916L, tinta = 0xFFEAF5ECL, acabado = "liso",
+            descripcion = "Identidad principal de Díptico: verde bosque, menta y detalles dorados."), 0xFF1B2C25L, 0xFF283F34L),
+        Identidad(Tema("marfil", "Marfil vintage", 0xFF2D6353L, 0xFF964631L, 0xFF654D30L, "claro", fondo = 0xFFF5EFE3L, tinta = 0xFF282C27L, acabado = "liso",
+            descripcion = "Identidad clara de Díptico: crema, verde profundo y terracota."), 0xFFE5DCCBL, 0xFFEDE5D6L, 0xFFC4B8A2L),
+        Identidad(Tema("fuego_retro", "Fuego retro", 0xFFF28C62L, 0xFFF7E4C5L, 0xFFFFC28FL, "oscuro", fondo = 0xFF191513L, tinta = 0xFFF7E4C5L, acabado = "liso",
+            descripcion = "Carbón cálido, terracota y crema."), 0xFF302521L, 0xFF49342BL),
+        Identidad(Tema("obsidiana", "Obsidiana", 0xFFD9EF70L, 0xFFD3D6DBL, 0xFFEFF8ABL, "oscuro", fondo = 0xFF101011L, tinta = 0xFFF3F3F1L, acabado = "liso",
+            descripcion = "Grafito y verde lima, con contraste nítido."), 0xFF212123L, 0xFF353539L),
+        Identidad(Tema("sakura_nocturna", "Sakura nocturna", 0xFFF1A9B8L, 0xFFFFF0E8L, 0xFFF7D5DFL, "oscuro", fondo = 0xFF1B161AL, tinta = 0xFFFFF0E8L, acabado = "liso",
+            descripcion = "Carbón cálido y rosa cerezo."), 0xFF30262DL, 0xFF50404AL),
+        Identidad(Tema("ambar", "Ámbar", 0xFFFFCC66L, 0xFFFFF3D6L, 0xFFFFE2A0L, "oscuro", fondo = 0xFF151410L, tinta = 0xFFFFF3D6L, acabado = "liso",
+            descripcion = "Negro cálido, dorado y crema, con espíritu arcade."), 0xFF28241CL, 0xFF443A28L),
+        Identidad(Tema("bosque_antiguo", "Bosque antiguo", 0xFFD5DFAEL, 0xFFF2D6AEL, 0xFFE2EBC3L, "oscuro", fondo = 0xFF1B2117L, tinta = 0xFFF0F2DFL, acabado = "liso",
+            descripcion = "Oliva, musgo y arena, para el pixel art."), 0xFF303B26L, 0xFF526143L),
+        Identidad(Tema("eclipse_carmesi", "Eclipse carmesí", 0xFFFF8387L, 0xFFF5EEEEL, 0xFFFFD1C7L, "oscuro", fondo = 0xFF161416L, tinta = 0xFFF5EEEEL, acabado = "liso",
+            descripcion = "Carbón, coral y marfil."), 0xFF2B2327L, 0xFF492B32L),
+    )
+    fun identidad(id: String): Identidad? = identidades.firstOrNull { it.tema.id == id }
+    fun predeterminado(oscuro: Boolean = true) = if (oscuro) PRINCIPAL else CLARO
+    fun esPrincipal(id: String) = id == PRINCIPAL || id == CLARO
+    /** Una sola vez, la identidad vieja por defecto se renueva; los demás IDs y las elecciones posteriores se respetan. */
+    fun recuperarIdentidad(guardado: String, oscuro: Boolean, migrado: Boolean): String =
+        if (guardado.isBlank() || (!migrado && guardado == "diptico")) predeterminado(oscuro) else guardado
+
+    val incluidos = identidades.map { it.tema } + listOf(
         Tema("diptico", "Colección", 0xFF6B8CFF, 0xFFFF9B54, 0xFFFFD36B, "oscuro", fondo = 0xFF07080F, tinta = 0xFFF4F3FA, acabado = "vidrio",
             descripcion = "El de Colección viva: negro azulado, vidrio oscuro y el arte de tus juegos como protagonista."),
         Tema("aurora", "Aurora", 0xFF5EEAD4, 0xFFA78BFA, 0xFF7DD3FC, "oscuro", "cielo_vivo", fondo = 0xFF061418, tinta = 0xFFEAFBF8,
