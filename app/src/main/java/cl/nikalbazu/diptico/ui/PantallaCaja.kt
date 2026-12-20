@@ -82,7 +82,7 @@ fun PantallaCaja(e: Estado, rol: Rol) {
     // (también con las pantallas intercambiadas).
     if (dividido && coleccionVivaActiva(e) && (muestraCaja != muestraControles)) {
         Box(Modifier.fillMaxSize().testTag("pantalla-caja")
-            .background(Brush.radialGradient(listOf(lerpColor(c.color, Color(0xFF12101F), 0.72f), Color(0xFF080912)), radius = 1600f))
+            .background(Brush.radialGradient(listOf(lerpColor(c.color, LocalPaleta.current.fondo2, 0.72f), LocalPaleta.current.fondo), radius = 1600f))
             .clickable(remember { MutableInteractionSource() }, indication = null) { }) {
             if (muestraCaja) InspeccionCajaCV(e, j, c, g) else PanelEstudioCV(e, clave, g)
         }
@@ -90,7 +90,7 @@ fun PantallaCaja(e: Estado, rol: Rol) {
     }
     Box(
         Modifier.fillMaxSize().testTag("pantalla-caja")
-            .background(Brush.radialGradient(listOf(lerpColor(c.color, Color(0xFF12101F), 0.72f), Color(0xFF080912)), radius = 1600f))
+            .background(Brush.radialGradient(listOf(lerpColor(c.color, LocalPaleta.current.fondo2, 0.72f), LocalPaleta.current.fondo), radius = 1600f))
             .clickable(remember { MutableInteractionSource() }, indication = null) { },
     ) {
         Row(Modifier.fillMaxSize().padding(esc.d(16)), horizontalArrangement = Arrangement.spacedBy(esc.d(16)), verticalAlignment = Alignment.CenterVertically) {
@@ -238,9 +238,9 @@ private fun SelloGuardadaCV() {
             .padding(horizontal = esc.d(16), vertical = esc.d(6)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconoDiptico(Icono.CHECK, Color(0xFF7BE7B9), 20f)
+        IconoDiptico(Icono.CHECK, tintaLegibleSobre(LocalPaleta.current.superficie, Color(0xFF1B9D64)), 20f)
         Spacer(Modifier.width(esc.d(8)))
-        TB("Guardada en el equipo · se ve sin internet", 18f, color = Color(0xFF7BE7B9))
+        TB("Guardada en el equipo · se ve sin internet", 18f, color = tintaLegibleSobre(LocalPaleta.current.superficie, Color(0xFF1B9D64)))
     }
 }
 
@@ -253,9 +253,9 @@ private fun SelloGuardada() {
             .padding(horizontal = esc.d(10), vertical = esc.d(3)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconoDiptico(Icono.CHECK, Color(0xFF7BE7B9), 12f)
+        IconoDiptico(Icono.CHECK, tintaLegibleSobre(LocalPaleta.current.superficie, Color(0xFF1B9D64)), 12f)
         Spacer(Modifier.width(esc.d(5)))
-        Texto("Guardada en el equipo · se ve sin internet", 11f, color = Color(0xFF7BE7B9), lineas = 1)
+        Texto("Guardada en el equipo · se ve sin internet", 11f, color = tintaLegibleSobre(LocalPaleta.current.superficie, Color(0xFF1B9D64)), lineas = 1)
     }
 }
 
@@ -263,10 +263,10 @@ private fun SelloGuardada() {
 private fun Pastilla(texto: String, activa: Boolean, grande: Boolean, alTocar: () -> Unit) {
     val esc = LocalEscala.current
     Box(
-        Modifier.clip(CircleShape).then(if (activa) Modifier.fondoBoton(Uva) else Modifier.background(Color(0xBF141422)))
+        Modifier.clip(CircleShape).then(if (activa) Modifier.fondoBoton(Uva) else Modifier.background(LocalPaleta.current.superficie))
             .border(esc.d(1), if (activa) Color.White else Color.White.copy(alpha = 0.12f), CircleShape)
             .clickable { alTocar() }.padding(horizontal = esc.d(if (grande) 12 else 9), vertical = esc.d(if (grande) 6 else 5)),
-    ) { Texto(texto, if (grande) 12f else 10.5f, color = if (activa) SobreUva else Color(0xFFD9D7EA), lineas = 1) }
+    ) { Texto(texto, if (grande) 12f else 10.5f, color = if (activa) SobreUva else LocalPaleta.current.tinta, lineas = 1) }
 }
 
 /** El panel de abajo (o de la derecha): DIPPO, pestañas y lo de cada pestaña. */
@@ -343,12 +343,12 @@ private fun PestanaCaras(e: Estado, g: CarasGuardadas?) {
             val foco = sel == i
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(esc.d(12)))
-                    .then(if (foco) Modifier.fondoBoton(Uva) else Modifier.background(Color(0xFF24253C)))
+                    .then(if (foco) Modifier.fondoBoton(Uva) else Modifier.background(LocalPaleta.current.superficie))
                     .clickable { Diptico.usarEstudio(i) }.padding(horizontal = esc.d(8), vertical = esc.d(7)),
             ) {
-                IconoDiptico(ic, if (foco) SobreUva else Color(0xFFF2F1FA), 16f, acento = if (foco) SobreUva else Coral)
+                IconoDiptico(ic, if (foco) SobreUva else LocalPaleta.current.tinta, 16f, acento = if (foco) SobreUva else Coral)
                 Spacer(Modifier.height(esc.d(3)))
-                Texto(t, 12f, color = if (foco) SobreUva else Color(0xFFF2F1FA), lineas = 1)
+                Texto(t, 12f, color = if (foco) SobreUva else LocalPaleta.current.tinta, lineas = 1)
                 Detalle(d, 9.5f, color = if (foco) SobreUva.copy(alpha = .8f) else LocalPaleta.current.tenue, lineas = 2)
             }
         }
@@ -368,7 +368,7 @@ private fun MiniCara(valor: String?, respaldo: Uri?, disco: Boolean) {
     val img = rememberImagen((valor?.let { Uri.parse(it) }) ?: respaldo, 240)
     Box(
         Modifier.height(esc.d(78)).aspectRatio(if (disco) 1f else 0.75f).clip(if (disco) CircleShape else RoundedCornerShape(esc.d(6)))
-            .background(Brush.linearGradient(listOf(Color(0xFF2A2547), Color(0xFF151526)))),
+            .background(Brush.linearGradient(listOf(LocalPaleta.current.superficie, LocalPaleta.current.fondo2))),
         contentAlignment = Alignment.Center,
     ) {
         if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -394,7 +394,7 @@ private fun PestanaForma(e: Estado, g: CarasGuardadas?) {
                         val a = (aspecto ?: 0.75f).coerceIn(0.5f, 1.5f)
                         Box(
                             Modifier.height(esc.d(if (a > 1f) 40f / a else 40f)).aspectRatio(a).clip(RoundedCornerShape(esc.d(3)))
-                                .background(if (aspecto == null) Coral.copy(alpha = 0.6f) else Color(0xFF3B4C9C)),
+                                .background(if (aspecto == null) Coral.copy(alpha = 0.6f) else Uva),
                         )
                     }
                     Spacer(Modifier.height(esc.d(4)))
@@ -459,13 +459,13 @@ private fun PestanaVariantes(e: Estado, g: CarasGuardadas?, variantes: List<Pair
                     10.5f, lineas = 1,
                 )
             }
-            if (enUso) Texto("En uso", 11.5f, color = Color(0xFF7BE7B9), lineas = 1)
+            if (enUso) Texto("En uso", 11.5f, color = tintaLegibleSobre(LocalPaleta.current.superficie, Color(0xFF1B9D64)), lineas = 1)
             Spacer(Modifier.width(esc.d(8)))
             // Quitar esta variante (X con el mando sobre la fila).
             Box(
                 Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).clickable { Diptico.quitarVariante(k) }
                     .padding(horizontal = esc.d(10), vertical = esc.d(5)),
-            ) { Texto(if (sel == i) "X Quitar" else "Quitar", 11f, color = Color(0xFFD9D7EA), lineas = 1) }
+            ) { Texto(if (sel == i) "X Quitar" else "Quitar", 11f, color = LocalPaleta.current.tinta, lineas = 1) }
         }
     }
     val n = variantes.size
@@ -477,14 +477,14 @@ private fun PestanaVariantes(e: Estado, g: CarasGuardadas?, variantes: List<Pair
         val foco = sel == i
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(12)))
-                .then(if (foco) Modifier.fondoBoton(Uva) else Modifier.background(Color(0xFF24253C)))
+                .then(if (foco) Modifier.fondoBoton(Uva) else Modifier.background(LocalPaleta.current.superficie))
                 .clickable { Diptico.usarEstudio(i) }.padding(horizontal = esc.d(12), vertical = esc.d(8)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconoDiptico(ic, if (foco) SobreUva else Color(0xFFF2F1FA), 18f, acento = if (foco) SobreUva else Coral)
+            IconoDiptico(ic, if (foco) SobreUva else LocalPaleta.current.tinta, 18f, acento = if (foco) SobreUva else Coral)
             Spacer(Modifier.width(esc.d(10)))
             Column {
-                Texto(t, 13f, color = if (foco) SobreUva else Color(0xFFF2F1FA), lineas = 1)
+                Texto(t, 13f, color = if (foco) SobreUva else LocalPaleta.current.tinta, lineas = 1)
                 Detalle(d, 10.5f, color = if (foco) SobreUva.copy(alpha = .8f) else LocalPaleta.current.tenue, lineas = 1)
             }
         }
@@ -564,7 +564,7 @@ private fun PanelEstudioCV(e: Estado, clave: String, g: CarasGuardadas?) {
                                     Box(
                                         Modifier.aspectRatio(if (i == 3) 1f else 0.74f, matchHeightConstraintsFirst = true)
                                             .clip(if (i == 3) CircleShape else RoundedCornerShape(esc.d(8)))
-                                            .background(Brush.linearGradient(listOf(Color(0xFF2A2547), Color(0xFF151526))))
+                                            .background(Brush.linearGradient(listOf(LocalPaleta.current.superficie, LocalPaleta.current.fondo2)))
                                             .then(if (falta) Modifier.border(2.dp, Color.White.copy(alpha = .35f), if (i == 3) CircleShape else RoundedCornerShape(esc.d(8))) else Modifier),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -573,7 +573,7 @@ private fun PanelEstudioCV(e: Estado, clave: String, g: CarasGuardadas?) {
                                     }
                                 }
                                 TB(nombre, 21f, titulo = true)
-                                TB(EstudioCajas.procedencia(g, i), 14f, color = if (falta) Color(0xFFFFB48F) else Color(0xFF9DB6FF), peso = FontWeight.Bold, lineas = 1)
+                                TB(EstudioCajas.procedencia(g, i), 14f, color = if (falta) tintaLegibleSobre(LocalPaleta.current.superficie, Coral) else LocalPaleta.current.acentoTexto, peso = FontWeight.Bold, lineas = 1)
                             }
                         }
                     }

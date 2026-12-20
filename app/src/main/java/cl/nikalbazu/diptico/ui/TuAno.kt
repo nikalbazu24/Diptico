@@ -39,8 +39,10 @@ import cl.nikalbazu.diptico.estado.Diptico
 import cl.nikalbazu.diptico.estado.Estado
 import cl.nikalbazu.diptico.estado.TuAno
 
-private val TextoClaro = Color(0xFFF4F5FB)
-private val TextoSuave = Color(0xFFA5A8BD)
+private val TextoClaro: Color
+    @Composable get() = LocalPaleta.current.tinta
+private val TextoSuave: Color
+    @Composable get() = LocalPaleta.current.tenue
 
 /**
  * «Tu año»: una tarjeta con lo que jugaste en el año (horas, días, juegos, tu mejor mes, tus más jugados) y un comentario de DIPPO.
@@ -75,7 +77,7 @@ fun PanelTuAno(e: Estado, miPantalla: Int) {
             val forma = RoundedCornerShape(esc.d(28))
             Box(
                 Modifier.fillMaxSize().clip(forma)
-                    .background(Brush.linearGradient(listOf(Color(0xF0171A32), Color(0xF00C0D1A))))
+                    .background(Brush.linearGradient(listOf(LocalPaleta.current.fondo2, LocalPaleta.current.fondo)))
                     .background(Brush.radialGradient(listOf(color.copy(alpha = 0.28f), Color.Transparent), center = Offset(0f, 0f), radius = 1100f))
                     .border(esc.d(1.5f), color.copy(alpha = 0.55f), forma)
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
@@ -134,7 +136,7 @@ private fun ContenidoTuAno(e: Estado, color: Color) {
 private fun BotonCerrar(modifier: Modifier) {
     val esc = LocalEscala.current
     Box(
-        modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).clickable { Diptico.cerrarTuAno() }
+        modifier.clip(RoundedCornerShape(50)).background(TextoClaro.copy(alpha = 0.1f)).clickable { Diptico.cerrarTuAno() }
             .padding(horizontal = esc.d(16), vertical = esc.d(7)),
     ) { Texto("B · Cerrar", 13.5f, color = TextoClaro, lineas = 1) }
 }
@@ -230,7 +232,7 @@ private fun Nota(r: TuAno.Resumen) {
 private fun Dato(etiqueta: String, valor: String, color: Color, modifier: Modifier, traducirValor: Boolean = false, tam: Float = 18f, sub: @Composable () -> Unit) {
     val esc = LocalEscala.current
     Column(
-        modifier.clip(RoundedCornerShape(esc.d(16))).background(Color.White.copy(alpha = 0.07f)).padding(horizontal = esc.d(12), vertical = esc.d(7)),
+        modifier.clip(RoundedCornerShape(esc.d(16))).background(TextoClaro.copy(alpha = 0.07f)).padding(horizontal = esc.d(12), vertical = esc.d(7)),
     ) {
         Texto(etiqueta, 10.5f, color = TextoSuave, lineas = 1)
         Texto(valor, tam, color = TextoClaro, peso = FontWeight.Black, lineas = if (tam < 18f) 2 else 1, traducir = traducirValor)
@@ -262,7 +264,7 @@ private fun Meses(r: TuAno.Resumen, color: Color) {
         for (m in 1..12) {
             val v = r.porMes[m - 1]
             val fraccion = if (v > 0) (0.08f + 0.92f * v / max).coerceIn(0.08f, 1f) else 0.04f
-            val tono = if (m == r.mejorMes) color else Color.White.copy(alpha = if (v > 0) 0.35f else 0.12f)
+            val tono = if (m == r.mejorMes) color else TextoClaro.copy(alpha = if (v > 0) 0.35f else 0.12f)
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                     Box(Modifier.fillMaxWidth().fillMaxHeight(fraccion).clip(RoundedCornerShape(esc.d(5))).background(tono))
@@ -284,12 +286,12 @@ private fun Top(e: Estado, r: TuAno.Resumen, color: Color) {
             val juego = e.juegosPorClave[clave]
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
                 Texto("${i + 1}", 14f, color = color, peso = FontWeight.Black, lineas = 1, traducir = false, modifier = Modifier.width(esc.d(16)))
-                Box(Modifier.size(esc.d(30)).clip(RoundedCornerShape(esc.d(7))).background(Color.White.copy(alpha = 0.06f))) {
+                Box(Modifier.size(esc.d(30)).clip(RoundedCornerShape(esc.d(7))).background(TextoClaro.copy(alpha = 0.06f))) {
                     if (juego != null) ArteJuego(juego, preferirArte = false, maxLado = 120, modifier = Modifier.fillMaxSize())
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(3))) {
                     Texto(juego?.titulo ?: clave, 13.5f, color = TextoClaro, lineas = 1, traducir = false)
-                    Box(Modifier.fillMaxWidth().height(esc.d(4)).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f))) {
+                    Box(Modifier.fillMaxWidth().height(esc.d(4)).clip(RoundedCornerShape(50)).background(TextoClaro.copy(alpha = 0.1f))) {
                         Box(Modifier.fillMaxWidth((seg.toFloat() / max).coerceIn(0.03f, 1f)).fillMaxHeight().clip(RoundedCornerShape(50)).background(color))
                     }
                 }

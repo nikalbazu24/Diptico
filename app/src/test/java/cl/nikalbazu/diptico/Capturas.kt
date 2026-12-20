@@ -1811,6 +1811,26 @@ class Capturas {
         regla.onNodeWithTag("widgets-pantalla").assertDoesNotExist()
     }
 
+    private fun fotoIdentidad(id: String, e: Estado, rol: Rol = Rol.SUPERIOR, mi: Int = 0, nombre: String = id) {
+        val t = Temas.identidad(id)!!.tema
+        foto("identidad_$nombre", e.copy(tema = id, oscuro = t.base != "claro"), rol, t, mi = mi)
+    }
+
+    @Test fun identidad_esmeralda_inicio() = fotoIdentidad("esmeralda", cv().copy(enSistemas = true))
+    @Test fun identidad_marfil_inicio() = fotoIdentidad("marfil", cv().copy(enSistemas = true))
+    @Test fun identidad_fuego_retro() = fotoIdentidad("fuego_retro", personalizacionThor(1))
+    @Test fun identidad_obsidiana() = fotoIdentidad("obsidiana", personalizacionThor(1))
+    @Test fun identidad_sakura_nocturna() = fotoIdentidad("sakura_nocturna", personalizacionThor(1))
+    @Test fun identidad_ambar() = fotoIdentidad("ambar", personalizacionThor(1))
+    @Test fun identidad_bosque_antiguo() = fotoIdentidad("bosque_antiguo", personalizacionThor(1))
+    @Test fun identidad_eclipse_carmesi() = fotoIdentidad("eclipse_carmesi", personalizacionThor(1))
+    @Test fun identidad_esmeralda_intro() = foto("identidad_esmeralda_intro", base().copy(intro = true, tema = Temas.PRINCIPAL), Rol.SUPERIOR, Temas.identidad(Temas.PRINCIPAL)!!.tema, avance = 2700)
+    @Test fun identidad_esmeralda_config() = fotoIdentidad("esmeralda", cfg(PasoTuto.APARIENCIA, 1), nombre = "esmeralda_config")
+    @Test fun identidad_marfil_config() = fotoIdentidad("marfil", cfg(PasoTuto.APARIENCIA, 1), nombre = "marfil_config")
+    @Config(qualifiers = ABAJO)
+    @Test fun identidad_marfil_widgets() = fotoIdentidad("marfil", widgetsFijosThor(), Rol.SUPERIOR, 1, "marfil_widgets_abajo")
+    @Test fun identidad_marfil_perfil() = fotoIdentidad("marfil", conPerfil(abierto = 0), nombre = "marfil_perfil")
+
     private fun personalizacionThor(indice: Int) = cv().copy(enSistemas = true, vistaConsolas = "carpetas", panel = Panel.EDITAR_CONSOLA,
         consolaEditando = "snes", indice = indice, consolasPropias = mapOf("snes" to ConsolaPropia(
             nombre = "Mi colección de Super Nintendo y juegos clásicos", portadaCarpeta = "file:///prueba.png")))

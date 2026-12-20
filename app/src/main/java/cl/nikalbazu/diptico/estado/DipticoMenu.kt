@@ -503,7 +503,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 almacen.guardarBool("cargaJuego", v)
                 actualizar { it.copy(extra = it.extra.copy(cargaJuego = v)) }
             }
-            lista += Opcion("Modo", if (e.oscuro) "Oscuro" else "Claro", Icono.TEMA, "El oscuro ahorra batería en pantallas OLED. Algunos temas usan siempre el suyo.") { alternarTema() }
+            lista += Opcion("Modo", if (e.oscuro) "Oscuro" else "Claro", Icono.TEMA, "Esmeralda y Marfil alternan entre oscuro y claro. Los demás temas conservan su propio estilo.") { alternarTema() }
             lista += Opcion(
                 "Fluidez", nombreFluidez(e.fluidez) + if (e.fluidez == "auto") " (${nombreFluidez(e.fluidezDetectada).lowercase()})" else "", Icono.CHISPA,
                 "Automática elige según tu consola. Alta usa la máxima tasa de refresco y todos los efectos; ahorro apaga difuminados y decoraciones para ir más liviano.",

@@ -109,6 +109,10 @@ object Diptico {
         }
         val vistaConsolas = "carpetas"
         if (vistaConsolas != vistaGuardada) almacen.guardarTexto("vistaConsolas", vistaConsolas)
+        val temaGuardado = almacen.texto("tema")
+        val temaInicial = Temas.recuperarIdentidad(temaGuardado, almacen.oscuro, almacen.bool("identidad31Inicializada", false))
+        if (temaInicial != temaGuardado) almacen.guardarTexto("tema", temaInicial)
+        almacen.guardarBool("identidad31Inicializada", true)
         _estado.value = Estado(
             navegacion = NavegacionEstado(ordenApps = almacen.texto("ordenApps", "").split(",").filter { it.isNotBlank() }, clipRetoma = almacen.bool("clipRetoma2", false), esperaRetoma = almacen.texto("esperaRetoma", "30").toIntOrNull()?.coerceIn(15, 300) ?: 30),
             listo = true,
@@ -136,7 +140,7 @@ object Diptico {
             titulosBonitos = almacen.titulosBonitos,
             ports = almacen.ports,
             android = almacen.android ?: emptyList(),
-            tema = almacen.texto("tema", "diptico"),
+            tema = temaInicial,
             temaFestivo = almacen.bool("temaFestivo2", false),
             decoraciones = almacen.bool("decoraciones", true),
             modoCarpeta = almacen.texto("modoCarpeta", "ventana"),
@@ -199,7 +203,7 @@ object Diptico {
                 paginaAlto = (almacen.texto("paginaAlto", "1").toIntOrNull() ?: 1).coerceIn(1, 3),
                 fondoEspacio = (almacen.texto("fondoEspacio", "-1").toIntOrNull() ?: -1).coerceIn(-1, FONDOS_ESPACIO.size - 1),
                 vistaColeccion = almacen.texto("vistaColeccion", "estante"),
-                colorConsola = almacen.bool("colorConsola", true),
+                colorConsola = almacen.bool("colorConsola", false),
                 musicaCompleta = cl.nikalbazu.diptico.audio.MusicaCompleta.lista(app),
                 vistaCarpetasCV = almacen.texto("vistaCarpetasCV", "grande"),
                 juegosCarpeta = almacen.texto("juegosCarpeta", "ultimos"),
@@ -963,8 +967,13 @@ object Diptico {
     // ---------- Ajustes sueltos ----------
 
     internal fun fijarTema(oscuro: Boolean) {
-        almacen.oscuro = oscuro
-        actualizar { it.copy(oscuro = oscuro) }
+        val e = estado.value
+        if (Temas.esPrincipal(e.tema)) {
+            elegirTema(Temas.predeterminado(oscuro))
+        } else {
+            almacen.oscuro = oscuro
+            actualizar { it.copy(oscuro = oscuro) }
+        }
     }
 
     fun alternarTema() = fijarTema(!estado.value.oscuro)

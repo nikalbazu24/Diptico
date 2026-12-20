@@ -430,7 +430,7 @@ data class EstadoExtra(
     /** La caja de arriba girada mostrando el reverso (abajo pasa al carrete de imágenes) y la imagen elegida del carrete. */
     val cajaGirada: Boolean = false,
     /** En las carpetas, los colores de Díptico toman el color de la consola elegida (2.1). */
-    val colorConsola: Boolean = true,
+    val colorConsola: Boolean = false,
     /** Música completa descargada (todas las partes de cada canción, de día y de noche). */
     val musicaCompleta: Boolean = false,
     /** Avance de la descarga de la música completa (0 a 1) o -1 si no se está bajando. */
@@ -634,7 +634,7 @@ data class Estado(
     val appsDestino: String = "ports",
     /** Para qué es el cuadro de texto: "sgdb", "ia_clave_gemini", "titulo" o "notas". */
     val textoPara: String = "sgdb",
-    val tema: String = "diptico",
+    val tema: String = Temas.PRINCIPAL,
     val temaFestivo: Boolean = false,
     val decoraciones: Boolean = true,
     val temasPropios: List<Tema> = emptyList(),

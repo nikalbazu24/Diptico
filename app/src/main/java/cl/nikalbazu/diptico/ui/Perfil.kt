@@ -61,8 +61,10 @@ import cl.nikalbazu.diptico.estado.SocialDiscord
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-private val TextoClaro = Color(0xFFF4F5FB)
-private val TextoSuave = Color(0xFFA5A8BD)
+private val TextoClaro: Color
+    @Composable get() = LocalPaleta.current.tinta
+private val TextoSuave: Color
+    @Composable get() = LocalPaleta.current.tenue
 
 /**
  * Tu foto en una esquina: al tocarla se abre tu perfil, y la tarjeta crece desde ahí mismo.
@@ -207,7 +209,7 @@ fun PanelPerfil(e: Estado, miPantalla: Int, rol: Rol = Rol.SUPERIOR) {
             val forma = RoundedCornerShape(esc.d(28))
             Box(
                 Modifier.fillMaxSize().clip(forma)
-                    .background(Brush.linearGradient(listOf(Color(0xF0171A32), Color(0xF00C0D1A))))
+                    .background(Brush.linearGradient(listOf(LocalPaleta.current.fondo2, LocalPaleta.current.fondo)))
                     .background(Brush.radialGradient(listOf(color.copy(alpha = 0.28f), Color.Transparent), center = Offset(0f, 0f), radius = 1100f))
                     .border(esc.d(1.5f), color.copy(alpha = 0.55f), forma)
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
@@ -252,15 +254,15 @@ private fun ContenidoPerfil(e: Estado) {
         if (e.extra.edicionPerfil != null) {
             // Editando abajo: aquí solo se avisa, y los botones guardan o cancelan igual que allá.
             Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10)), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).padding(horizontal = esc.d(14), vertical = esc.d(7))) {
+                Box(Modifier.clip(RoundedCornerShape(50)).background(TextoClaro.copy(alpha = 0.1f)).padding(horizontal = esc.d(14), vertical = esc.d(7))) {
                     Texto("✎ Editando en la pantalla de abajo", 13.5f, color = TextoClaro, lineas = 1)
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(50)).background(color).clickable { Diptico.guardarEdicionPerfil() }
                         .padding(horizontal = esc.d(16), vertical = esc.d(7)),
-                ) { Texto("A · Guardar", 13.5f, color = if (color.luminance2() > 0.55f) Color(0xFF14101A) else Color.White, lineas = 1) }
+                ) { Texto("A · Guardar", 13.5f, color = tintaLegibleSobre(color, Color.White), lineas = 1) }
                 Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).clickable { Diptico.cancelarEdicionPerfil() }
+                    Modifier.clip(RoundedCornerShape(50)).background(TextoClaro.copy(alpha = 0.1f)).clickable { Diptico.cancelarEdicionPerfil() }
                         .padding(horizontal = esc.d(16), vertical = esc.d(7)),
                 ) { Texto("B · Cancelar", 13.5f, color = TextoClaro, lineas = 1) }
             }
@@ -270,13 +272,13 @@ private fun ContenidoPerfil(e: Estado) {
             Box(
                 Modifier.clip(RoundedCornerShape(50)).background(color).clickable { Diptico.editarPerfil() }
                     .padding(horizontal = esc.d(16), vertical = esc.d(7)),
-            ) { Texto("A · Editar perfil", 13.5f, color = if (color.luminance2() > 0.55f) Color(0xFF14101A) else Color.White, lineas = 1) }
+            ) { Texto("A · Editar perfil", 13.5f, color = tintaLegibleSobre(color, Color.White), lineas = 1) }
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).clickable { Diptico.abrirTuAno(e.extra.perfilEn) }
+                Modifier.clip(RoundedCornerShape(50)).background(TextoClaro.copy(alpha = 0.1f)).clickable { Diptico.abrirTuAno(e.extra.perfilEn) }
                     .padding(horizontal = esc.d(16), vertical = esc.d(7)),
             ) { Texto("Y · Tu año", 13.5f, color = TextoClaro, lineas = 1) }
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).clickable { Diptico.cerrarPerfil() }
+                Modifier.clip(RoundedCornerShape(50)).background(TextoClaro.copy(alpha = 0.1f)).clickable { Diptico.cerrarPerfil() }
                     .padding(horizontal = esc.d(16), vertical = esc.d(7)),
             ) { Texto("B · Cerrar", 13.5f, color = TextoClaro, lineas = 1) }
         }
@@ -307,8 +309,8 @@ private fun Fichas(e: Estado, r: ResumenPerfil, color: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(esc.d(5))) {
         if (pf.cumpleHoy()) Pastilla(color.copy(alpha = 0.3f), color) { Texto("🎂 ¡Hoy es tu cumpleaños${pf.edad()?.let { " · $it" } ?: ""}!", 12.5f, color = TextoClaro, lineas = 2, traducir = false) }
         if (e.extra.discordUsuario.isNotBlank()) Pastilla(Color(0x385865F2), Color(0xFF23A55A)) { Texto("Discord: ${e.extra.discordUsuario}", 12.5f, color = TextoClaro, lineas = 1, traducir = false) }
-        if (r.consola.isNotBlank()) Pastilla(Color.White.copy(alpha = 0.08f), color) { Texto("Consola favorita: ${r.consola}", 12.5f, color = TextoClaro, lineas = 1, traducir = false) }
-        pf.edad()?.takeIf { !pf.cumpleHoy() }?.let { Pastilla(Color.White.copy(alpha = 0.08f), color) { Texto("$it años", 12.5f, color = TextoClaro, lineas = 1, traducir = false) } }
+        if (r.consola.isNotBlank()) Pastilla(TextoClaro.copy(alpha = 0.08f), color) { Texto("Consola favorita: ${r.consola}", 12.5f, color = TextoClaro, lineas = 1, traducir = false) }
+        pf.edad()?.takeIf { !pf.cumpleHoy() }?.let { Pastilla(TextoClaro.copy(alpha = 0.08f), color) { Texto("$it años", 12.5f, color = TextoClaro, lineas = 1, traducir = false) } }
     }
 }
 
@@ -344,7 +346,7 @@ private fun Numeros(e: Estado, r: ResumenPerfil, color: Color, conFavoritos: Boo
             if (r.favoritos.isEmpty()) Detalle("Marca juegos como favoritos y aparecen aquí.", 12.5f, color = TextoSuave, lineas = 2)
             else Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
                 for (j in r.favoritos) Box(
-                    Modifier.height(esc.d(48)).aspectRatio(0.78f).clip(RoundedCornerShape(esc.d(10))).background(Color.White.copy(alpha = 0.06f)),
+                    Modifier.height(esc.d(48)).aspectRatio(0.78f).clip(RoundedCornerShape(esc.d(10))).background(TextoClaro.copy(alpha = 0.06f)),
                 ) { ArteJuego(j, preferirArte = false, maxLado = 200, modifier = Modifier.fillMaxSize()) }
             }
         }
@@ -358,7 +360,7 @@ private fun LogrosDippoTile(r: ResumenPerfil, color: Color, modifier: Modifier) 
     val ganados = remember(r.logros) { Diptico.idsLogrosDippo() }
     val lista = remember(ganados) { LogrosDippo.LISTA.filter { it.id in ganados }.takeLast(5) }
     Column(
-        modifier.clip(RoundedCornerShape(esc.d(16))).background(Color.White.copy(alpha = 0.07f))
+        modifier.clip(RoundedCornerShape(esc.d(16))).background(TextoClaro.copy(alpha = 0.07f))
             .clickable { Diptico.cerrarPerfil(); Diptico.abrirGaleria("logros_dippo") }
             .padding(horizontal = esc.d(12), vertical = esc.d(5)),
     ) {
@@ -378,7 +380,7 @@ private fun LogrosRATile(e: Estado, color: Color) {
     val ra = e.perfilRA
     LaunchedEffect(e.usuarioRA) { if (ra == null && e.usuarioRA.isNotBlank()) Diptico.cargarPerfilRA() }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(16))).background(Color.White.copy(alpha = 0.07f))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(16))).background(TextoClaro.copy(alpha = 0.07f))
             .clickable { Diptico.cerrarPerfil(); Diptico.abrirMenu(Seccion.G_CUENTAS) }
             .padding(horizontal = esc.d(12), vertical = esc.d(5)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10)),
@@ -395,7 +397,7 @@ private fun LogrosRATile(e: Estado, color: Color) {
         if (ra != null) Row(horizontalArrangement = Arrangement.spacedBy(esc.d(4))) {
             for ((_, l) in ra.recientes.take(4)) {
                 val img = rememberImagen(android.net.Uri.parse(l.imagen), 96)
-                Box(Modifier.size(esc.d(26)).clip(RoundedCornerShape(esc.d(6))).background(Color.White.copy(alpha = 0.08f))) {
+                Box(Modifier.size(esc.d(26)).clip(RoundedCornerShape(esc.d(6))).background(TextoClaro.copy(alpha = 0.08f))) {
                     if (img != null) Image(img, null, Modifier.fillMaxSize())
                 }
             }
@@ -407,7 +409,7 @@ private fun LogrosRATile(e: Estado, color: Color) {
 private fun Dato(etiqueta: String, valor: String, sub: String, color: Color, modifier: Modifier, traducirValor: Boolean = false) {
     val esc = LocalEscala.current
     Column(
-        modifier.clip(RoundedCornerShape(esc.d(16))).background(Color.White.copy(alpha = 0.07f)).padding(horizontal = esc.d(12), vertical = esc.d(5)),
+        modifier.clip(RoundedCornerShape(esc.d(16))).background(TextoClaro.copy(alpha = 0.07f)).padding(horizontal = esc.d(12), vertical = esc.d(5)),
         verticalArrangement = Arrangement.spacedBy(esc.d(0)),
     ) {
         Texto(etiqueta, 11.5f, color = TextoSuave, lineas = 1)

@@ -140,7 +140,7 @@ fun EspacioAbajoCV(e: Estado) {
     LienzoBoceto(1240f, 1080f, Modifier.testTag("espacio-abajo"), fondo = LocalColeccion.current.fondo) {
         val esc = LocalEscala.current
         Box(Modifier.fillMaxSize().drawBehind {
-            drawRect(Brush.radialGradient(listOf(Color(0xFF1B1F4A).copy(alpha = .55f), Color.Transparent),
+            drawRect(Brush.radialGradient(listOf(Uva.copy(alpha = .20f), Color.Transparent),
                 center = androidx.compose.ui.geometry.Offset(size.width * .8f, 0f), radius = size.width * .9f))
         })
         Column(Modifier.fillMaxSize().padding(start = esc.d(44), end = esc.d(44), top = esc.d(40)), verticalArrangement = Arrangement.spacedBy(esc.d(26))) {
@@ -225,7 +225,7 @@ private fun BotonGaleria(modifier: Modifier) {
     val forma = RoundedCornerShape(esc.d(34))
     Row(
         modifier.anclaRecorrido("galeria").clip(forma)
-            .background(Brush.horizontalGradient(0f to Color(0xFFF1C757), .38f to Color(0xFFC9952F), .78f to Color(0xFF3A2F2C), 1f to Color(0xFF1A1C30)))
+            .background(Brush.horizontalGradient(listOf(Coral, androidx.compose.ui.graphics.lerp(Coral, LocalPaleta.current.superficie, .10f))))
             .border(esc.d(4), Color.White, forma)
             .clickable(onClickLabel = "Abrir la Galería de widgets") { Diptico.abrirGaleriaWidgets() }
             .testTag("abrir-galeria").padding(horizontal = esc.d(46)),
@@ -233,8 +233,8 @@ private fun BotonGaleria(modifier: Modifier) {
     ) {
         MosaicoGaleria(Modifier.size(esc.d(200), esc.d(134)))
         Column(Modifier.weight(1f)) {
-            TB("Galería de widgets", 50f, titulo = true, color = Color(0xFF1A1306))
-            TB("${totalGaleria()} widgets. Lo que elijas va a la página que estás mirando.", 24f, color = Color(0xFF3A2A08),
+            TB("Galería de widgets", 50f, titulo = true, color = tintaLegibleSobre(Coral, LocalPaleta.current.fondo))
+            TB("${totalGaleria()} widgets. Lo que elijas va a la página que estás mirando.", 24f, color = tintaLegibleSobre(Coral, LocalPaleta.current.fondo),
                 peso = FontWeight.Bold, lineas = 2, modifier = Modifier.padding(top = esc.d(4)))
         }
     }

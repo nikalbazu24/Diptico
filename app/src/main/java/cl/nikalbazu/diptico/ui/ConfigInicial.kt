@@ -113,8 +113,8 @@ fun ConfigArribaCV(e: Estado, modifier: Modifier = Modifier, logoChico: Boolean 
                 ) {
                     cl.nikalbazu.diptico.bisa.AvatarBisa(150f * esc.factor, cara = d.cara)
                     Box(Modifier.clip(RoundedCornerShape(topStart = esc.d(8), topEnd = esc.d(36), bottomEnd = esc.d(36), bottomStart = esc.d(36)))
-                        .background(Color(0xFFF4F3FA)).padding(horizontal = esc.d(26), vertical = esc.d(22))) {
-                        TB(d.texto, 30f, color = Color(0xFF12131F), peso = FontWeight.ExtraBold, lineas = 6)
+                        .background(LocalPaleta.current.superficie).padding(horizontal = esc.d(26), vertical = esc.d(22))) {
+                        TB(d.texto, 30f, color = LocalPaleta.current.tinta, peso = FontWeight.ExtraBold, lineas = 6)
                     }
                     TB(d.nota, 23f, color = col.sub, lineas = 4)
                     if (logoChico) {

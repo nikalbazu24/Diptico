@@ -327,8 +327,7 @@ fun Diptico.opcionesTuto(): List<Opcion> {
 internal fun Diptico.vistaPrevia(paso: PasoTuto, i: Int) {
     when (paso) {
         PasoTuto.APARIENCIA -> {
-            fijarTema(i != 1)
-            elegirTema(if (i == 2) "diptico_vidrio" else "diptico")
+            elegirTema(if (i == 2) "diptico_vidrio" else Temas.predeterminado(i != 1))
         }
         PasoTuto.TEXTO -> tamanos.getOrNull(i)?.let { fijarTam(it) }
         PasoTuto.MUSICA -> when (i) {

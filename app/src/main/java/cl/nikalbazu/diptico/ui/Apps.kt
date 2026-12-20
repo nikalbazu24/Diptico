@@ -85,7 +85,7 @@ fun PanelApps(e: Estado) {
         Column(Modifier.fillMaxSize().padding(start = esc.d(14), end = esc.d(14), top = esc.d(12), bottom = esc.d(10))) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(esc.d(36)).clip(RoundedCornerShape(esc.d(11))).fondoBoton(Cielo), contentAlignment = Alignment.Center) {
-                    IconoDiptico(Icono.APPS, Color.White, 18f, acento = Color.White)
+                    IconoDiptico(Icono.APPS, tintaLegibleSobre(Cielo, Color.White), 18f, acento = tintaLegibleSobre(Cielo, Color.White))
                 }
                 Spacer(Modifier.width(esc.d(10)))
                 Column(Modifier.weight(1f)) {
@@ -109,7 +109,7 @@ fun PanelApps(e: Estado) {
                         Modifier.weight(1f).clip(RoundedCornerShape(50)).then(if (activa) Modifier.fondoBoton(Cielo) else Modifier)
                             .clickable { Diptico.elegirPestanaApps(i) }.padding(vertical = esc.d(6)),
                         contentAlignment = Alignment.Center,
-                    ) { Texto(t, 13f, color = if (activa) Color.White else p.tinta, lineas = 1) }
+                    ) { Texto(t, 13f, color = if (activa) tintaLegibleSobre(Cielo, Color.White) else p.tinta, lineas = 1) }
                 }
             }
             Spacer(Modifier.height(esc.d(10)))
@@ -214,7 +214,7 @@ fun LecturaApps(e: Estado) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(esc.d(7)),
                         ) {
-                            val tinta = if (principal) Color.White else p.tinta
+                            val tinta = if (principal) tintaLegibleSobre(Cielo, Color.White) else p.tinta
                             opcion.icono?.let { IconoDiptico(it, tinta, 16f) }
                             Texto(opcion.titulo, 13f, color = tinta, lineas = 1)
                         }

@@ -84,7 +84,7 @@ fun Diptico.aplicarTema() {
     val fiesta = if (e.temaFestivo) Temas.deHoy() else null
     val elegido = todosLosTemas(e).firstOrNull { it.id == (Temas.MIGRAR[e.tema] ?: e.tema) }
         ?: Temas.fiestas.firstOrNull { it.tema.id == e.tema }?.tema
-        ?: Temas.incluidos[0]
+        ?: Temas.identidad(Temas.predeterminado(e.oscuro))!!.tema
     val prueba = e.extra.temaPrueba?.let { temaPorId(e, it) }
     val baseVisual = conAdorno(e, prueba ?: fiesta?.tema ?: elegido)
     // El color de la consola elegida tiñe el acento, pero las decoraciones del tema se quedan siempre (antes se apagaban
@@ -105,7 +105,9 @@ fun Diptico.elegirTema(id: String) {
     }
     if (id != estado.value.tema) sumarDippo("temas")
     almacen.guardarTexto("tema", id)
-    actualizar { it.copy(tema = id) }
+    val modo = if (Temas.esPrincipal(id)) id == Temas.PRINCIPAL else estado.value.oscuro
+    if (Temas.esPrincipal(id)) almacen.oscuro = modo
+    actualizar { it.copy(tema = id, oscuro = modo) }
     aplicarTema()
     val e = estado.value
     if (e.fiesta != null) avisar("Hoy manda el tema de ${e.fiesta.nombre}. Apaga \"Fechas especiales\" para usar este.")

@@ -52,10 +52,12 @@ import cl.nikalbazu.diptico.estado.Panel
 import cl.nikalbazu.diptico.estado.Perfil
 import cl.nikalbazu.diptico.estado.SocialDiscord
 
-private val Claro = Color(0xFFF4F5FB)
-private val Suave = Color(0xFFA5A8BD)
-private val Casilla = Color.White.copy(alpha = 0.06f)
-private val TintaEd = Color(0xFF14101A)
+private val Claro: Color
+    @Composable get() = LocalPaleta.current.tinta
+private val Suave: Color
+    @Composable get() = LocalPaleta.current.tenue
+private val Casilla: Color
+    @Composable get() = LocalPaleta.current.superficie
 
 /** El fondo propio de cada personaje en la cuadrícula (como en el boceto). */
 private val FONDO_PERSONAJE = mapOf(
@@ -99,7 +101,7 @@ private fun Editor(e: Estado, ed: EdicionPerfil) {
     val conDiscord = e.extra.discordAvatar.isNotBlank()
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(if (Estilo.efectosCompletos) listOf(Color(0xD914152A), Color(0xE60B0C16)) else listOf(Color(0xF214152A), Color(0xF70B0C16))))
+            .background(Brush.verticalGradient(listOf(LocalPaleta.current.fondo2, LocalPaleta.current.fondo)))
             .clickable(remember { MutableInteractionSource() }, indication = null) {}
             .testTag("editor-perfil"),
     ) {
@@ -107,7 +109,7 @@ private fun Editor(e: Estado, ed: EdicionPerfil) {
             // Encabezado: título y «B Volver».
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Texto("Editar perfil", 22f, color = Claro, peso = FontWeight.Black, familia = Nunito, lineas = 1, modifier = Modifier.weight(1f))
-                Pildora("B  Volver", Color.White.copy(alpha = 0.1f), Claro, enfocada = false) { Diptico.cancelarEdicionPerfil() }
+                Pildora("B  Volver", Claro.copy(alpha = 0.1f), Claro, enfocada = false) { Diptico.cancelarEdicionPerfil() }
             }
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
                 // Izquierda: foto y personajes.
@@ -123,10 +125,10 @@ private fun Editor(e: Estado, ed: EdicionPerfil) {
             // Pie: A Guardar y B Cancelar.
             Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10)), verticalAlignment = Alignment.CenterVertically) {
                 val enBotones = ed.fila == FilasEdicion.BOTONES
-                Pildora("A  Guardar", acento, if (acento.luz() > 0.55f) TintaEd else Color.White, enfocada = enBotones && ed.col == 0, grande = true) {
+                Pildora("A  Guardar", acento, tintaLegibleSobre(acento, Color.White), enfocada = enBotones && ed.col == 0, grande = true) {
                     Diptico.usarEdicionPerfil(FilasEdicion.BOTONES, 0)
                 }
-                Pildora("B  Cancelar", Color.White.copy(alpha = 0.1f), Claro, enfocada = enBotones && ed.col == 1, grande = true) {
+                Pildora("B  Cancelar", Claro.copy(alpha = 0.1f), Claro, enfocada = enBotones && ed.col == 1, grande = true) {
                     Diptico.usarEdicionPerfil(FilasEdicion.BOTONES, 1)
                 }
                 Spacer(Modifier.weight(1f))
@@ -162,7 +164,7 @@ private fun TarjetaFoto(ed: EdicionPerfil, acento: Color, conDiscord: Boolean) {
                     val elegida = f == actual
                     val texto = when (f) { "personaje" -> "Un personaje"; "discord" -> "La de Discord"; "galeria" -> "De la galería"; else -> "Mi inicial" }
                     Pildora(
-                        texto, if (elegida) acento else Color.White.copy(alpha = 0.1f), if (elegida && acento.luz() > 0.55f) TintaEd else Claro,
+                        texto, if (elegida) acento else Claro.copy(alpha = 0.1f), if (elegida) tintaLegibleSobre(acento, Color.White) else Claro,
                         enfocada = ed.fila == FilasEdicion.FOTO && ed.col == i,
                     ) { Diptico.usarEdicionPerfil(FilasEdicion.FOTO, i) }
                 }
@@ -338,7 +340,7 @@ private fun Interruptor(titulo: String, encendido: Boolean, acento: Color, enfoc
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10)),
     ) {
         Texto(titulo, 12.5f, color = Claro, peso = FontWeight.ExtraBold, familia = Nunito, lineas = 2, modifier = Modifier.weight(1f))
-        Box(Modifier.width(esc.d(40)).height(esc.d(23)).clip(RoundedCornerShape(50)).background(if (encendido) acento else Color.White.copy(alpha = 0.22f))) {
+        Box(Modifier.width(esc.d(40)).height(esc.d(23)).clip(RoundedCornerShape(50)).background(if (encendido) acento else Claro.copy(alpha = 0.22f))) {
             Box(
                 Modifier.padding(esc.d(3)).size(esc.d(17)).align(if (encendido) Alignment.CenterEnd else Alignment.CenterStart)
                     .clip(CircleShape).background(Color.White),
