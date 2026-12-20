@@ -101,7 +101,7 @@ fun PantallaInicio(e: Estado) {
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("PantallaInicio") }
     val p = LocalPaleta.current
     val esc = LocalEscala.current
-    Box(Modifier.fillMaxSize().background(p.fondo)) {
+    Box(Modifier.fillMaxSize().background(p.fondo).testTag("widgets-pantalla")) {
         Box(Modifier.fillMaxSize()) {
         // Fondo: el arte del juego elegido, difuminado, con un brillo del color del tema.
         if (e.editandoWidgets && e.extra.espacioEdita < 0) {

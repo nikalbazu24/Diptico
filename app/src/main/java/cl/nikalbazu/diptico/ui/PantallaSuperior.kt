@@ -76,7 +76,7 @@ fun PantallaSuperior(e: Estado) {
     if (e.panel == Panel.WIDGET && e.coleccionVisual != null) { ColeccionUniverso(e); return }
     if (e.panel == Panel.WIDGET) {
         // Lo que abre el widget aparece aquí arriba, junto al widget en grande; abajo sigue tu estante.
-        if (!e.intercambiar) WidgetArriba(e) else LecturaWidget(e)
+        if (e.widgetsFijosArriba || !e.intercambiar) WidgetArriba(e) else LecturaWidget(e)
         return
     }
     if (e.panel == Panel.ENCUADRE) {

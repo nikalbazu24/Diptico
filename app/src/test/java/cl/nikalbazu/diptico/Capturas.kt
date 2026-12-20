@@ -1780,6 +1780,37 @@ class Capturas {
     @Config(qualifiers = ARRIBA)
     @Test fun t490_cv_estudio_abajo_en_arriba() = foto("490_cv_estudio_abajo_en_arriba", estudio(0, 0).let { it.copy(extra = it.extra.copy()) }, Rol.INFERIOR, mi = 0)
     // Personalizar consola (boceto 9): opciones arriba, panel vivo abajo, y en una pantalla lado a lado.
+    private fun widgetsFijosThor() = cv().copy(inicio = "widgets", intercambiar = true,
+        widgets = listOf(Widget("reloj", 0, 0, 2, 1)), paginas = 1)
+
+    @Test fun widgets_fijos_arriba() {
+        // Conserva el rol antiguo a propósito, como durante una transición de pantallas.
+        foto("widgets_fijos_arriba", widgetsFijosThor(), Rol.INFERIOR, mi = 0)
+        regla.onNodeWithTag("widgets-pantalla").assertExists()
+        regla.onNodeWithTag("espacio-abajo").assertDoesNotExist()
+    }
+
+    @Config(qualifiers = ABAJO)
+    @Test fun widgets_fijos_abajo() {
+        foto("widgets_fijos_abajo", widgetsFijosThor(), Rol.SUPERIOR, mi = 1)
+        regla.onNodeWithTag("espacio-abajo").assertExists()
+        regla.onNodeWithTag("widgets-pantalla").assertDoesNotExist()
+    }
+
+    @Test fun widgets_fijos_edicion_arriba() {
+        val e = widgetsFijosThor()
+        foto("widgets_fijos_edicion_arriba", e.copy(editandoWidgets = true, extra = e.extra.copy(espacioEdita = 0)), Rol.INFERIOR, mi = 0)
+        regla.onNodeWithTag("widgets-pantalla").assertExists()
+    }
+
+    @Config(qualifiers = ABAJO)
+    @Test fun widgets_fijos_edicion_abajo() {
+        val e = widgetsFijosThor()
+        foto("widgets_fijos_edicion_abajo", e.copy(editandoWidgets = true, extra = e.extra.copy(espacioEdita = 0)), Rol.SUPERIOR, mi = 1)
+        regla.onNodeWithTag("espacio-edicion").assertExists()
+        regla.onNodeWithTag("widgets-pantalla").assertDoesNotExist()
+    }
+
     private fun personalizacionThor(indice: Int) = cv().copy(enSistemas = true, vistaConsolas = "carpetas", panel = Panel.EDITAR_CONSOLA,
         consolaEditando = "snes", indice = indice, consolasPropias = mapOf("snes" to ConsolaPropia(
             nombre = "Mi colección de Super Nintendo y juegos clásicos", portadaCarpeta = "file:///prueba.png")))

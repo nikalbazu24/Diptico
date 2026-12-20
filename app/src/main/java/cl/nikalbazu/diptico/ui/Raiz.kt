@@ -44,6 +44,15 @@ fun pantallaActual(): Int {
 
 @Composable
 fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
+    // También protege las composiciones durante una transición o al recuperar la actividad.
+    val efectivo = if (e.widgetsFijosArriba && rol != Rol.UNICA) {
+        if (miPantalla == android.view.Display.DEFAULT_DISPLAY) Rol.SUPERIOR else Rol.INFERIOR
+    } else rol
+    RaizContenido(e, efectivo, miPantalla, rolIntro)
+}
+
+@Composable
+private fun RaizContenido(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol) {
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("Raiz ${rol}") }
     val cv = coleccionVivaActiva(e)
     androidx.compose.runtime.SideEffect { if (Estilo.decorEnFondo != cv) Estilo.decorEnFondo = cv }

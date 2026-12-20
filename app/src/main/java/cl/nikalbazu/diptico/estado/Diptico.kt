@@ -986,6 +986,7 @@ object Diptico {
      * siempre muestra el estante con las herramientas de la partida, estén o no intercambiadas.
      */
     fun intercambioEfectivo(e: Estado): Boolean {
+        if (e.widgetsFijosArriba) return false
         val s = e.sesion
         if (s == null || s.dosPantallas || e.unaPantalla) return e.intercambiar
         return s.displayId != Display.DEFAULT_DISPLAY
@@ -1000,7 +1001,9 @@ object Diptico {
         val v = !e.intercambiar
         almacen.intercambiar = v
         actualizar { it.copy(intercambiar = v) }
-        avisar(if (v) "Pantallas intercambiadas" else "Pantallas en su lugar")
+        avisar(if (e.widgetsFijosArriba) {
+            if (v) "Inicio intercambiado. Widgets siempre arriba." else "Inicio en su lugar. Widgets siempre arriba."
+        } else if (v) "Pantallas intercambiadas" else "Pantallas en su lugar")
     }
 
     internal fun fijarMusica(si: Boolean) {

@@ -60,7 +60,8 @@ class InferiorActivity : BaseActivity() {
                     }
                 }
                 else -> Lienzo(e.oscuro, Modifier.fillMaxSize(), t, z) {
-                    Intercambio(Diptico.intercambioEfectivo(e), esArriba = false) { inter ->
+                    if (e.widgetsFijosArriba) Raiz(e, Rol.INFERIOR, mi)
+                    else Intercambio(Diptico.intercambioEfectivo(e), esArriba = false) { inter ->
                         if (inter) Raiz(e, Rol.SUPERIOR, mi, rolIntro = Rol.INFERIOR) else Raiz(e, Rol.INFERIOR, mi)
                     }
                 }
