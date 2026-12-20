@@ -62,19 +62,33 @@ class IdentidadDipticoTest {
     @Test fun catalogoIncluyeTodasYElModoAlternaLaParejaPrincipal() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         Diptico.iniciar(ctx)
-        Diptico.fijarParaPrueba(Estado(listo = true, configurado = true, intro = false, tema = Temas.PRINCIPAL, galeria = "temas", galeriaPestana = 0))
-        val items = Diptico.itemsGaleria()
-        assertTrue(items.map { it.id }.containsAll(Temas.identidades.map { it.tema.id }))
-        Diptico.elegirTema(Temas.PRINCIPAL)
-        Diptico.alternarTema()
-        assertEquals(Temas.CLARO, Diptico.estado.value.tema)
-        assertFalse(Diptico.estado.value.oscuro)
-        assertEquals(Temas.CLARO, Almacen(ctx).texto("tema"))
-        Diptico.alternarTema()
-        assertEquals(Temas.PRINCIPAL, Diptico.estado.value.tema)
-        assertTrue(Diptico.estado.value.oscuro)
-        Diptico.elegirTema("diptico")
-        assertEquals("diptico", Estilo.tema.id)
-        assertEquals("diptico", Almacen(ctx).texto("tema"))
+        // Robolectric puede conservar el objeto Diptico entre pruebas, pero cambiar el Context.
+        // Igual que EditorWidgetsTest, se usa el almacén del contexto de esta prueba.
+        val previo = Diptico.almacen
+        val estadoPrevio = Diptico.estado.value
+        val estiloPrevio = Estilo.tema
+        Diptico.almacen = Almacen(ctx)
+        try {
+            Diptico.fijarParaPrueba(Estado(listo = true, configurado = true, intro = false, tema = Temas.PRINCIPAL, galeria = "temas", galeriaPestana = 0))
+            val items = Diptico.itemsGaleria()
+            assertTrue(items.map { it.id }.containsAll(Temas.identidades.map { it.tema.id }))
+            Diptico.elegirTema(Temas.PRINCIPAL)
+            Diptico.alternarTema()
+            assertEquals(Temas.CLARO, Diptico.estado.value.tema)
+            assertFalse(Diptico.estado.value.oscuro)
+            assertEquals(Temas.CLARO, Almacen(ctx).texto("tema"))
+            assertFalse(Almacen(ctx).oscuro)
+            Diptico.alternarTema()
+            assertEquals(Temas.PRINCIPAL, Diptico.estado.value.tema)
+            assertTrue(Diptico.estado.value.oscuro)
+            Diptico.elegirTema("diptico")
+            assertEquals("diptico", Estilo.tema.id)
+            assertEquals("diptico", Almacen(ctx).texto("tema"))
+            assertTrue(Almacen(ctx).oscuro)
+        } finally {
+            Diptico.almacen = previo
+            Diptico.fijarParaPrueba(estadoPrevio)
+            Estilo.tema = estiloPrevio
+        }
     }
 }
