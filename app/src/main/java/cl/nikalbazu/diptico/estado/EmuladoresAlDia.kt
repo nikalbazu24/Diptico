@@ -342,7 +342,7 @@ fun Diptico.actualizarEmulador(paquete: String) {
     val url = em.url ?: return
     if (!Actualizador.puedeInstalar(app)) {
         mostrarDialogo(Dialogo("permiso-instalar-emus", "Falta un permiso",
-            "Para instalar emuladores, Android tiene que dejar que Origami instale apps. Actívalo y vuelve a tocar «Actualizar».",
+            "Para instalar emuladores, Android tiene que dejar que Díptico instale apps. Actívalo y vuelve a tocar «Actualizar».",
             Icono.CLAVE, si = "Abrir el permiso", no = "Ahora no")) { Actualizador.pedirPermisoInstalar(app) }
         return
     }
@@ -378,7 +378,7 @@ fun Diptico.actualizarEmulador(paquete: String) {
             mostrarDialogo(Dialogo("firma-distinta", "${em.nombre} viene firmado distinto",
                 "Tu ${em.nombre} vino de otra fuente (por ejemplo Play Store) y Android no deja poner encima una versión firmada por otro. " +
                     "Para cambiar hay que desinstalarlo, y al hacerlo Android borra sus datos internos: ajustes y, si las guarda adentro, tus partidas. " +
-                    "Origami no puede respaldar los datos privados de otra app: antes exporta tus partidas desde el emulador o déjalas en una carpeta tuya. " +
+                    "Díptico no puede respaldar los datos privados de otra app: antes exporta tus partidas desde el emulador o déjalas en una carpeta tuya. " +
                     "Después tampoco hay garantía de que sus próximas versiones mantengan tus datos.",
                 Icono.CLAVE,
                 lineas = listOf("1. Respalda tus partidas desde el emulador", "2. Mantén A: Android te pregunta si lo desinstalas", "3. Al terminar, instalo la versión nueva sola"),

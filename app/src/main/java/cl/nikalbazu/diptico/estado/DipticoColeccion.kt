@@ -128,7 +128,7 @@ fun Diptico.elegirVistaColeccion(v: String) {
 }
 
 val VISTAS_CARPETAS_CV = listOf("grande", "icono", "diptico", "repisa", "carpeta")
-fun nombreVistaCarpetas(v: String) = when (v) { "grande" -> "Grandes"; "icono" -> "Ícono"; "repisa" -> "Repisa"; "carpeta" -> "Carpeta"; else -> Idioma.nombreApp }
+fun nombreVistaCarpetas(v: String) = when (v) { "grande" -> "Grandes"; "icono" -> "Ícono"; "repisa" -> "Repisa"; "carpeta" -> "Carpeta"; else -> "Díptico" }
 
 fun Diptico.elegirVistaCarpetas(v: String) {
     almacen.guardarTexto("vistaCarpetasCV", v)

@@ -133,7 +133,7 @@ fun PanelGaleria(e: Estado, conPrevia: Boolean = false) {
             }
             if (e.galeria == "ia") {
                 Spacer(Modifier.height(esc.d(6)))
-                Detalle("Cada persona usa su propia IA: nadie gasta los créditos de otro al compartir Origami.", 12f, lineas = 2)
+                Detalle("Cada persona usa su propia IA: nadie gasta los créditos de otro al compartir Díptico.", 12f, lineas = 2)
             }
             Spacer(Modifier.height(esc.d(10)))
             val cols = when (e.galeria) {
@@ -251,6 +251,46 @@ private fun VistaPreviaGaleria(e: Estado, item: Diptico.ItemGaleria, modifier: M
             Texto(item.nombre, 16f, lineas = 1)
             if (item.detalle.isNotBlank()) Detalle(item.detalle, 12f, lineas = 3)
             AccionTienda(accion, principal = true, habilitada = !instalando) { Diptico.aceptar() }
+        }
+    }
+}
+
+/** En la pantalla táctil se puede recorrer e instalar desde la vista previa. */
+@Composable
+internal fun ControlesTiendaTemas(e: Estado) {
+    val p = LocalPaleta.current
+    val esc = LocalEscala.current
+    val entrada = Diptico.temaEnTienda(e)
+    val instalado = entrada != null && e.temasPropios.any { it.id == entrada.tema.id }
+    val instalando = e.trabajos.any { it.id == "instalar_tema" }
+    Column(
+        Modifier.fillMaxSize().background(p.fondo2).padding(esc.d(15)),
+        verticalArrangement = Arrangement.spacedBy(esc.d(8)),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AccionTienda("‹") { Diptico.cambiarPestanaGaleria(-1) }
+            Texto(Diptico.pestanasGaleria("tienda_temas")[e.galeriaPestana], 15f,
+                modifier = Modifier.weight(1f).padding(horizontal = esc.d(8)), lineas = 1)
+            AccionTienda("›") { Diptico.cambiarPestanaGaleria(1) }
+            Spacer(Modifier.width(esc.d(8)))
+            AccionTienda("Volver") { Diptico.cerrarPanel() }
+        }
+        if (entrada != null) {
+            Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(esc.d(16)))) {
+                PreviaTema(entrada.tema, e.oscuro)
+            }
+            Texto(entrada.tema.nombre, 18f, lineas = 1)
+            Detalle(entrada.tema.descripcion, 12f, lineas = 3)
+            if (entrada.tituloPista.isNotBlank()) Detalle("♫ " + entrada.tituloPista, 11f, lineas = 1)
+        } else Spacer(Modifier.weight(1f))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(7))) {
+            AccionTienda("←") { Diptico.moverIndice(-1) }
+            AccionTienda("→") { Diptico.moverIndice(1) }
+            Spacer(Modifier.weight(1f))
+            if (entrada != null) {
+                AccionTienda(if (instalando) "Instalando…" else if (instalado) "Usar tema" else "Instalar",
+                    principal = true, habilitada = !instalando) { Diptico.aceptar() }
+            }
         }
     }
 }
@@ -580,6 +620,7 @@ fun VistaGaleria(e: Estado) {
     }
 }
 
+
 /** En la otra pantalla: qué es cada IA, lo bueno, lo no tan bueno y cómo conseguirla. */
 @Composable
 fun ExplicaIA(id: String) {
@@ -590,7 +631,7 @@ fun ExplicaIA(id: String) {
         "local" -> listOf(
             "En tu consola", "Gratis para siempre, sin internet y privada: nada sale de tu consola.",
             "Es más simple que las de la nube, no busca guías en internet y ocupa 1,6 GB.",
-            "Elígela y se baja sola. Puedes seguir usando Origami mientras baja.",
+            "Elígela y se baja sola. Puedes seguir usando Díptico mientras baja.",
         )
         "gemini" -> listOf(
             "Gemini · Google", "Muy lista, rápida y con un nivel gratis: basta tu cuenta de Google. Puede buscar en internet.",
@@ -603,9 +644,9 @@ fun ExplicaIA(id: String) {
             "Entra a platform.openai.com/api-keys, crea una clave, agrega saldo en Billing y pégala aquí.",
         )
         else -> listOf(
-            "Automático", "Origami elige solo: primero la IA de tu consola y, si no está, la primera IA de la nube con clave.",
+            "Automático", "Díptico elige solo: primero la IA de tu consola y, si no está, la primera IA de la nube con clave.",
             "Si no tienes ninguna lista, DIPPO te pedirá elegir una.",
-            "Ideal si compartes Origami: cada persona usa lo que tenga.",
+            "Ideal si compartes Díptico: cada persona usa lo que tenga.",
         )
     }
     Column(Modifier.fillMaxWidth(0.86f), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
@@ -649,6 +690,7 @@ fun ExplicaIA(id: String) {
     }
 }
 
+
 /** Una forma de caja dibujada con la portada de un juego de esa consola, centrada en la forma. */
 @Composable
 private fun TarjetaCaja(e: Estado, it: Diptico.ItemGaleria, activo: Boolean, alPulsar: () -> Unit) {
@@ -679,6 +721,8 @@ private fun TarjetaCaja(e: Estado, it: Diptico.ItemGaleria, activo: Boolean, alP
         }
     }
 }
+
+
 
 /** La vista previa de un widget de la tienda: el widget de verdad, con tus datos, en su tamaño. */
 @Composable

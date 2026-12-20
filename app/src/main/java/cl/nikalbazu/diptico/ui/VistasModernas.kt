@@ -25,6 +25,24 @@ import cl.nikalbazu.diptico.data.Juego
 import cl.nikalbazu.diptico.estado.*
 
 @Composable
+fun TarjetaCaratula(j: Juego, elegida: Boolean, ancho: Float, alto: Float, titulo: Boolean, elegir: () -> Unit) {
+    val esc = LocalEscala.current; val p = LocalPaleta.current
+    val c = Consolas.porId(j.consolaId) ?: return
+    val caja = cajaDe(c); val k = minOf((ancho - 12) / caja.ancho, (alto - 8) / caja.alto)
+    Column(Modifier.width(esc.d(ancho)).clip(RoundedCornerShape(esc.d(18)))
+        .background(if (elegida) Uva.copy(alpha = .2f) else p.superficie.copy(alpha = .7f))
+        .border(esc.d(if (elegida) 2 else 1), if (elegida) Uva else p.linea, RoundedCornerShape(esc.d(18)))
+        .combinedClickable(onLongClick = { Diptico.elegirJuego(j.clave); Diptico.abrirRapido() }, onClick = elegir)
+        .padding(esc.d(6)), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(esc.d(alto)), contentAlignment = Alignment.Center) { CajaJuego(j, c, escala = k, vivo = elegida) }
+        if (titulo) {
+            Spacer(Modifier.height(esc.d(5))); Texto(j.titulo, 12f, lineas = 2, modifier = Modifier.fillMaxWidth().padding(horizontal = esc.d(4)))
+            Spacer(Modifier.height(esc.d(4)))
+        }
+    }
+}
+
+@Composable
 internal fun PortadaCarpeta(
     e: Estado, id: String, modifier: Modifier, maxLado: Int = 512,
     memoriaGrafica: Boolean = true,

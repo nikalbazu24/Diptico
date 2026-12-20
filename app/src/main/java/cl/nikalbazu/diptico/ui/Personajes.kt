@@ -90,155 +90,18 @@ private class Pincel(val s: DrawScope, val k: Float) {
 
 private val TINTA = Color(0xFF1A1424)
 
-/**
- * Los personajes de Origami (3.0.5): ocho amigos de papel plegado, con caras facetadas en luz y sombra como el resto de
- * Origami. Usan los mismos identificadores de antes (así nadie pierde su elección): gato → Michi, robot → Grulla,
- * bicho → Rana, dragon → Dragón, fantasma → Ballena, caballero → Pingüino, zorro → Zorro, pixel → Koi.
- */
 fun DrawScope.dibujarPersonaje(id: String, lado: Float = size.minDimension) {
-    val p = Plegado(this, lado / 64f)
+    val p = Pincel(this, lado / 64f)
     when (id) {
-        "robot" -> grulla(p)
-        "bicho" -> rana(p)
-        "dragon" -> dragonPapel(p)
-        "fantasma" -> ballena(p)
-        "caballero" -> pinguino(p)
-        "zorro" -> zorroPapel(p)
-        "pixel" -> koi(p)
-        else -> michi(p)
+        "robot" -> robotin(p)
+        "bicho" -> moquito(p)
+        "dragon" -> dragoncito(p)
+        "fantasma" -> fantasmita(p)
+        "caballero" -> caballerito(p)
+        "zorro" -> zorrito(p)
+        "pixel" -> pixelito(p)
+        else -> misu(p)
     }
-}
-
-private class Plegado(val s: DrawScope, val k: Float) {
-    fun o(x: Float, y: Float) = Offset(x * k, y * k)
-    fun pol(c: Color, vararg v: Float) {
-        val t = Path().apply { moveTo(v[0] * k, v[1] * k); var i = 2; while (i < v.size) { lineTo(v[i] * k, v[i + 1] * k); i += 2 }; close() }
-        s.drawPath(t, c)
-        s.drawPath(t, c, style = Stroke(0.6f * k, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-    }
-    fun pliegue(x0: Float, y0: Float, x1: Float, y1: Float, a: Float = .35f) = s.drawLine(Color.White.copy(alpha = a), o(x0, y0), o(x1, y1), 0.7f * k, StrokeCap.Round)
-    fun ojo(cx: Float, cy: Float, r: Float) {
-        s.drawCircle(TINTA, r * k, o(cx, cy))
-        s.drawCircle(Color.White, r * .38f * k, o(cx + r * .3f, cy - r * .35f))
-    }
-    fun mejilla(cx: Float, cy: Float) = s.drawCircle(Color(0xFFFF6F6F).copy(alpha = .45f), 2.6f * k, o(cx, cy))
-    fun suelo() = s.drawOval(Color.Black.copy(alpha = .18f), o(16f, 57f), Size(32f * k, 4f * k))
-}
-
-private fun claro(c: Color) = lerp(c, Color.White, .3f)
-private fun oscuro(c: Color) = lerp(c, Color.Black, .22f)
-
-/** Michi, el gato de papel: orejas de triángulo, cara en dos caras de luz y sombra. */
-private fun michi(p: Plegado) = with(p) {
-    val b = Color(0xFFF4EEE4); val rosa = Color(0xFFFF9EB5)
-    suelo()
-    pol(claro(b), 12f, 26f, 18f, 6f, 28f, 19f); pol(oscuro(b), 52f, 26f, 46f, 6f, 36f, 19f)
-    pol(rosa, 16f, 22f, 19f, 12f, 24f, 19f); pol(rosa, 48f, 22f, 45f, 12f, 40f, 19f)
-    pol(b, 10f, 26f, 32f, 16f, 32f, 54f, 16f, 46f); pol(oscuro(b), 54f, 26f, 32f, 16f, 32f, 54f, 48f, 46f)
-    pliegue(32f, 16f, 32f, 54f)
-    ojo(25f, 34f, 2.8f); ojo(39f, 34f, 2.8f)
-    pol(rosa, 29.5f, 40f, 34.5f, 40f, 32f, 43f)
-    listOf(-1f, 1f).forEach { sg -> s.drawLine(TINTA.copy(alpha = .5f), o(32f + sg * 5f, 43f), o(32f + sg * 15f, 41f), .6f * k); s.drawLine(TINTA.copy(alpha = .5f), o(32f + sg * 5f, 44.5f), o(32f + sg * 15f, 46f), .6f * k) }
-    mejilla(20f, 42f); mejilla(44f, 42f)
-}
-
-/** Grulla: la figura clásica del origami, con las alas arriba. */
-private fun grulla(p: Plegado) = with(p) {
-    val b = Color(0xFFFDF6EC); val r = Color(0xFFE5393F)
-    suelo()
-    pol(oscuro(b), 44f, 40f, 60f, 20f, 46f, 44f)
-    pol(claro(b), 32f, 33f, 16f, 6f, 28f, 37f)
-    pol(lerp(b, r, .25f), 32f, 33f, 48f, 6f, 36f, 37f)
-    pol(b, 18f, 42f, 32f, 30f, 46f, 42f, 32f, 50f)
-    pol(oscuro(b), 32f, 30f, 46f, 42f, 32f, 50f)
-    pol(b, 22f, 42f, 6f, 22f, 26f, 44f)
-    pol(r, 6f, 22f, 3f, 29f, 10f, 26f)
-    ojo(9f, 24.5f, 1.3f)
-    pliegue(32f, 33f, 16f, 6f, .5f)
-}
-
-/** Rana: cabeza ancha con dos ojos saltones. */
-private fun rana(p: Plegado) = with(p) {
-    val b = Color(0xFF5CC58A)
-    suelo()
-    pol(b, 10f, 50f, 18f, 30f, 46f, 30f, 54f, 50f, 32f, 56f)
-    pol(claro(b), 18f, 30f, 32f, 56f, 10f, 50f)
-    pol(oscuro(b), 46f, 30f, 54f, 50f, 32f, 56f)
-    s.drawCircle(claro(b), 8f * k, o(22f, 28f)); s.drawCircle(b, 8f * k, o(42f, 28f))
-    s.drawCircle(Color.White, 5f * k, o(22f, 28f)); s.drawCircle(Color.White, 5f * k, o(42f, 28f))
-    ojo(22f, 28.5f, 3f); ojo(42f, 28.5f, 3f)
-    s.drawArc(TINTA, 20f, 140f, false, o(22f, 34f), Size(20f * k, 10f * k), style = Stroke(1f * k, cap = StrokeCap.Round))
-    mejilla(16f, 44f); mejilla(48f, 44f)
-}
-
-/** Dragón: cabeza facetada con cuernos dorados y hocico claro. */
-private fun dragonPapel(p: Plegado) = with(p) {
-    val b = Color(0xFFE5533D); val oro = Color(0xFFF3C94B)
-    suelo()
-    pol(oro, 20f, 24f, 14f, 4f, 27f, 20f); pol(oscuro(oro), 44f, 24f, 50f, 4f, 37f, 20f)
-    pol(claro(b), 12f, 30f, 32f, 16f, 32f, 50f, 18f, 50f)
-    pol(oscuro(b), 52f, 30f, 32f, 16f, 32f, 50f, 46f, 50f)
-    pol(Color(0xFFF6C3A8), 23f, 40f, 41f, 40f, 37f, 54f, 27f, 54f)
-    s.drawCircle(TINTA, 1f * k, o(29f, 47f)); s.drawCircle(TINTA, 1f * k, o(35f, 47f))
-    pliegue(32f, 16f, 32f, 40f)
-    ojo(24f, 32f, 3f); ojo(40f, 32f, 3f)
-}
-
-/** Ballena: cuerpo facetado azul, panza clara y su chorrito. */
-private fun ballena(p: Plegado) = with(p) {
-    val b = Color(0xFF4F8DE0)
-    suelo()
-    pol(oscuro(b), 48f, 36f, 61f, 24f, 58f, 44f)
-    pol(claro(b), 6f, 38f, 18f, 22f, 42f, 20f, 50f, 34f)
-    pol(b, 6f, 38f, 50f, 34f, 46f, 48f, 14f, 50f)
-    pol(Color(0xFFEAF3FF), 12f, 44f, 46f, 42f, 40f, 50f, 18f, 50f)
-    pliegue(6f, 38f, 50f, 34f)
-    ojo(16f, 36f, 2.4f)
-    s.drawArc(TINTA, 10f, 120f, false, o(14f, 38f), Size(12f * k, 6f * k), style = Stroke(.9f * k, cap = StrokeCap.Round))
-    listOf(-4f, 0f, 4f).forEach { dx -> s.drawLine(Color(0xFFBFE0FF), o(30f, 18f), o(30f + dx, 10f), 1.4f * k, StrokeCap.Round) }
-    mejilla(22f, 42f)
-}
-
-/** Pingüino: espalda oscura, pecho blanco y pico naranja. */
-private fun pinguino(p: Plegado) = with(p) {
-    val b = Color(0xFF2F3B52); val nar = Color(0xFFF39A3B)
-    suelo()
-    pol(nar, 22f, 54f, 30f, 54f, 26f, 58f); pol(nar, 34f, 54f, 42f, 54f, 38f, 58f)
-    pol(claro(b), 18f, 54f, 15f, 28f, 32f, 9f, 32f, 54f)
-    pol(b, 46f, 54f, 49f, 28f, 32f, 9f, 32f, 54f)
-    pol(Color(0xFFF4EEE4), 23f, 52f, 23f, 30f, 32f, 21f, 41f, 30f, 41f, 52f)
-    pol(nar, 28.5f, 31f, 35.5f, 31f, 32f, 36f)
-    ojo(27f, 26f, 2.2f); ojo(37f, 26f, 2.2f)
-    mejilla(25f, 33f); mejilla(39f, 33f)
-}
-
-/** Zorro: cara triangular naranja con mejillas blancas. */
-private fun zorroPapel(p: Plegado) = with(p) {
-    val b = Color(0xFFF08A3C)
-    suelo()
-    pol(oscuro(b), 12f, 28f, 16f, 5f, 28f, 21f); pol(oscuro(b), 52f, 28f, 48f, 5f, 36f, 21f)
-    pol(TINTA, 15f, 20f, 16f, 10f, 22f, 18f); pol(TINTA, 49f, 20f, 48f, 10f, 42f, 18f)
-    pol(claro(b), 9f, 26f, 32f, 17f, 32f, 55f)
-    pol(b, 55f, 26f, 32f, 17f, 32f, 55f)
-    pol(Color(0xFFFDF6EC), 9f, 26f, 22f, 41f, 32f, 55f)
-    pol(Color(0xFFEDE3D3), 55f, 26f, 42f, 41f, 32f, 55f)
-    pliegue(32f, 17f, 32f, 50f)
-    s.drawCircle(TINTA, 2.2f * k, o(32f, 52f))
-    ojo(24f, 33f, 2.5f); ojo(40f, 33f, 2.5f)
-}
-
-/** Koi: pez de papel blanco con manchas naranjas. */
-private fun koi(p: Plegado) = with(p) {
-    val b = Color(0xFFFDF6EC); val nar = Color(0xFFF26B3A)
-    suelo()
-    pol(nar, 47f, 32f, 61f, 19f, 56f, 32f, 61f, 45f)
-    pol(claro(b), 8f, 32f, 24f, 19f, 46f, 23f, 51f, 32f)
-    pol(oscuro(b), 8f, 32f, 51f, 32f, 46f, 41f, 24f, 45f)
-    pol(nar, 24f, 19f, 36f, 21f, 29f, 31f); pol(nar, 34f, 34f, 45f, 37f, 38f, 29f)
-    pol(lerp(nar, Color.White, .2f), 26f, 44f, 34f, 42f, 28f, 52f)
-    pliegue(8f, 32f, 51f, 32f, .5f)
-    ojo(16f, 29.5f, 2.3f)
-    mejilla(14f, 35f)
 }
 
 /** Misu, el gato: blanco perlado con orejas rosas, rayitas en la frente y bigotes. */

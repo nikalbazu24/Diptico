@@ -63,11 +63,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
-            # Origami 3: la primera publicación en main fue la 3.0.0; desde «Origami completo», 3.0.2-beta.N.
-            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v3.0.0" >/dev/null 2>&1; then
-              nombre="3.0.7-beta.$GITHUB_RUN_NUMBER"
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v2.0.0" >/dev/null 2>&1; then
+              nombre="2.0.1-beta.$GITHUB_RUN_NUMBER"
             else
-              nombre="3.0.0"
+              nombre="2.0.0"
             fi
           elif [[ "$GITHUB_REF" == "refs/heads/release/2.0.0" ]]; then
             nombre="2.0.0-rc.$GITHUB_RUN_NUMBER"
@@ -81,7 +80,7 @@ jobs:
           echo "Versión de esta compilación: $nombre"
 
       - name: Probar perfiles, navegación y estabilidad
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --no-daemon
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.Revision153Test" --tests "cl.nikalbazu.diptico.WidgetsAdaptablesTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --no-daemon
 
       - name: Compilar y verificar firma de distribución
         if: env.FIRMAR == 'true'
@@ -124,7 +123,7 @@ jobs:
             echo "::error::No se encontró apksigner en el SDK de Android."
             exit 1
           fi
-          for variante in completa; do
+          for variante in completa movil; do
             apk="app/build/outputs/apk/$variante/release/app-$variante-release.apk"
             if ! informe="$("$apksigner" verify --print-certs "$apk")"; then
               echo "::error::Android no pudo verificar la firma del APK $variante."
@@ -157,18 +156,14 @@ jobs:
         id: paquete
         run: |
           numero="$DIPTICO_VERSION_NAME"
-          cp app/build/outputs/apk/completa/release/app-completa-release.apk "Origami-v$numero.apk"
+          cp app/build/outputs/apk/completa/release/app-completa-release.apk "Diptico-v$numero.apk"
+          cp app/build/outputs/apk/movil/release/app-movil-release.apk "Diptico-v$numero-movil.apk"
           printf 'numero=%s\n' "$numero" >> "$GITHUB_OUTPUT"
 
       # Las fotos tardan varios minutos: solo se sacan cuando se piden (rama de revisión, a mano o con [capturas] en el commit).
       - name: Sacar fotos de las pantallas
         if: github.ref == 'refs/heads/fix/revision-capturas' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capturas]')
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.OrigamiTest" --no-daemon
-
-      # Fotos de Origami (OrigamiTest, origami_*.png): con [origami] en el mensaje del commit.
-      - name: Sacar fotos de Origami
-        if: contains(github.event.head_commit.message, '[origami]')
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.OrigamiTest" --no-daemon
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas" --no-daemon
 
       - name: Juntar las fotos
         if: always()
@@ -181,7 +176,7 @@ jobs:
         with:
           name: Diptico-APK
           path: |
-            Origami-*.apk
+            Diptico-*.apk
             Capturas-*.zip
             app/build/reports/tests/
 
@@ -199,13 +194,13 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Probar integraciones y la versión 2.1
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.Version21Test" --no-daemon
+      - name: Probar los gestos del editor
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.EditorWidgetsTest" --no-daemon
 
   capturas_revision:
     # Solo en la rama de revisión: deja las fotos en un borrador para revisarlas sin descargar artefactos.
     needs: [apk]
-    if: github.ref == 'refs/heads/fix/revision-capturas' || contains(github.event.head_commit.message, '[capturas]') || contains(github.event.head_commit.message, '[origami]')
+    if: github.ref == 'refs/heads/fix/revision-capturas' || contains(github.event.head_commit.message, '[capturas]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -220,7 +215,7 @@ jobs:
         run: |
           zip=$(find distribucion -name 'Capturas-*.zip' | head -1)
           test -n "$zip"
-          apks=$(find distribucion -name 'Origami-*.apk' | tr '\n' ' ')
+          apks=$(find distribucion -name 'Diptico-*.apk' | tr '\n' ' ')
           gh release delete revision-capturas --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
           gh release create revision-capturas "$zip" $apks --draft --title "Revisión de capturas" --notes "Borrador temporal para revisar las pantallas." --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY"
 
@@ -254,7 +249,7 @@ jobs:
           test -n "$actual"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             anterior=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" |
-              jq -r --arg tag "$TAG_BETA" 'map(select(.draft == false and ((.tag_name | startswith("v1.1-beta.")) or (.tag_name | startswith("v2.")) or (.tag_name | startswith("v3."))) and .tag_name != $tag))[0].tag_name // empty')
+              jq -r --arg tag "$TAG_BETA" 'map(select(.draft == false and ((.tag_name | startswith("v1.1-beta.")) or (.tag_name | startswith("v2."))) and .tag_name != $tag))[0].tag_name // empty')
             if [[ -n "$anterior" && "$actual" == "$(leer_archivo "$ruta" "$anterior" | id_tour)" ]]; then
               echo "::error::Actualiza el ID y las páginas de Novedades antes de publicar otra beta."
               exit 1
@@ -265,10 +260,10 @@ jobs:
           test -s notas-beta.md
           cat >> notas-beta.md <<'EOF'
 
-          **Español.** APK para consolas Android (arm64, Android 10+).
+          **Español.** APK normal para consolas Android y APK «-movil» para teléfonos.
           [Guía de migración y firma](https://github.com/nikalbazu24/Diptico-frontend/blob/main/docs/distribucion.md).
 
-          **English.** APK for Android handhelds (arm64, Android 10+).
+          **English.** Use the regular APK for Android handhelds and the «-movil» APK for phones.
           EOF
 
       - name: Publicar beta o guardar borrador manual
@@ -276,31 +271,14 @@ jobs:
         with:
           tag_name: v${{ needs.apk.outputs.numero }}
           target_commitish: ${{ github.sha }}
-          name: Origami ${{ needs.apk.outputs.numero }}
-          prerelease: ${{ needs.apk.outputs.numero != '3.0.0' }}
+          name: Díptico v${{ needs.apk.outputs.numero }}
+          prerelease: ${{ needs.apk.outputs.numero != '2.0.0' }}
           draft: ${{ github.event_name != 'push' }}
           fail_on_unmatched_files: true
           files: |
-            distribucion/**/Origami-v${{ needs.apk.outputs.numero }}.apk
+            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}.apk
+            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}-movil.apk
           body_path: notas-beta.md
-
-      # Las copias de Díptico 2.x ya instaladas solo reconocen etiquetas v2.0.N-beta.N: este puente les entrega
-      # el MISMO APK firmado de Origami 3.0.0 para que se actualicen solas (sin cambiar su versión interna).
-      - name: Publicar puente de actualización a Origami 3.0.0
-        if: needs.apk.outputs.numero == '3.0.0'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v2.0.1-beta.${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
-          name: Actualización a Origami 3.0.0
-          prerelease: true
-          make_latest: false
-          fail_on_unmatched_files: true
-          files: |
-            distribucion/**/Origami-v3.0.0.apk
-          body: |
-            Puente de actualización para las copias de Díptico 2.x: contiene el mismo APK firmado de Origami 3.0.0.
-            No es una versión distinta de la app.
 
       # Las versiones 1.1 ya instaladas solo reconocen etiquetas v1.1-beta.N.
       # Este puente expone los MISMOS APK firmados de la 2.0.0 sin cambiar su versión interna.

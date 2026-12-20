@@ -36,9 +36,6 @@ val motorIA = rootProject.file("recursos/motor-ia/libllm_inference_engine_jni-$v
 require(motorIA.isFile) { "Falta recursos/motor-ia/${motorIA.name}: el motor de la IA local debe ser de la misma versión que tasks-genai." }
 val motorIASha = MessageDigest.getInstance("SHA-256").digest(motorIA.readBytes()).joinToString("") { "%02x".format(it) }
 val puenteIA = file("src/main/ia-puente/libllm_inference_engine_jni.so")
-// Díptico ORIGAMI (rama experimental/origami): la nueva generación visual como OTRA app, que se instala al lado de la
-// oficial sin reemplazarla (otro identificador y otro nombre). Se activa con -Porigami=true o DIPTICO_ORIGAMI=true.
-val origami = providers.gradleProperty("origami").orNull == "true" || providers.environmentVariable("DIPTICO_ORIGAMI").orNull == "true"
 require(reportesUrl.isEmpty() || Regex("""https://script[.]google[.]com/macros/s/[A-Za-z0-9_-]+/exec""").matches(reportesUrl)) {
     "DIPTICO_REPORTES_URL debe ser el enlace /exec de la aplicación web de Apps Script."
 }
@@ -48,19 +45,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = if (origami) "cl.nikalbazu.diptico.origami" else "cl.nikalbazu.diptico"
+        applicationId = "cl.nikalbazu.diptico"
         minSdk = 29
         targetSdk = 35
         versionCode = numero
         versionName = nombrePublicacion.ifEmpty { "$versionBase-beta.$numero" }
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
-        // Desde el 14 dic 2026 la app oficial ES Origami: todas las compilaciones (también la de pruebas) dibujan Origami.
-        buildConfigField("boolean", "ORIGAMI", "true")
-        // APARTE = la app experimental que se instala al lado (otro identificador y sus propias versiones alfa).
-        buildConfigField("boolean", "APARTE", "$origami")
-        manifestPlaceholders["etiqueta"] = "Origami"
-        manifestPlaceholders["etiquetaActualizaciones"] = "Revisión de actualizaciones de Origami"
-        manifestPlaceholders["etiquetaMusica"] = "Origami · widget de música"
         buildConfigField("String", "DISCORD_APP", "\"$discordApp\"")
         buildConfigField("boolean", "DISCORD_KIT", "$conKitDiscord")
         buildConfigField("String", "MOTOR_IA_VERSION", "\"$versionMediapipe\"")
@@ -89,7 +79,6 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("publica") ?: signingConfigs.getByName("debug")
-            buildConfigField("boolean", "ORIGAMI", "true")
         }
     }
 
@@ -128,10 +117,6 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("roborazzi.test.record", "true")
-                // Robolectric baja su Android de pruebas: desde el espejo de Google de Maven Central (Maven Central
-                // corta con «429, demasiados pedidos» cuando varias compilaciones corren a la vez).
-                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
-                it.systemProperty("robolectric.dependency.repo.id", "google-mirror")
                 it.maxHeapSize = "3g"
                 it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
                 // Que se vea qué pruebas pasaron y el resumen del recorrido automático.

@@ -92,7 +92,7 @@ internal fun Diptico.abrirCopiasPartida(clave: String) {
                     Icono.COPIAR, si = "Restaurar", no = "Cancelar")) { restaurarPartida(c) }
             }
         } + if (estado.value.extra.carpetasPartidas.isEmpty()) listOf(ItemGaleria("auto-carpeta", "Respaldar solo al terminar de jugar",
-            "Elige la carpeta donde tu emulador guarda las partidas y Origami las copia sola.", false) { pedirCarpeta?.invoke(Carpeta.PARTIDAS) }) else emptyList()
+            "Elige la carpeta donde tu emulador guarda las partidas y Díptico las copia sola.", false) { pedirCarpeta?.invoke(Carpeta.PARTIDAS) }) else emptyList()
         opcionesCopiasPartida = automaticas + listOf(ItemGaleria("copia-nueva", "Guardar copia .srm",
             "Selecciona un guardado. Se conservan las últimas tres copias.", false) { pedirArchivoPara("partida-srm:$clave", "*/*") }) +
             copias.mapIndexed { i, archivo ->
@@ -181,28 +181,6 @@ internal fun Diptico.importarListaEsDe(uri: Uri) {
 }
 
 fun Diptico.archivoElegido(uri: Uri) {
-    // 3.0.5: una imagen tuya para un formato del juego («marco:clave|formato») o para el fondo de Cine.
-    if (archivoPara.startsWith("marco:") || archivoPara == "fondoCine") {
-        val para = archivoPara
-        archivoPara = ""
-        scope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    require(uri.scheme == "content")
-                    app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    requireNotNull(cl.nikalbazu.diptico.ui.Imagenes.cargar(app, uri, 256))
-                }.onFailure { Fallas.anotar(it) }.isSuccess
-            }
-            if (!ok) { avisar("No pude abrir o conservar esa imagen"); return@launch }
-            if (para == "fondoCine") { Marcos.ponerFondoCine("tuya", uri.toString()); avisar("Listo: esa imagen es el fondo de Cine") }
-            else {
-                val (clave, formato) = para.removePrefix("marco:").split("|", limit = 2).let { it[0] to it.getOrElse(1) { "inicio" } }
-                Marcos.cambiar(clave, formato) { it.copy(fuente = uri.toString(), x = 0f, y = 0f, zoom = 1f, giro = 0f) }
-                avisar("Listo: ahora corre y acerca la imagen")
-            }
-        }
-        return
-    }
     if (archivoPara.startsWith("portada_carpeta:")) {
         val id = archivoPara.removePrefix("portada_carpeta:")
         archivoPara = ""

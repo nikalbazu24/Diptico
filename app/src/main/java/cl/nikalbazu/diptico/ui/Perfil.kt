@@ -1,5 +1,6 @@
 package cl.nikalbazu.diptico.ui
 
+
 import cl.nikalbazu.diptico.estado.*
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -61,8 +61,8 @@ import cl.nikalbazu.diptico.estado.SocialDiscord
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-private val TextoClaro = Color(0xFFF4EEE4)
-private val TextoSuave = Color(0xFFBFB5A7)
+private val TextoClaro = Color(0xFFF4F5FB)
+private val TextoSuave = Color(0xFFA5A8BD)
 
 /**
  * Tu foto en una esquina: al tocarla se abre tu perfil, y la tarjeta crece desde ahí mismo.
@@ -204,12 +204,12 @@ fun PanelPerfil(e: Estado, miPantalla: Int, rol: Rol = Rol.SUPERIOR) {
                 }
                 .padding(horizontal = esc.d(if (esc.angosta) 12 else 40), vertical = esc.d(if (esc.angosta) 12 else 26)),
         ) {
-            // Origami: una hoja grafito con el papel apenas marcado, sin brillos ni bordes de color.
-            val forma = formaHoja(0.008f)
+            val forma = RoundedCornerShape(esc.d(28))
             Box(
                 Modifier.fillMaxSize().clip(forma)
-                    .background(OrigamiColor.grafito)
-                    .drawWithCache { val b = pincelPapel(); onDrawBehind { drawRect(b, alpha = .05f, blendMode = androidx.compose.ui.graphics.BlendMode.Overlay) } }
+                    .background(Brush.linearGradient(listOf(Color(0xF0171A32), Color(0xF00C0D1A))))
+                    .background(Brush.radialGradient(listOf(color.copy(alpha = 0.28f), Color.Transparent), center = Offset(0f, 0f), radius = 1100f))
+                    .border(esc.d(1.5f), color.copy(alpha = 0.55f), forma)
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
                     .testTag("panel-perfil"),
             ) { ContenidoPerfil(ev) }
@@ -421,3 +421,20 @@ private fun horas(seg: Long): String = when {
     seg >= 3600 -> "%.1f h".format(java.util.Locale.ROOT, seg / 3600.0)
     else -> "${seg / 60} min"
 }
+
+/** Una vista chica de tu perfil, para el panel de la derecha de los ajustes. */
+@Composable
+internal fun PreviaPerfil(e: Estado) {
+    val esc = LocalEscala.current
+    val pf: Perfil = e.extra.perfil
+    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(pf.color).copy(alpha = 0.3f), Color.Transparent), radius = 700f)), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+            FotoPerfil(pf, 110f)
+            Texto(e.nombre.ifBlank { "Tu nombre" }, 24f, lineas = 1, traducir = e.nombre.isBlank())
+            if (pf.apodo.isNotBlank()) Detalle("@${pf.apodo}", 14f, lineas = 1)
+            if (pf.nacimientoBonito().isNotBlank()) Detalle(pf.nacimientoBonito(), 13f, lineas = 1)
+        }
+    }
+}
+
+

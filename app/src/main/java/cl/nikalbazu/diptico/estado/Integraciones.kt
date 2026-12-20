@@ -266,7 +266,7 @@ internal fun Diptico.opcionesBiomeria(): List<Opcion> {
         return listOf(
             Opcion(
                 "Instalar Biomeria Launcher", "GitHub", Icono.DESCARGA,
-                "Biomeria vincula tus instancias de Minecraft (Java, Bedrock y Rust) con Origami y comparte tus horas jugadas.",
+                "Biomeria vincula tus instancias de Minecraft (Java, Bedrock y Rust) con Díptico y comparte tus horas jugadas.",
                 grupo = g,
             ) { abrirWeb("https://github.com/Nikalbazu24/Biomeria-Launcher/releases") },
         )
@@ -276,7 +276,7 @@ internal fun Diptico.opcionesBiomeria(): List<Opcion> {
             add(
                 Opcion(
                     "Estado de la vinculación", "Falta permiso", Icono.INFO,
-                    "$motivo. Abre Biomeria y habilita compartir instancias con lanzadores para verlas directo en Origami.",
+                    "$motivo. Abre Biomeria y habilita compartir instancias con lanzadores para verlas directo en Díptico.",
                     grupo = g,
                 ) {
                     refrescarBiomeria()
@@ -289,7 +289,7 @@ internal fun Diptico.opcionesBiomeria(): List<Opcion> {
                 "Sincronizar instancias de Minecraft",
                 if (n > 0) "$n instancias" else "Sin instancias",
                 Icono.INTERCAMBIAR,
-                "Lee tus instancias de Minecraft desde Biomeria para mostrarlas como juegos en Origami y sincronizar sus horas.",
+                "Lee tus instancias de Minecraft desde Biomeria para mostrarlas como juegos en Díptico y sincronizar sus horas.",
                 grupo = g,
             ) {
                 refrescarBiomeria()
@@ -299,7 +299,7 @@ internal fun Diptico.opcionesBiomeria(): List<Opcion> {
         add(
             Opcion(
                 "Abrir Biomeria Launcher", "Abrir", Icono.APPS,
-                "Abre Biomeria Launcher para crear instancias nuevas o ajustar el permiso de vinculación con Origami.",
+                "Abre Biomeria Launcher para crear instancias nuevas o ajustar el permiso de vinculación con Díptico.",
                 grupo = g,
             ) {
                 Lanzador.lanzarApp(app, paquete, "Biomeria Launcher", null)?.let { avisar(it) }

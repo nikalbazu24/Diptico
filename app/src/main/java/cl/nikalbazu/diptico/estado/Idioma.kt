@@ -14,15 +14,6 @@ import java.util.Locale
  * con plantillas ("Listo: encontré {0} de {1} juegos").
  */
 object Idioma {
-    /** Marca visible; los identificadores, formatos y rutas de datos históricos no cambian. */
-    val nombreApp: String
-        get() = if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI) "Origami" else "Díptico"
-
-    private val marcaAnterior = Regex("(?<!Descargas › )(?<!/)Díptico(?: ORIGAMI)?")
-    /** Cambia «Díptico» por «Origami» en lo que se muestra. Casi ningún texto lo nombra: se mira antes de usar la expresión. */
-    fun marca(texto: String, origami: Boolean = cl.nikalbazu.diptico.BuildConfig.ORIGAMI): String =
-        if (origami && texto.contains("Díptico")) marcaAnterior.replace(texto, "Origami") else texto
-
     val IDIOMAS = listOf(
         "es" to "Español",
         "en" to "English",
@@ -87,9 +78,9 @@ object Idioma {
 
     /** Traduce un texto ya armado. Si no hay traducción, lo devuelve igual. */
     fun t(texto: String): String {
-        if (actual == "es" || texto.isBlank()) return marca(texto)
+        if (actual == "es" || texto.isBlank()) return texto
         cache.get(texto)?.let { return it }
-        val r = marca(traducir(texto))
+        val r = traducir(texto)
         cache.put(texto, r)
         return r
     }
@@ -151,13 +142,13 @@ object Idioma {
         else -> "español de Chile"
     }
 
-    fun ayuda(codigo: String) = marca(when (codigo) {
+    fun ayuda(codigo: String) = when (codigo) {
         "en" -> "Use Díptico in English."
         "pt" -> "Usar o Díptico em português."
         "zh" -> "以简体中文使用 Díptico。"
         "ja" -> "Díptico を日本語で使います。"
         else -> "Usar Díptico en español."
-    })
+    }
 
     /** Idioma de Android, para elegirlo solo la primera vez. */
     fun delSistema(): String = when (Locale.getDefault().language) {

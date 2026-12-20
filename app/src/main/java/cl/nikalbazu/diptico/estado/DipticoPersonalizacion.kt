@@ -153,7 +153,7 @@ internal fun Diptico.vigilarUniverso() {
 internal fun Diptico.opcionesPersonalizacion(e: Estado): List<Opcion> = buildList {
     val v = e.experiencia
     add(Opcion("Colores del juego · Universo", if (v.universo) "Sí" else "No", Icono.MUNDO, "Colores tomados de la imagen del juego, compartidos por ambas pantallas. Sin imagen se conserva el tema.") { guardarExperiencia(v.copy(universo = !v.universo)) })
-    add(Opcion("Colores de la consola", if (e.extra.colorConsola) "Sí" else "No", Icono.PALETA, "En las carpetas, los botones y brillos de Origami toman el color de la consola elegida. Al entrar a la consola vuelven tus colores (o los del juego, si usas Universo).") { alternarColorConsola() })
+    add(Opcion("Colores de la consola", if (e.extra.colorConsola) "Sí" else "No", Icono.PALETA, "En las carpetas, los botones y brillos de Díptico toman el color de la consola elegida. Al entrar a la consola vuelven tus colores (o los del juego, si usas Universo).") { alternarColorConsola() })
     add(Opcion("Movimiento ambiental", if (v.movimiento) "Suave" else "Reducido", Icono.ESTRELLA, "Apaga el movimiento ambiental y el zoom lento; en partida se mantiene estático.") {
         guardarExperiencia(v.copy(movimiento = !v.movimiento))
     })

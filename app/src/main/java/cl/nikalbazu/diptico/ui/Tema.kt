@@ -88,30 +88,17 @@ fun conContraste(p: Paleta): Paleta = p.copy(
     acentoTexto = lerp(p.acentoTexto, p.tinta, 0.25f),
 )
 
-val Uva: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(cl.nikalbazu.diptico.estado.OrigamiEstilo.colorAcento) else Color(Estilo.tema.acento)
-val Coral: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(0xFFFF7A59) else Color(Estilo.tema.acento2)
-val Sol: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(0xFFE0A526) else Color(Estilo.tema.acento3)
+val Uva: Color get() = Color(Estilo.tema.acento)
+val Coral: Color get() = Color(Estilo.tema.acento2)
+val Sol: Color get() = Color(Estilo.tema.acento3)
 val Tinta = Color(0xFF1C1A33)
-val Cielo: Color get() = if (cl.nikalbazu.diptico.estado.origamiUI()) Color(0xFFFF5722) else Color(0xFF3BA8FF)
+val Cielo = Color(0xFF3BA8FF)
 
 /** Color de letra que se lee bien sobre el color principal (blanco, o tinta si el color es muy claro). */
 val SobreUva: Color get() = if (Uva.luminance() > 0.55f) Tinta else Color.White
 
 /** Arma la paleta de fondo, superficies y letras a partir del tema y del modo claro/oscuro. */
-/** Origami: las ventanas de siempre se dibujan sobre papel porcelana, con tinta grafito y el naranja de Origami. */
-val PaletaOrigamiPapel = Paleta(
-    fondo = Color(0xFFF1E7D8),
-    fondo2 = Color(0xFFF1E7D8),
-    superficie = Color(0xFFE6DAC8),
-    tinta = Color(0xFF221F1C),
-    tenue = Color(0xFF6D6357),
-    linea = Color(0xFFD9C9B3),
-    acentoTexto = Color(0xFFC2410C),
-    estante = Color(0x1F221F1C),
-)
-
 fun paletaDe(t: Tema, oscuroPersona: Boolean): Paleta {
-    if (cl.nikalbazu.diptico.estado.origamiUI()) return PaletaOrigamiPapel
     val base = paletaBase(t, oscuroPersona)
     if (t.forma != "cristal") return base
     val claro = base.fondo.luminance() > 0.45f
@@ -283,7 +270,7 @@ fun Lienzo(oscuro: Boolean, modifier: Modifier = Modifier, tamTexto: Float = 1f,
             }) {
                 contenido()
                 // Con Colección viva la decoración va detrás del contenido (la dibuja `FondoColeccionTema`): encima tapaba los botones.
-                if (Estilo.decoraciones && Estilo.tema.decor != "nada" && !Estilo.decorEnFondo && !cl.nikalbazu.diptico.estado.origamiUI()) Decoracion(Estilo.tema, animada = !Estilo.decorQuieta)
+                if (Estilo.decoraciones && Estilo.tema.decor != "nada" && !Estilo.decorEnFondo) Decoracion(Estilo.tema, animada = !Estilo.decorQuieta)
             }
         }
     }
@@ -304,15 +291,13 @@ fun Texto(
     alinear: TextAlign? = null,
     traducir: Boolean = true,
 ) {
-    // Origami: Fredoka pasa a Space Grotesk y Nunito a Manrope (las letras de Origami); las demás quedan igual.
-    val familia = if (cl.nikalbazu.diptico.estado.origamiUI()) when (familia) { Fredoka -> LetraOrigami; Nunito -> LetraTextoOrigami; else -> familia } else familia
     val esc = LocalEscala.current
     // La letra de 8 bits es muy ancha y la de mano muy alta: se ajustan para que entren donde entra Fredoka.
     val tam = tam * when (familia) { Arcade -> 0.6f; Mano -> 1.04f; Fina -> 1.06f; else -> 1f }
     // Lee el idioma (estado de Compose) para que todo se redibuje al cambiarlo.
     val idioma = cl.nikalbazu.diptico.estado.Idioma.actual
     if (LocalTextoWidget.current && lineas <= 4) {
-        TextoWidget(if (traducir) cl.nikalbazu.diptico.estado.Idioma.t(texto) else cl.nikalbazu.diptico.estado.Idioma.marca(texto),
+        TextoWidget(if (traducir && idioma != "es") cl.nikalbazu.diptico.estado.Idioma.t(texto) else texto,
             modifier, TextStyle(color = color, fontSize = esc.s(tam), fontWeight = peso, fontFamily = familia,
                 lineHeight = interlineado?.let { esc.s(it) } ?: TextUnit.Unspecified,
                 letterSpacing = espaciado?.let { esc.s(it) } ?: TextUnit.Unspecified,
@@ -320,7 +305,7 @@ fun Texto(
         return
     }
     Text(
-        text = if (traducir) cl.nikalbazu.diptico.estado.Idioma.t(texto) else cl.nikalbazu.diptico.estado.Idioma.marca(texto),
+        text = if (traducir && idioma != "es") cl.nikalbazu.diptico.estado.Idioma.t(texto) else texto,
         modifier = modifier,
         color = color,
         fontSize = esc.s(tam),

@@ -77,16 +77,16 @@ enum class Seccion(val titulo: String, val icono: Icono, val ayuda: String, val 
     PORTADAS("Portadas", Icono.PORTADA, "Descarga portadas, imágenes, logos y títulos de internet."),
     EMULADORES("Emuladores", Icono.EMULADOR, "Con qué emulador, o con qué núcleo de RetroArch, se abre cada consola."),
     LOGROS("Cuentas y conexiones", Icono.MUNDO, "Discord, RetroAchievements y las fuentes de portadas e imágenes: todo lo que se conecta a una cuenta."),
-    ASISTENTE("DIPPO", Icono.BISA, "DIPPO, tu asistente con IA: conoce tus juegos, te ayuda cuando te atascas y cambia cosas de Origami por ti.", "Asistente"),
-    PANTALLAS("Pantallas", Icono.PANTALLAS, "Cuántas pantallas usa Origami, qué va en cada una, el tamaño de la letra y la atenuación al jugar.", "Consola"),
+    ASISTENTE("DIPPO", Icono.BISA, "DIPPO, tu asistente con IA: conoce tus juegos, te ayuda cuando te atascas y cambia cosas de Díptico por ti.", "Asistente"),
+    PANTALLAS("Pantallas", Icono.PANTALLAS, "Cuántas pantallas usa Díptico, qué va en cada una, el tamaño de la letra y la atenuación al jugar.", "Consola"),
     SOBREMESA("Sobremesa", Icono.VISTA, "Cuando conectas la consola a la tele: una sola pantalla, todo más grande, margen para que nada se corte y más."),
-    RENDIMIENTO("Rendimiento", Icono.CHISPA, "Modo turbo al jugar: libera memoria cerrando apps de fondo, pone a Origami en reposo y, si quieres, activa No molestar."),
+    RENDIMIENTO("Rendimiento", Icono.CHISPA, "Modo turbo al jugar: libera memoria cerrando apps de fondo, pone a Díptico en reposo y, si quieres, activa No molestar."),
     CONTROLES("Controles", Icono.MANDO, "Qué hace cada stick y los botones de atrás (L4 y R4 de la Odin 2 y otras): DIPPO, apps, música, un juego al azar…"),
-    CONSOLA("Android", Icono.CAMPANA, "Origami como inicio, notificaciones y accesos rápidos de Android."),
-    IDIOMA("Idioma", Icono.IDIOMA, "El idioma de Origami: español, inglés, portugués, chino o japonés."),
-    SISTEMA("Acerca de", Icono.INFO, "Respaldo en Google Drive, actualizaciones, reportar un problema, el tutorial y la versión de Origami."),
+    CONSOLA("Android", Icono.CAMPANA, "Díptico como inicio, notificaciones y accesos rápidos de Android."),
+    IDIOMA("Idioma", Icono.IDIOMA, "El idioma de Díptico: español, inglés, portugués, chino o japonés."),
+    SISTEMA("Acerca de", Icono.INFO, "Respaldo en Google Drive, actualizaciones, reportar un problema, el tutorial y la versión de Díptico."),
     // Ajustes nuevos (9 nov 2026): seis secciones claras, cada una junta varias de las de antes.
-    G_PERFIL("Mi perfil", Icono.PERFIL, "Tu foto o personaje, tu nombre, tu color y tus datos: para que Origami sea más tuyo.", "Ajustes"),
+    G_PERFIL("Mi perfil", Icono.PERFIL, "Tu foto o personaje, tu nombre, tu color y tus datos: para que Díptico sea más tuyo.", "Ajustes"),
     G_ESTILO("Pantalla y estilo", Icono.TEMA, "Temas y decoraciones, claro u oscuro, íconos, animaciones y qué va en cada pantalla."),
     G_TEMAS("Temas y decoraciones", Icono.PALETA, "La tienda de temas, tus colores, las fechas especiales y los adornos animados."),
     G_WIDGETS("Inicio y widgets", Icono.APPS, "La pantalla de inicio, tus widgets y el dock de apps."),
@@ -96,7 +96,7 @@ enum class Seccion(val titulo: String, val icono: Icono, val ayuda: String, val 
     G_CONTROLES("Controles y sonido", Icono.MANDO, "Qué hace cada botón y stick, la música de fondo, los sonidos y la vibración."),
     G_SONIDO("Sonido", Icono.MUSICA, "La música de fondo, los sonidos y la vibración."),
     G_DIPPO("DIPPO", Icono.BISA, "Tu compañero: dónde aparece, sus colores, su IA y cómo te ayuda mientras juegas."),
-    G_SISTEMA("Sistema", Icono.INFO, "Respaldo, idioma, Android, la tele y la versión de Origami."),
+    G_SISTEMA("Sistema", Icono.INFO, "Respaldo, idioma, Android, la tele y la versión de Díptico."),
     /** Las opciones de tu perfil (dentro de «Mi perfil»). */
     PERFIL("Mi perfil", Icono.PERFIL, "Tu foto o personaje, tu nombre, tu color y tus datos."),
     /** Solo en el modo simple: la puerta a las secciones avanzadas (nada queda escondido). */
@@ -362,8 +362,6 @@ data class Descarga(val hechos: Int, val total: Int, val actual: String, val enc
  * se lee igual que antes (e.desplegable, e.vibracion…) gracias a las propiedades de abajo.
  */
 data class EstadoExtra(
-    /** La ficha abierta es el editor del juego de Origami (nombre, imágenes, emulador, música…), no la ficha de antes. */
-    val editorJuego: Boolean = false,
     /** Estilo de las barras de cada pantalla: "solida", "difusa" o "transparente". */
     val estiloBarraArriba: String = "solida",
     val estiloBarraAbajo: String = "solida",

@@ -34,7 +34,7 @@ object Discord {
             .put("color", color and 0xFFFFFF)
             .put("footer", JSONObject().put("text", pie.take(200)))
         if (conPortada) embed.put("thumbnail", JSONObject().put("url", "attachment://portada.jpg"))
-        return JSONObject().put("username", Idioma.nombreApp).put("embeds", JSONArray().put(embed))
+        return JSONObject().put("username", "Díptico").put("embeds", JSONArray().put(embed))
     }
 
     /** La portada del juego achicada a JPEG (Discord la muestra al lado de la tarjeta). */

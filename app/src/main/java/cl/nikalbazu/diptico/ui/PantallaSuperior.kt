@@ -67,6 +67,18 @@ import cl.nikalbazu.diptico.estado.Panel
 @Composable
 fun PantallaSuperior(e: Estado) {
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("PantallaSuperior") }
+    if (e.panel == Panel.MENU) {
+        // El menú siempre en la pantalla de arriba; la ayuda queda abajo.
+        if (!menuIntercambiado(e)) Box(Modifier.fillMaxSize().background(LocalPaleta.current.fondo2)) { PanelMenu(e, conAyuda = false) }
+        else AyudaMenu(e)
+        return
+    }
+    if (e.panel == Panel.WIDGET && e.coleccionVisual != null) { ColeccionUniverso(e); return }
+    if (e.panel == Panel.WIDGET) {
+        // Lo que abre el widget aparece aquí arriba, junto al widget en grande; abajo sigue tu estante.
+        if (!e.intercambiar) WidgetArriba(e) else LecturaWidget(e)
+        return
+    }
     if (e.panel == Panel.ENCUADRE) {
         VistaEncuadre(e)
         return
@@ -93,8 +105,82 @@ fun PantallaSuperior(e: Estado) {
         if (e.galeria == "cajas") PanelGaleria(e, conPrevia = false) else VistaGaleria(e)
         return
     }
-    // Lo que no tiene vista propia muestra el Inicio de Origami.
-    OrigamiArriba(e, deFondo = true)
+    if (e.panel == Panel.ASISTENTE) {
+        LecturaAsistente(e)
+        return
+    }
+    if (e.editandoWidgets) {
+        PantallaInicio(e)
+        return
+    }
+    // Portada ↔ widgets: dos páginas seguidas que se deslizan con el dedo (el botón y el atajo también las mueven).
+    InicioDeslizable(
+        e,
+        // Cualquier toque en esta pantalla vuelve a sacar la barra flotante.
+        Modifier.pointerInput(Unit) {
+            awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); Diptico.mostrarBarra() }
+        },
+        // Sin juego abierto ni ficha fijada, la portada es la de Colección viva (la misma que sin ventanas encima).
+        portada = {
+            if (e.sesion == null && e.fichaFijada == null) { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }
+            else Caratulas(e)
+        },
+        widgets = { PantallaInicio(e) },
+    )
+}
+
+/** El inicio con el juego elegido en grande (carátulas). */
+@Composable
+private fun Caratulas(e: Estado) {
+    val p = LocalPaleta.current
+    val esc = LocalEscala.current
+    val angosta = esc.angosta
+    val margen = if (angosta) 22f else 32f
+    Box(Modifier.fillMaxSize().background(p.fondo)) {
+        val juego = e.seleccionado
+        if (juego == null) {
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Logo(26f)
+                Spacer(Modifier.height(esc.d(14)))
+                Texto(if (e.escaneando) "Buscando tus juegos…" else "No encontré juegos en tu carpeta", 19f, color = p.tenue)
+                if (!e.escaneando) {
+                    Spacer(Modifier.height(esc.d(6)))
+                    Detalle("Abre el menú con Start › Biblioteca para elegirla.", 15f)
+                }
+            }
+            return@Box
+        }
+        Heroe(juego, if (angosta) 1f else 0.86f)
+        Box(
+            Modifier.fillMaxSize().background(
+                if (angosta) Brush.verticalGradient(0f to p.fondo.copy(alpha = 0.35f), 0.45f to p.fondo.copy(alpha = 0.7f), 1f to p.fondo)
+                else Brush.horizontalGradient(0f to p.fondo, 0.26f to p.fondo, 0.74f to Color.Transparent),
+            ),
+        )
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(esc.d(180))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, p.fondo))),
+        )
+
+        TramaTema()
+        // Tu foto arriba, junto a la hora (como en la vitrina de cajas).
+        BarraSuperior(Modifier.align(Alignment.TopStart), inicio = margen, trabajos = e.trabajos, perfil = e.sesion == null, extra = { if (e.sesion == null) BotonRecargarJuegos(e) })
+
+        AnimatedContent(
+            targetState = juego,
+            transitionSpec = { (fadeIn(tween(420)) + slideInVertically(tween(420)) { it / 10 }) togetherWith fadeOut(tween(180)) },
+            label = "info",
+            modifier = Modifier.padding(start = esc.d(margen), end = esc.d(margen), top = esc.d(58))
+                .widthIn(max = esc.d(if (angosta) 460f else 400f)),
+        ) { j -> InfoJuego(e, j, if (angosta) 32f else 38f) }
+
+        if (e.sesion != null) {
+            Etiqueta(
+                "Jugando ahora", Coral, 13f,
+                Modifier.align(Alignment.BottomEnd).padding(end = esc.d(margen), bottom = esc.d(34)),
+            )
+        }
+    }
 }
 
 /** El arte del juego, a la derecha (o de fondo en pantallas angostas), con un cruce suave al cambiar. */
@@ -157,7 +243,7 @@ fun InfoJuego(e: Estado, j: Juego, tamTitulo: Float, conPaso: Boolean = true) {
             Texto(j.titulo, tamTitulo, lineas = 3, interlineado = tamTitulo * 1.06f, sombra = true)
         }
         Detalle(
-            if ((datos?.tiempo ?: 0L) > 0) "${formatoTiempo(datos!!.tiempo)} jugadas" else "Aún sin jugar con Origami",
+            if ((datos?.tiempo ?: 0L) > 0) "${formatoTiempo(datos!!.tiempo)} jugadas" else "Aún sin jugar con Díptico",
             14f,
         )
         LineaDuracion(e, j)

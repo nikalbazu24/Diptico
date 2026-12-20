@@ -120,8 +120,6 @@ object Teclas {
             return true
         }
         if (e.extra.carga != null) { if (arriba && esB(code)) Diptico.cancelarCarga(); return true }
-        // El editor del juego (Origami 3.0.5) tiene su propio mando: formatos, mover la imagen, botones y pestañas.
-        if (e.panel == Panel.FICHA && e.extra.editorJuego && e.dialogo == null && !e.conTeclado && Diptico.teclaEditorJuego(ev)) return true
         // Partida en curso con una pantalla (sin nada abierto encima): cruceta elige, A usa, Select o mantener B terminan.
         if (e.partidaEnPausa && e.panel == Panel.NINGUNO && !e.conTeclado && e.dialogo == null) {
             if (abajo) when (code) {
@@ -135,13 +133,6 @@ object Teclas {
                 esB(code) -> Diptico.volverAlJuegoUnica()
             }
             return true
-        }
-        // ORIGAMI (Díptico ORIGAMI, rama experimental): su propio foco (pestañas, juego destacado, carrusel, Tu espacio y
-        // menús de papel). A en el carrusel, Start, mantener Select y el volumen siguen por el camino de siempre.
-        if (!modalVisible(e) && !e.editandoWidgets && e.extra.perfilEn < 0 && e.extra.anioEn < 0 && e.extra.amigosEn < 0 &&
-            e.novedades < 0 && !e.recorrido) {
-            if (origamiActivo(e) && Origami.tecla(ev, e)) return true
-            if (origamiEnPantallaDeSiempre(e) && Origami.teclaDeSiempre(ev, e)) return true
         }
         // Tu espacio tiene prioridad absoluta: L1/R1 recorren sus páginas (no las carpetas ocultas).
         // En Tu espacio L1/R1 nunca deben llegar a cambiarConsola() del Home.
@@ -753,8 +744,7 @@ object Teclas {
                 if (ev.repeatCount == 0) startLargo = false
                 else if (!startLargo && ev.eventTime - ev.downTime > 550) {
                     startLargo = true
-                    // Origami (3.0.6): mantener Start abre tu perfil (Start corto sigue abriendo Sistema).
-                    if (!origamiUI()) Diptico.abrirCentro() else if (e.panel == Panel.NINGUNO && e.sesion == null) Origami.abrirPerfil()
+                    Diptico.abrirCentro()
                 }
                 return true
             }
@@ -788,12 +778,7 @@ object Teclas {
                 KeyEvent.KEYCODE_BUTTON_Y -> { if (!hayPanel) Diptico.abrirRapido(); return true }
                 KeyEvent.KEYCODE_BUTTON_X -> { if (!hayPanel) Diptico.abrirFicha(); return true }
                 KeyEvent.KEYCODE_BUTTON_START -> {
-                    if (!startLargo) {
-                        if (hayPanel) Diptico.cerrarPanel()
-                        // Origami: Start abre Sistema (los ajustes con el estilo de papel), no el menú de antes.
-                        else if (origamiUI()) { Origami.irASeccion(5); Origami.cambiar { it.copy(zona = "sec") } }
-                        else Diptico.abrirMenu()
-                    }
+                    if (!startLargo) { if (hayPanel) Diptico.cerrarPanel() else Diptico.abrirMenu() }
                     startLargo = false
                     return true
                 }
@@ -896,8 +881,7 @@ object Teclas {
                     val d = if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
                     when (e.panel) {
                         Panel.CENTRO -> Diptico.moverCentro(d, 0)
-                        Panel.FICHA -> if (e.extra.editorJuego) { if (ev.repeatCount == 0) Diptico.ladoEditorJuego(d) }
-                            else if (ev.repeatCount == 0) Diptico.cambiarPestanaFicha(d)
+                        Panel.FICHA -> if (ev.repeatCount == 0) Diptico.cambiarPestanaFicha(d)
                         Panel.RAPIDO -> Diptico.moverRapido(d, 0)
                         Panel.EDITAR_CONSOLA -> Diptico.ladoEditarConsola(d)
                         Panel.WIDGET -> if (ev.repeatCount == 0 || ev.repeatCount % 3 == 0) Diptico.ladoWidget(d)

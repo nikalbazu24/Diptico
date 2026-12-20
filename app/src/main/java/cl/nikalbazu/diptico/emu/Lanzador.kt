@@ -220,10 +220,10 @@ object Lanzador {
         val ext = juego.archivo.substringAfterLast('.', "")
         if (!juego.esCarpeta && ext.equals("nup", true) && ext != "nup")
             return "$app solo lee archivos que terminan en «.nup» con minúsculas. Cambia el nombre a «${juego.archivo.substringBeforeLast('.')}.nup», " +
-                "vuelve a buscar juegos en Origami y ábrelo otra vez."
+                "vuelve a buscar juegos en Díptico y ábrelo otra vez."
         if (!rutaConfiable(juego.uri, juego.docId))
             return "$app abre los juegos por su ruta, y ${juego.titulo} está en un lugar sin ruta (Descargas, la nube u otra app). " +
-                "Mueve el archivo a una carpeta de la memoria interna o de la tarjeta SD, elige esa carpeta en Origami " +
+                "Mueve el archivo a una carpeta de la memoria interna o de la tarjeta SD, elige esa carpeta en Díptico " +
                 "y dale a $app «Acceso a todos los archivos» (Ajustes de Android › Apps › $app › Permisos)."
         return null
     }
@@ -375,7 +375,7 @@ object Lanzador {
         ctx.contentResolver.query(juego.uri, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
             ?.use { if (it.moveToFirst()) null else "El archivo no aparece. Comprueba la tarjeta SD y vuelve a escanear su carpeta." }
     } catch (_: SecurityException) {
-        "Origami perdió el permiso de lectura. Vuelve a elegir la carpeta donde está este juego."
+        "Díptico perdió el permiso de lectura. Vuelve a elegir la carpeta donde está este juego."
     } catch (_: java.io.FileNotFoundException) {
         "El archivo no está disponible. Comprueba la tarjeta SD o si moviste el juego."
     } catch (_: IllegalArgumentException) {
@@ -414,7 +414,7 @@ object Lanzador {
                     return "Para abrir ${juego.titulo} necesitas instalar Navia XP. Descárgala desde github.com/ziksanchez/NaviaXP-Updates (o en Ajustes › Emuladores al día)."
                 consola.comandos.isEmpty() || juego.esCarpeta || juego.tipo in setOf("ps3", "ps4", "psvita") ->
                     return instaladoSinPantalla(ctx, consola)?.let { app ->
-                        "Tienes $app, pero esa versión no tiene la pantalla que Origami usa para abrir juegos. Actualiza $app."
+                        "Tienes $app, pero esa versión no tiene la pantalla que Díptico usa para abrir juegos. Actualiza $app."
                     } ?: "Para abrir ${juego.titulo} necesitas instalar ${consola.sugerido}."
                 else -> {
                     val ver = Intent(Intent.ACTION_VIEW).setDataAndType(rom, "*/*")
@@ -458,7 +458,7 @@ object Lanzador {
                 val pkg = op?.paquete
                 return if (pkg != null && instalado(ctx, pkg)) {
                     val app = nombreApp(ctx, pkg) ?: op?.nombre ?: pkg
-                    "$app está instalado, pero su versión no tiene la pantalla que Origami usa para abrir juegos. Actualiza $app o elige otro emulador."
+                    "$app está instalado, pero su versión no tiene la pantalla que Díptico usa para abrir juegos. Actualiza $app o elige otro emulador."
                 } else "No encontré con qué abrir ${consola.bonito}. Instala ${consola.sugerido}."
             } catch (e: Exception) {
                 return "No pude abrir ${juego.titulo}: ${e.message ?: "error desconocido"}"

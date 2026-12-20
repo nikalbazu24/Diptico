@@ -36,7 +36,7 @@ object Sonidos {
 
     val PAQUETES = listOf("tema", "clasico", "bloques", "retro", "burbuja")
 
-    private fun prefijo(): String = if (paquete == "tema" && cl.nikalbazu.diptico.estado.origamiUI()) "o_" else when (if (paquete == "tema") juego else paquete) {
+    private fun prefijo(): String = when (if (paquete == "tema") juego else paquete) {
         "bloques" -> "b_"; "retro" -> "r_"; "burbuja" -> "u_"; else -> if (paquete == "tema" && juego in tematicos) "${juego}_" else ""
     }
 
@@ -49,7 +49,7 @@ object Sonidos {
         recursos = ctx.applicationContext
         pool = p
         val nombres = listOf("nota", "mover", "consola", "aceptar", "atras", "abrir", "jugar", "borde", "pagina", "deslizar", "tecla", "si", "no", "levantar", "soltar", "aviso", "encendido")
-        for (prefijo in listOf("", "b_", "r_", "u_", "o_")) cargar(prefijo, nombres)
+        for (prefijo in listOf("", "b_", "r_", "u_")) cargar(prefijo, nombres)
     }
 
     fun cambiarJuego(nombre: String, tono: Int) {

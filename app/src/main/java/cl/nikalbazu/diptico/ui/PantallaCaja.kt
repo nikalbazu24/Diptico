@@ -57,7 +57,7 @@ private val Ambar = Color(0xFFFFB454)
 private val ACCIONES_CARA = listOf(
     Triple("Buscar arte", "Comunidad, ScreenScraper y TheGamesDB", Icono.BUSCAR),
     Triple("Importar imagen", "Una foto o escaneo para esta cara", Icono.CARPETA),
-    Triple("Restaurar cara", "Vuelve a la de Origami", Icono.BORRAR),
+    Triple("Restaurar cara", "Vuelve a la de Díptico", Icono.BORRAR),
     Triple("Armar con una foto", "DIPPO corta la caja abierta", Icono.BISA),
 )
 

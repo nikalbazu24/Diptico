@@ -69,25 +69,13 @@ data class ColoresColeccion(
 
 val LocalColeccion = staticCompositionLocalOf {
     ColoresColeccion(
-        Color(0xFF191B1D), Color(0xFF252729), Color(0xB3252729), Color(0xE6252729), Color(0x26F1E7D8),
-        Color(0xFFF4EEE4), Color(0xFFD6CCBD), Color(0xFFA39A8C), Color(0xFFFF5722), Color(0xFF1A0F08), Color(0xFFFF5722), 0.3f,
+        Color(0xFF07080F), Color(0xFF0B0C16), Color(0x8C121424), Color(0x99121424), Color(0x1FFFFFFF),
+        Color(0xFFF4F3FA), Color(0xFFB9BBD6), Color(0xFF8E90AE), Color(0xFFF4F3FA), Color(0xFF12131F), Color(0xFF6B8CFF), 1f,
     )
 }
 
 @Composable
-fun coloresColeccion(): ColoresColeccion = origamiColeccion()
-
-/** Los colores de Origami para las pantallas armadas con piezas de Colección (configuración inicial, opciones de consola…). */
-@Composable
-fun origamiColeccion(): ColoresColeccion = ColoresColeccion(
-    fondo = OrigamiColor.grafito, fondo2 = OrigamiColor.carbon,
-    vidrio = Color(0xB3252729), vidrioFuerte = Color(0xE6252729), borde = Color(0x26F1E7D8),
-    texto = Color(0xFFF4EEE4), sub = Color(0xFFD6CCBD), tenue = Color(0xFFA39A8C),
-    elegido = OrigamiColor.naranja, enElegido = Color(0xFF1A0F08), acento = OrigamiColor.naranja, radio = 0.3f,
-)
-
-@Composable
-private fun coloresColeccionDeAntes(): ColoresColeccion {
+fun coloresColeccion(): ColoresColeccion {
     val p = LocalPaleta.current
     val tema = Estilo.tema
     val radio = when (tema.forma) { "pixel", "recorte" -> 0.25f; "recta" -> 0.4f; "burbuja" -> 1.3f; "neon" -> 0.8f; else -> 1f }
@@ -141,11 +129,16 @@ fun LienzoBoceto(ancho: Float, alto: Float, modifier: Modifier = Modifier, fondo
 /** Zoom de cada pantalla: la de abajo de la Thor es la más chica. */
 const val ZOOM_ARRIBA = 1.3f
 const val ZOOM_ABAJO = 1.38f
+const val ZOOM_UNA = 1.25f
+
 val LocalAltoLienzo = staticCompositionLocalOf { 1080f }
 
 /** El ancho y alto del lienzo en píxeles del boceto (con zoom, menos que el boceto). */
 @Composable
 fun anchoLienzo(): Float = LocalEscala.current.ancho
+
+@Composable
+fun altoLienzo(): Float = LocalAltoLienzo.current
 
 /** Forma redondeada que respeta la forma del tema. */
 @Composable
@@ -202,6 +195,30 @@ fun BotonTecla(
             contentAlignment = Alignment.Center,
         ) { TB(tecla, if (larga) d * 0.36f else d * 0.45f, color = if (principal) c.elegido else c.texto, peso = FontWeight.ExtraBold, traducir = false, lineas = 1) }
         TB(texto, letra, color = if (principal) c.enElegido else c.texto, peso = FontWeight.ExtraBold)
+    }
+}
+
+/** Una pista de botón: la tecla en un óvalo con borde y lo que hace. */
+@Composable
+fun PistaTecla(tecla: String, texto: String, px: Float = 22f) {
+    val esc = LocalEscala.current
+    val c = LocalColeccion.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
+        Box(
+            Modifier.height(esc.d(px * 1.9f)).border(2.dp, c.texto, RoundedCornerShape(50)).padding(horizontal = esc.d(px * 0.45f)),
+            contentAlignment = Alignment.Center,
+        ) { TB(tecla, px * 0.78f, peso = FontWeight.ExtraBold, traducir = false) }
+        TB(texto, px)
+    }
+}
+
+/** Chip de dato («12 h jugadas»): blanco al 10 %. */
+@Composable
+fun ChipDato(texto: String, px: Float = 23f) {
+    val esc = LocalEscala.current
+    val c = LocalColeccion.current
+    Box(Modifier.clip(RoundedCornerShape(50)).background(c.texto.copy(alpha = 0.1f)).padding(horizontal = esc.d(px * 0.87f), vertical = esc.d(px * 0.43f))) {
+        TB(texto, px)
     }
 }
 
@@ -266,6 +283,45 @@ fun PilaDibujo(carga: Int, alto: Float, cargando: Boolean = false) {
             androidx.compose.ui.geometry.Size(lleno * k, h - 8 * k), androidx.compose.ui.geometry.CornerRadius(3 * k))
         drawRoundRect(c.texto, androidx.compose.ui.geometry.Offset(36 * k, h * 0.32f), androidx.compose.ui.geometry.Size(3 * k, h * 0.36f),
             androidx.compose.ui.geometry.CornerRadius(1.5f * k))
+    }
+}
+
+/** DIPPO en una píldora con su frase (sin tapar nada: va en su propio lugar). */
+@Composable
+fun DippoFrase(frase: String, modifier: Modifier = Modifier, cara: Float = 52f, letra: Float = 23f, maxAncho: Float = 560f) {
+    val esc = LocalEscala.current
+    val c = LocalColeccion.current
+    Row(
+        modifier.widthIn(max = esc.d(maxAncho)).clip(RoundedCornerShape(50)).background(c.vidrio).border(1.dp, c.borde, RoundedCornerShape(50))
+            .clickable { cl.nikalbazu.diptico.estado.Diptico.abrirAsistente() }
+            .padding(start = esc.d(12), end = esc.d(22), top = esc.d(12), bottom = esc.d(12)),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(esc.d(14)),
+    ) {
+        cl.nikalbazu.diptico.bisa.AvatarBisa(cara * esc.factor)
+        TB(frase, letra, color = Color(0xFFE4E5F4).takeIf { c.texto.luminance() > 0.5f } ?: c.texto, lineas = 2, interlineado = letra * 1.3f)
+    }
+}
+
+/** Velo para leer sobre el arte: oscuro a la izquierda y abajo (como el boceto 1). */
+fun Modifier.veloColeccion(fondo: Color): Modifier = this
+    .background(Brush.horizontalGradient(0f to fondo.copy(alpha = .92f), .34f to fondo.copy(alpha = .72f), .62f to fondo.copy(alpha = .1f), 1f to Color.Transparent))
+    .background(Brush.verticalGradient(0f to Color.Transparent, .66f to Color.Transparent, 1f to fondo.copy(alpha = .85f)))
+
+/**
+ * Ajustes con Colección viva (boceto 5): las secciones y opciones van ABAJO (se tocan con el dedo) y arriba la explicación
+ * con la vista previa real. Con las pantallas intercambiadas, al revés.
+ */
+/** Ajustes: la lista va arriba y la demostración abajo (como siempre); al intercambiar pantallas se invierte. */
+fun menuIntercambiado(e: Estado): Boolean = e.intercambiar
+
+/** El dock de apps a la medida de 5 apps, en una píldora de vidrio (si no hay apps fijadas, invita a fijarlas). */
+@Composable
+fun DockCV(e: Estado, tam: Float = 60f, modifier: Modifier = Modifier) {
+    val esc = LocalEscala.current
+    Row(modifier.height(esc.d(tam + 20f)).vidrio((tam + 20f) / 2f, fuerte = true).padding(horizontal = esc.d(10)),
+        verticalAlignment = Alignment.CenterVertically) {
+        FilaDock(e, tam, conCajon = true)
     }
 }
 

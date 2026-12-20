@@ -409,45 +409,17 @@ fun DrawScope.dibujarMedio(medio: Medio, color: Color, fondo: Color) {
     }
 }
 
-/** Marca ORIGAMI: dos hojas facetadas, con reverso bermellón y contraste según el tema. */
+/** La marca de Díptico: dos paneles como la Thor, el de arriba más ancho que el de abajo. */
 @Composable
-fun MarcaLogo(tam: Float, modifier: Modifier = Modifier, color: Color = LocalPaleta.current.tinta, separacion: Float = 0f) {
+fun MarcaLogo(tam: Float, modifier: Modifier = Modifier) {
     val esc = LocalEscala.current
-    Canvas(modifier.size(esc.d(tam * 1.25f), esc.d(tam))) {
-        val k = min(size.width / 62f, size.height / 48f)
-        val ox = (size.width - 58f * k) / 2f
-        val oy = (size.height - 45f * k) / 2f
-        val claro = color.red + color.green + color.blue > 1.5f
-        fun hoja(dx: Float, dy: Float, segundo: Boolean) {
-            fun poligono(vararg puntos: Float, sombra: Boolean = false): Path = Path().apply {
-                val sx = if (sombra) 1f else 0f
-                val sy = if (sombra) 2f else 0f
-                moveTo(ox + (puntos[0] + dx + sx) * k, oy + (puntos[1] + dy + sy) * k)
-                for (i in 2 until puntos.size step 2) {
-                    lineTo(ox + (puntos[i] + dx + sx) * k, oy + (puntos[i + 1] + dy + sy) * k)
-                }
-                close()
-            }
-            val colores = if (claro) {
-                if (segundo) listOf(Color(0xFFFFF5E5), Color(0xFFD1B99A), Color(0xFFE9DBC7), Color(0xFFFF642E))
-                else listOf(Color(0xFFFFF8ED), Color(0xFFBFA98D), Color(0xFFF0E3D0), Color(0xFFD9C5AB))
-            } else {
-                listOf(
-                    androidx.compose.ui.graphics.lerp(color, Color.White, .15f),
-                    androidx.compose.ui.graphics.lerp(color, Color.Black, .24f),
-                    color,
-                    if (segundo) Color(0xFFD94B20) else androidx.compose.ui.graphics.lerp(color, Color.White, .32f),
-                )
-            }
-            drawPath(poligono(8f, 8f, 25f, 2f, 29f, 9f, 23f, 34f, 5f, 43f, 1f, 36f, sombra = true), Color.Black.copy(alpha = .25f))
-            drawPath(poligono(8f, 8f, 25f, 2f, 29f, 9f, 13f, 15f), colores[0])
-            drawPath(poligono(8f, 8f, 13f, 15f, 5f, 43f, 1f, 36f), colores[1])
-            drawPath(poligono(13f, 15f, 29f, 9f, 23f, 34f), colores[2])
-            drawPath(poligono(13f, 15f, 23f, 34f, 5f, 43f), colores[3])
-        }
-        val s = separacion.coerceIn(-1f, 1f) * 1.2f
-        hoja(-s, -s, false)
-        hoja(28f + s, 1f + s, true)
+    androidx.compose.foundation.layout.Column(
+        modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(esc.d(tam * 0.14f)),
+    ) {
+        Box(Modifier.size(esc.d(tam * 1.25f), esc.d(tam * 0.5f)).clip(RoundedCornerShape(esc.d(tam * 0.2f))).background(Uva))
+        Box(Modifier.size(esc.d(tam * 0.95f), esc.d(tam * 0.5f)).clip(RoundedCornerShape(esc.d(tam * 0.2f))).background(Coral))
     }
 }
 
@@ -456,9 +428,9 @@ fun MarcaLogo(tam: Float, modifier: Modifier = Modifier, color: Color = LocalPal
 fun Logo(tam: Float = 20f, color: Color = LocalPaleta.current.tinta) {
     val esc = LocalEscala.current
     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-        MarcaLogo(tam, color = color)
+        MarcaLogo(tam)
         Box(Modifier.width(esc.d(tam * 0.5f)))
-        Texto(cl.nikalbazu.diptico.estado.Idioma.nombreApp, tam, color = color, traducir = false)
+        Texto("Díptico", tam, color = color)
     }
 }
 

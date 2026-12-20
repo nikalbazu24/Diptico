@@ -204,11 +204,11 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
             lista = true,
             ayuda = "Hay dos caminos. NovaS EMULA la Switch 2: abre casi cualquier juego (.nup, .nsp, .xci), pero exige más a la consola. " +
                 "Banana Native NO emula: convierte unos pocos juegos (los de la lista de abajo) en apps nativas de Android, y por eso corren mucho más fluido. " +
-                "Origami elige solo: si el juego está en la lista de Banana y la tienes, usa Banana; si no, NovaS.",
+                "Díptico elige solo: si el juego está en la lista de Banana y la tienes, usa Banana; si no, NovaS.",
             consejos = listOf(
                 "1. Instala NovaS (A sobre su fila te lleva a su página).",
                 "2. Banana Native no tiene página pública ni tienda: se consigue de quien lo comparte, y no descarga juegos ni ports.",
-                "3. Tus juegos van en tu carpeta de Switch 2; tú pones los archivos (Origami no descarga juegos).",
+                "3. Tus juegos van en tu carpeta de Switch 2; tú pones los archivos (Díptico no descarga juegos).",
                 "4. En la pestaña «Ports nativos» están los ports de otras consolas: esos sí se instalan desde aquí.",
             ),
         )
@@ -233,7 +233,7 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
             ayuda = "Emulador de Switch 2 (y Switch 1), hecho sobre Eden. Abre juegos .nup, .nsp y .xci. Los .nup ya vienen descifrados: no piden llaves ni firmware.",
             consejos = listOf(
                 "Usa el driver Turnip que trae NovaS: el de fábrica cerraba algunos juegos.",
-                "Pon tus juegos de Switch 2 en una carpeta propia y elígela en Origami como carpeta de Switch 2.",
+                "Pon tus juegos de Switch 2 en una carpeta propia y elígela en Díptico como carpeta de Switch 2.",
                 "Es una beta: guarda seguido dentro del juego.",
             ),
         )
@@ -243,7 +243,7 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
                 else -> "Instalado · ports nativos de ${Nativos.JUEGOS_BANANA.size} juegos de Switch 2"
             }, "Ports de Switch 2", Nativos.BANANA, banana,
             accion = if (!banana) "Conseguir" else "Abrir Banana Native", lista = banana,
-            ayuda = "No emula: convierte cada juego en un programa nativo de Android, así corre mucho más fluido. Origami lo usa solo para los juegos que soporta, y los demás siguen con NovaS.",
+            ayuda = "No emula: convierte cada juego en un programa nativo de Android, así corre mucho más fluido. Díptico lo usa solo para los juegos que soporta, y los demás siguen con NovaS.",
             consejos = listOf(
                 "Dale «Acceso a todos los archivos» en Ajustes de Android › Apps › Banana Native.",
                 "El juego tiene que ser un archivo .nup (con el nombre en minúsculas: .nup).",
@@ -264,7 +264,7 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
         lista += entradaMotorNativo("alpine", "Alpine", Integraciones.ALPINE,
             "Motor nativo afinado para la AYN Thor",
             "El mismo motor nativo que Asterwake, afinado para la AYN Thor (Snapdragon 8 Gen 2) con su propio driver Turnip. " +
-                "Cada juego se prepara una vez y después se juega como una app. Origami lo usa para tus .nup si no tienes Asterwake.",
+                "Cada juego se prepara una vez y después se juega como una app. Díptico lo usa para tus .nup si no tienes Asterwake.",
             listOf(
                 "Nunca lo desinstales para actualizar: perderías tus partidas y el paquete preparado. Las versiones nuevas se instalan encima.",
                 "Deja activado «RAM saver» en los ajustes del juego y cierra otras apps antes de jugar.",
@@ -290,10 +290,10 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
             ayuda = "Un port es un juego clásico rehecho para correr directo en Android, sin emulador: se ve mejor (pantalla ancha, más cuadros) y va más fluido. " +
                 "Son proyectos de fans: la app es gratis, pero cada port te pide UNA VEZ el archivo de tu juego original (tu copia), porque no traen el juego dentro.",
             consejos = listOf(
-                "1. Elige un port y aprieta A: Origami baja su última versión de GitHub y Android te pide confirmar la instalación.",
+                "1. Elige un port y aprieta A: Díptico baja su última versión de GitHub y Android te pide confirmar la instalación.",
                 "2. Ábrelo una vez: te dice qué archivo pide (por ejemplo tu copia de Zelda Ocarina of Time) y lo prepara.",
                 "3. Listo: aparece solo en tu carpeta Ports, con su ficha y tu tiempo jugado.",
-                "Si Android pide permiso para instalar apps, dáselo a Origami (solo la primera vez).",
+                "Si Android pide permiso para instalar apps, dáselo a Díptico (solo la primera vez).",
             ),
         ), entradaPeanuts(e)) + Nativos.PORTS.map { p ->
             val si = Lanzador.instalado(ctx, p.paquete)
@@ -301,7 +301,7 @@ fun Diptico.entradasNativos(e: Estado): List<EntradaNativa> {
                 "port:${p.paquete}", p.nombre, "${p.original} · " + (if (si) "instalado · A: jugar" else "A: instalar"),
                 p.origen, p.paquete, si, accion = if (si) "Jugar" else "Instalar", lista = si,
                 ayuda = "Port nativo de ${p.original} (${p.origen}). No es un emulador: el juego corre como app de Android. " +
-                    "Necesita tu copia del juego original (la app te dice qué archivo pide la primera vez). Con A, Origami lo baja de GitHub y lo instala; después aparece solo en tu carpeta Ports.",
+                    "Necesita tu copia del juego original (la app te dice qué archivo pide la primera vez). Con A, Díptico lo baja de GitHub y lo instala; después aparece solo en tu carpeta Ports.",
                 consejos = listOf("Se baja de ${p.enlace.removePrefix("https://")}"),
             )
         }.sortedBy { !it.instalada } // Los instalados primero; el resto en el orden del catálogo (los más conocidos arriba).
@@ -334,7 +334,7 @@ private fun Diptico.entradaPeanuts(e: Estado): EntradaNativa {
         }, "Switch 1 nativo", Integraciones.PEANUTS, si,
         accion = if (si) "Abrir Peanuts Native" else "Instalar", lista = si,
         ayuda = "No emula: convierte juegos de Switch 1 (archivos .nup) en programas nativos de Android, como Banana Native con los de Switch 2. " +
-            "Origami abre tus .nup de Switch con Peanuts si la tienes; si al juego le falta prepararse, Peanuts abre su propia pantalla para hacerlo.",
+            "Díptico abre tus .nup de Switch con Peanuts si la tienes; si al juego le falta prepararse, Peanuts abre su propia pantalla para hacerlo.",
         consejos = listOf(
             "Dale «Acceso a todos los archivos»: Peanuts lo pide al abrirla la primera vez.",
             "El archivo tiene que terminar en «.nup» con minúsculas y estar en la memoria interna o la SD (no en Descargas ni la nube).",

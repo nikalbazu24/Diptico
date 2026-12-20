@@ -110,36 +110,13 @@ fun PantallaInferior(e: Estado, miDisplay: Int) {
         Box(Modifier.fillMaxSize().then(if (conLupa) Modifier else Modifier.difuminar(e))) {
             when {
                 s != null && s.displayId != miDisplay && !s.dosPantallas -> EnJuego(e)
-                else -> OrigamiAbajo(e, deFondo = true)
+                // Un solo diseño (Colección viva): Tu espacio, las carpetas o la colección de la consola elegida.
+                e.inicio == "widgets" -> EspacioAbajoCV(e)
+                e.enSistemas -> CarpetasAbajoCV(e)
+                else -> ColeccionAbajo(e)
             }
         }
-        // En Origami con dos pantallas, estas ventanas (con mucho texto) se abren en la de arriba: aquí quedan los atajos.
-        if (!(cl.nikalbazu.diptico.estado.origamiUI() && !e.unaPantalla && e.sesion == null && e.panel in PANELES_SOLO_ARRIBA)) Paneles(e, conAyuda = false)
-    }
-}
-
-/** Las ventanas que en Origami (dos pantallas) viven solo arriba, sobre una hoja de papel. */
-val PANELES_SOLO_ARRIBA = setOf(Panel.BUSCAR, Panel.APPS, Panel.PASO, Panel.CLAVE, Panel.CARPETAS, Panel.ESTADISTICAS, Panel.PORTS, Panel.ESTUDIO)
-
-/** Esa ventana dibujada en la pantalla de arriba: el Inicio de Origami desenfocado detrás y la hoja encima. */
-@Composable
-fun PanelArribaOrigami(e: Estado) {
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().blur(18.dp)) { OrigamiArriba(e, deFondo = true) }
-        // Las de escribir son hojas flotantes (el teclado queda abajo, en la pantalla de los pulgares).
-        if (e.panel == Panel.PASO) { PasoOrigami(e); return@Box }
-        if (e.panel == Panel.CLAVE) { PanelClave(e); return@Box }
-        HojaOrigami(true) {
-            when (e.panel) {
-                Panel.BUSCAR -> BuscarOrigami(e)
-                Panel.APPS -> AppsOrigami(e)
-                Panel.CARPETAS -> PanelCarpetas(e)
-                Panel.ESTADISTICAS -> PanelEstadisticas(e)
-                Panel.PORTS -> PanelPorts(e)
-                Panel.ESTUDIO -> PanelEstudio(e)
-                else -> Box(Modifier.fillMaxSize())
-            }
-        }
+        Paneles(e, conAyuda = false)
     }
 }
 
@@ -178,18 +155,20 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
         label = "panel",
         modifier = Modifier.fillMaxSize(),
     ) { panel ->
-        HojaOrigami(panel in HOJAS_ORIGAMI && cl.nikalbazu.diptico.estado.origamiUI()) {
         when (panel) {
-            // Los ajustes viven en Sistema (Origami): el menú de antes ya no se dibuja.
-            Panel.MENU -> Box(Modifier.fillMaxSize())
+            // Con dos pantallas, el menú va arriba (la pantalla grande) y aquí la ayuda con su vista previa.
+            // Con las pantallas cambiadas, el menú ocupa esta pantalla entera sobre su propio fondo (sin el inicio asomándose detrás).
+            Panel.MENU -> if (!conAyuda && !menuIntercambiado(e)) AyudaMenu(e)
+                else if (menuIntercambiado(e) && !conAyuda) Box(Modifier.fillMaxSize().background(LocalPaleta.current.fondo2)) { PanelMenu(e, conAyuda = false) }
+                else PanelMenu(e, conAyuda)
             Panel.RAPIDO -> VentanaJuego(e)
-            Panel.BUSCAR -> BuscarOrigami(e)
+            Panel.BUSCAR -> PanelBuscar(e)
+            Panel.CENTRO -> Box(Modifier.fillMaxSize())
             Panel.CARPETAS -> PanelCarpetas(e)
-            // En Origami con una pantalla, el teclado ya muestra el texto: la hoja solo se ve sin teclado.
-            Panel.PASO -> if (!e.conTeclado || LocalThorArriba.current) PasoOrigami(e)
+            Panel.PASO -> PanelPaso(e)
             Panel.CLAVE -> PanelClave(e)
             Panel.PORTS -> PanelPorts(e)
-            Panel.FICHA -> if (e.extra.editorJuego) EditorJuegoOrigami(e) else PanelFicha(e)
+            Panel.FICHA -> PanelFicha(e)
             Panel.ESTADISTICAS -> PanelEstadisticas(e)
             Panel.IMAGENES -> when {
                 !conAyuda && e.candidatoPara == "c_portada" && coleccionVivaActiva(e) -> PreviaIconoCarpetaCV(e)
@@ -197,6 +176,8 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
                 else -> PanelImagenes(e)
             }
             Panel.ENCUADRE -> PanelEncuadre(e)
+            // Con dos pantallas, el widget abierto se muestra arriba (donde están los widgets).
+            Panel.WIDGET -> if (!conAyuda && !e.intercambiar) Box(Modifier.fillMaxSize()) else PanelWidget(e)
             Panel.GALERIA -> if (!conAyuda && e.galeria == "cajas") VistaGaleria(e) else PanelGaleria(e, conPrevia = conAyuda)
             Panel.ESTUDIO -> PanelEstudio(e)
             Panel.EDITAR_CONSOLA -> when {
@@ -207,33 +188,12 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
                 }
                 else -> ConsolaVivaCV(e)
             }
-            Panel.APPS -> AppsOrigami(e)
-            else -> Box(Modifier.fillMaxSize())
-        }
+            Panel.APPS -> PanelApps(e)
+            Panel.ASISTENTE -> if (e.sesion == null) PanelAsistente(e) else Box(Modifier.fillMaxSize())
+            Panel.TRABAJOS, Panel.NINGUNO -> Box(Modifier.fillMaxSize())
         }
     }
     Aviso(e.aviso, Modifier.align(Alignment.BottomCenter), abajo = if (e.panel == Panel.NINGUNO) 70f else 16f)
-}
-
-/** Las ventanas que en Origami van sobre una hoja de papel (el resto ya son flotantes). */
-private val HOJAS_ORIGAMI = setOf(Panel.MENU, Panel.APPS, Panel.FICHA, Panel.PORTS, Panel.BUSCAR, Panel.CARPETAS, Panel.ESTADISTICAS,
-    Panel.IMAGENES, Panel.GALERIA, Panel.ESTUDIO, Panel.EDITAR_CONSOLA)
-
-/**
- * Origami: la ventana va sobre una hoja de papel centrada (91 % × 88 % de la pantalla) con su sombra, y el Inicio
- * desenfocado alrededor. Sin Origami, la ventana ocupa la pantalla como siempre.
- */
-@Composable
-internal fun HojaOrigami(activa: Boolean, contenido: @Composable () -> Unit) {
-    if (!activa) { contenido(); return }
-    val esc = LocalEscala.current
-    Box(Modifier.fillMaxSize().background(Color(0x59101113)), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.fillMaxWidth(0.91f).fillMaxHeight(0.88f)
-                .graphicsLayer { shadowElevation = 40f * esc.factor * density; shape = formaHoja(0.008f); clip = true }
-                .background(PaletaOrigamiPapel.fondo),
-        ) { contenido() }
-    }
 }
 
 /** Con cualquier ventana encima (opciones, galerías, ficha, búsqueda, textos…), lo de atrás se difumina. */
@@ -281,11 +241,6 @@ private fun EnJuego(e: Estado) {
     // Lupa: el juego está arriba y aquí se ve ampliada una parte de esa pantalla.
     if (e.lupaActiva && e.datos[s.clave]?.lupa == true && s.displayId == android.view.Display.DEFAULT_DISPLAY && !s.dosPantallas) {
         cl.nikalbazu.diptico.lupa.PanelLupa(e, s.clave)
-        return
-    }
-    // Origami: la pantalla «En partida» con su propio diseño (logo que se ajusta, hojas, DIPPO y rápidas en reposo).
-    if (cl.nikalbazu.diptico.BuildConfig.ORIGAMI || OrigamiPrueba.activo) {
-        EnJuegoOrigami(e)
         return
     }
     val juego = e.juegos.firstOrNull { it.clave == s.clave }
@@ -488,7 +443,7 @@ private fun MasHerramientas(e: Estado, s: cl.nikalbazu.diptico.estado.Sesion, mo
         }
         Spacer(Modifier.weight(1f))
         // Por si la consola no se dio cuenta (por ejemplo, abriste otra app encima del juego).
-        Detalle("¿Ya no estás jugando? Origami lo nota solo al volver al inicio en esa pantalla.", 11.5f, color = Color(0xFF8E89A8), lineas = 2)
+        Detalle("¿Ya no estás jugando? Díptico lo nota solo al volver al inicio en esa pantalla.", 11.5f, color = Color(0xFF8E89A8), lineas = 2)
         Box(Modifier.clip(RoundedCornerShape(50)).border(esc.d(1), Color.White.copy(alpha = 0.2f), RoundedCornerShape(50))
             .clickable { cerrar(); Diptico.cerrarSesion(preguntar = true) }.padding(horizontal = esc.d(12), vertical = esc.d(6))) {
             Texto("Marcar como terminada", 12f, color = Color(0xFFB9B5D6))
@@ -615,6 +570,27 @@ private fun CampoTexto(valor: String, ejemplo: String, alListo: () -> Unit, nume
     )
 }
 
+@Composable
+private fun PanelPaso(e: Estado) {
+    val p = LocalPaleta.current
+    val esc = LocalEscala.current
+    Velo {
+        Column(
+            Modifier.width(esc.d(anchoPanel(520f))).clip(RoundedCornerShape(esc.d(24))).background(p.superficie).sinCerrar()
+                .padding(esc.d(18)),
+            verticalArrangement = Arrangement.spacedBy(esc.d(10)),
+        ) {
+            Texto(if (e.pregunta) "¿Dónde quedaste?" else "Tu próximo paso", 21f)
+            Detalle(e.seleccionado?.titulo ?: "", 13.5f, lineas = 1)
+            CampoTexto(e.borrador, "Ej: me falta la llave del jefe del templo", { Diptico.guardarPaso() }, alto = 76f)
+            Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
+                BotonGrande("B · Cancelar", p.fondo2, p.tinta, Modifier.weight(1f)) { Diptico.cerrarPanel() }
+                BotonGrande("Guardar", Uva, Color.White, Modifier.weight(1.4f)) { Diptico.guardarPaso() }
+            }
+        }
+    }
+}
+
 /** Marcar qué apps instaladas son ports: aparecen en su propio estante. */
 @Composable
 private fun PanelPorts(e: Estado) {
@@ -705,7 +681,7 @@ private fun PanelPorts(e: Estado) {
                             Detalle(nombrePort, 13f, lineas = 1)
                         }
                     }
-                    Detalle("Si no tienes carpeta de esa consola, Origami la crea en el almacenamiento interno con su propio identificador.", 12.5f, lineas = 2)
+                    Detalle("Si no tienes carpeta de esa consola, Díptico la crea en el almacenamiento interno con su propio identificador.", 12.5f, lineas = 2)
                     Spacer(Modifier.height(esc.d(8)))
                     LazyColumn(state = listaConsolas, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(6))) {
                         itemsIndexed(opciones, key = { _, o -> o.id }) { i, o ->
@@ -759,19 +735,19 @@ internal fun PanelClave(e: Estado) {
                 "pc_steam" -> listOf(Icono.BUSCAR, "Agregar un juego de Steam", "Escribe su nombre como aparece en Steam. Lo abrirá GameNative o GameHub Lite.", "Ej: Hollow Knight")
                 "reporte_fallas" -> listOf(Icono.INFO, "Reportar un problema", "Cuéntanos qué pasó. El reporte incluye la versión, el modelo y el diagnóstico técnico. Se comparte al confirmar.", "Ej: la pantalla inferior se quedó en negro")
                 "bisa_paso" -> listOf(Icono.LAPIZ, "Mi próximo paso", "DIPPO lo recuerda para este juego.", "Ej: volver al puente")
-                "asistente" -> listOf(Icono.ASISTENTE, "Pregúntale al asistente", "Lo que quieras: qué jugar, cómo pasar una parte, trucos, o que cambie algo de Origami.", "Ej: ¿qué juego corto me recomiendas?")
+                "asistente" -> listOf(Icono.ASISTENTE, "Pregúntale al asistente", "Lo que quieras: qué jugar, cómo pasar una parte, trucos, o que cambie algo de Díptico.", "Ej: ¿qué juego corto me recomiendas?")
                 "tema_enlace" -> listOf(Icono.WEB, "Importar un tema por enlace", "Pega el enlace HTTPS al JSON que quieras instalar.", "https://…/temas.json")
-                "titulo" -> listOf(Icono.TITULO, "Título del juego", "Así se verá el nombre en todo Origami.", "Escribe el título")
+                "titulo" -> listOf(Icono.TITULO, "Título del juego", "Así se verá el nombre en todo Díptico.", "Escribe el título")
                 "buscar_juego" -> listOf(Icono.BUSCAR, "Buscar un juego", "Escribe parte del nombre; también puedes dictarlo con la tecla Voz.", "Ej: zelda")
                 "coleccion_nueva" -> listOf(Icono.CARPETA, "Nombre de la colección", "Por ejemplo \"Para jugar con mi hijo\" o \"RPG pendientes\". Aparecerá como widget en tu inicio.", "Ej: RPG pendientes")
-                "consola_nombre" -> listOf(Icono.TEXTO, "Nombre de la consola", "Así se verá en las pestañas y en todo Origami.", "Ej: Mi Super Nintendo")
+                "consola_nombre" -> listOf(Icono.TEXTO, "Nombre de la consola", "Así se verá en las pestañas y en todo Díptico.", "Ej: Mi Super Nintendo")
                 "ras_igdbId", "ras_igdbSecreto" -> listOf(Icono.CLAVE, Diptico.tituloRaspador(e.textoPara)!!, "Gratis: entra a dev.twitch.tv › Your Console › Register Your Application (categoría «Application Integration», URL http://localhost). Copia el Client ID y toca New Secret para el secreto.", "Pégalo aquí")
                 "ras_ssUsuario", "ras_ssClave" -> listOf(Icono.CLAVE, Diptico.tituloRaspador(e.textoPara)!!, "Tu cuenta gratis de screenscraper.fr. Con cuenta hay más búsquedas por día y más rápidas.", if (e.textoPara == "ras_ssUsuario") "Ej: Nikalbazu" else "Tu contraseña")
-                "ras_ssDevId", "ras_ssDevClave" -> listOf(Icono.CLAVE, Diptico.tituloRaspador(e.textoPara)!!, "ScreenScraper pide credenciales de desarrollador para apps como Origami. Se piden gratis en su foro, sección «API». Te llegan un devid y un devpassword.", "Pégalo aquí")
+                "ras_ssDevId", "ras_ssDevClave" -> listOf(Icono.CLAVE, Diptico.tituloRaspador(e.textoPara)!!, "ScreenScraper pide credenciales de desarrollador para apps como Díptico. Se piden gratis en su foro, sección «API». Te llegan un devid y un devpassword.", "Pégalo aquí")
                 "ras_rawg" -> listOf(Icono.CLAVE, "Clave de RAWG", "Gratis: crea una cuenta en rawg.io, entra a rawg.io/apidocs, toca «Get API Key» y copia la clave.", "Pega tu clave")
                 "ras_tgdb" -> listOf(Icono.CLAVE, "Clave de TheGamesDB", "Gratis: se pide en el foro de thegamesdb.net (sección «API Key Requests»). Te llega una clave pública.", "Pega tu clave")
-                "discord_app" -> listOf(Icono.MUNDO, "Application ID de Discord", "Solo si usas tu propia app de Discord: el número largo de «General Information» en discord.com/developers. Origami ya trae el suyo.", "Ej: 1569677228269117580")
-                "discord_secreto" -> listOf(Icono.CLAVE, "Clave secreta de Discord", "En discord.com/developers › tu app Origami › OAuth2 › Client Secret: toca Reset Secret, cópiala y pégala aquí. Solo se guarda en tu consola.", "Pega el Client Secret")
+                "discord_app" -> listOf(Icono.MUNDO, "Application ID de Discord", "Solo si usas tu propia app de Discord: el número largo de «General Information» en discord.com/developers. Díptico ya trae el suyo.", "Ej: 1569677228269117580")
+                "discord_secreto" -> listOf(Icono.CLAVE, "Clave secreta de Discord", "En discord.com/developers › tu app Díptico › OAuth2 › Client Secret: toca Reset Secret, cópiala y pégala aquí. Solo se guarda en tu consola.", "Pega el Client Secret")
                 "discord_webhook" -> listOf(Icono.MUNDO, "Canal de Discord", "En tu servidor: Editar canal › Integraciones › Webhooks › Nuevo webhook › Copiar URL, y pégala aquí.", "https://discord.com/api/webhooks/…")
                 "notas" -> listOf(Icono.LAPIZ, "Mis trucos y notas", "Claves, trucos, coleccionables, lo que quieras recordar de este juego.", "Ej: el código del cofre es 4-2-1")
                 else -> listOf(Icono.CLAVE, "Clave de SteamGridDB", "Es gratis: entra a steamgriddb.com, inicia sesión, ve a Preferencias › API y copia tu clave aquí.", "Pega tu clave")

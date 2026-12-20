@@ -7,7 +7,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.AnimatedVisibility
@@ -47,19 +46,9 @@ fun pantallaActual(): Int {
 fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("Raiz ${rol}") }
     val cv = coleccionVivaActiva(e)
-    // ORIGAMI (app experimental): su foco y pestañas viven aparte del Estado; se observan aquí para redibujar al cambiar.
-    val ov by cl.nikalbazu.diptico.estado.Origami.vista.collectAsState()
-    val origami = origamiActivo(e, ov)
     androidx.compose.runtime.SideEffect { if (Estilo.decorEnFondo != cv) Estilo.decorEnFondo = cv }
-    // El menú de ajustes de antes ya no existe: si algo lo pide (por ejemplo al buscar un ajuste), se abre Sistema.
-    if (rol != Rol.INFERIOR) androidx.compose.runtime.LaunchedEffect(e.panel == Panel.MENU, e.seccion) {
-        if (e.panel == Panel.MENU) cl.nikalbazu.diptico.estado.OrigamiSec.abrirEnSistema(e.seccion)
-    }
-    // Origami dibuja su propia hora y batería: la barra de sistema de antes no se usa.
-    val barra = false
+    val barra = e.configurado && rol != Rol.INFERIOR && !coleccionVivaActiva(e) && !nuevoDisenoDosPantallas(e) && !(rol == Rol.UNICA && disenoUnicoNuevo(e))
     val esc = LocalEscala.current
-    // Thor con Origami: la pantalla de abajo es la compañera (lo elegido, atajos, teclado), sin ventanas propias.
-    val compania = rol == Rol.INFERIOR && origami && !e.unaPantalla && e.sesion == null && e.configurado
     CompositionLocalProvider(
         LocalPantallaId provides miPantalla,
         LocalBarraSistema provides barra,
@@ -75,11 +64,25 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
             duracion = when (e.extra.velocidadAnim) { "lenta" -> 1.45f; "rapida" -> 0.65f; else -> 1f },
         ),
     ) {
+        // El centro de control vive siempre en la pantalla de arriba (la principal), aunque se intercambien.
+        val arribaFisica = miPantalla == android.view.Display.DEFAULT_DISPLAY &&
+            (rol == Rol.UNICA || rol == (if (cl.nikalbazu.diptico.estado.Diptico.intercambioEfectivo(e)) Rol.INFERIOR else Rol.SUPERIOR))
+        val centroAqui = e.panel == Panel.CENTRO && arribaFisica
+        val tienda = e.panel == Panel.GALERIA && e.galeria == "tienda_temas"
         // Desenfoque detrás de lo que se abre encima: el centro de control, la bienvenida, el reloj grande o la continuación.
-        val encima = e.extra.perfilEn == miPantalla || editorAqui(e, rol, miPantalla) || e.extra.anioEn == miPantalla || nativosAqui(e, rol) || e.extra.amigosEn == miPantalla || e.extra.discordLogin != null || e.dialogo != null || e.donde != null || e.quedaste || e.marcandoMapa != null || e.relojGrande || (e.continuacion > 0L && e.sesion?.let { miPantalla != it.displayId } == true)
+        val encima = centroAqui || e.extra.perfilEn == miPantalla || editorAqui(e, rol, miPantalla) || e.extra.anioEn == miPantalla || nativosAqui(e, rol) || e.extra.amigosEn == miPantalla || e.extra.discordLogin != null || e.dialogo != null || e.donde != null || e.quedaste || e.marcandoMapa != null || (e.novedades >= 0 && !e.intro && !e.recorrido) || (e.bienvenida > 0L && !e.intro) || e.relojGrande || (e.continuacion > 0L && e.sesion?.let { miPantalla != it.displayId } == true)
         val desenfoque by animateDpAsState(if (encima && Estilo.efectosCompletos) 18.dp else 0.dp, tween(300), label = "desenfoque")
-        if (compania) CompaneraOrigami(e, miPantalla) else Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize()) {
+        // Deslizar hacia abajo desde el borde de arriba: por la izquierda, notificaciones; por la derecha, ajustes rápidos.
+        val libre by androidx.compose.runtime.rememberUpdatedState(e.configurado && e.panel == Panel.NINGUNO && e.dialogo == null && !e.intro)
+        Box(Modifier.fillMaxSize().cortinaDesdeArriba { libre }) {
+            Box(Modifier.fillMaxSize().padding(top = esc.d(if (barra && barraOcupaEspacio(e, miPantalla == android.view.Display.DEFAULT_DISPLAY)) ALTO_BARRA_SISTEMA else 0f))) {
+                if (Estilo.tema.forma == "cristal" && Estilo.efectosCompletos && e.sesion == null &&
+                    (e.panel in setOf(Panel.MENU, Panel.APPS, Panel.GALERIA, Panel.ESTUDIO) || (rol == Rol.INFERIOR && e.inicio != "widgets"))) {
+                    e.seleccionado?.takeIf { (it.arte ?: it.portada)?.scheme?.let { s -> s != "app" } == true }?.let { juego ->
+                        ArteJuego(juego, preferirArte = true, maxLado = 320,
+                            modifier = Modifier.fillMaxSize().blur(24.dp).graphicsLayer { alpha = 0.24f })
+                    }
+                }
                 Box(Modifier.fillMaxSize().desenfoqueAnimado { desenfoque }) {
                     // Con algo abierto encima, lo de atrás queda quieto: así el desenfoque no se recalcula en cada cuadro.
                     val moverAtras = LocalMovimiento.current && !encima
@@ -88,15 +91,13 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                     // fundido corto y parejo para todas, que respeta Ajustes › Animaciones (antes aparecía de golpe).
                     val vista = when {
                         !e.configurado -> "config"
-                        rol == Rol.UNICA && origami && e.panel == Panel.NINGUNO -> "inicio"
+                        tienda && (arribaFisica || rol == Rol.UNICA) -> "tienda"
+                        tienda -> "tiendaControles"
+                        rol == Rol.UNICA && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && !e.editandoWidgets -> "inicio"
                         rol == Rol.UNICA -> "unica"
-                        rol == Rol.SUPERIOR && origami && e.panel == Panel.NINGUNO && e.fichaFijada == null -> "inicio"
-                        // ORIGAMI: las ventanas con mucho texto se abren en la pantalla de arriba.
-                        rol == Rol.SUPERIOR && origami && !e.unaPantalla && e.sesion == null && e.panel in PANELES_SOLO_ARRIBA -> "origamiArribaVentana"
+                        rol == Rol.SUPERIOR && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && e.fichaFijada == null && !e.editandoWidgets -> "inicio"
                         rol == Rol.SUPERIOR && e.fichaFijada != null && e.panel == Panel.NINGUNO && e.sesion == null -> "ficha"
                         rol == Rol.SUPERIOR -> "superior"
-                        // ORIGAMI: la pantalla de abajo (CONTROL) mientras no haya nada abierto encima.
-                        rol == Rol.INFERIOR && origami && e.panel == Panel.NINGUNO -> "origamiAbajo"
                         else -> "inferior"
                     }
                     val entra = duracionMovimiento(Transiciones.VISTA_MS)
@@ -107,20 +108,27 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                     ) { v ->
                     when (v) {
                         "config" -> ConfigPantalla(e, rol)
-                        "inicio" -> if (rol == Rol.UNICA) OrigamiUnica(e) else OrigamiArriba(e)
+                        "tienda" -> PanelGaleria(e, conPrevia = rol == Rol.UNICA)
+                        "tiendaControles" -> ControlesTiendaTemas(e)
+                        // Colección viva: la portada y los widgets son dos páginas que se deslizan con el dedo.
+                        "inicio" -> if (rol == Rol.UNICA) InicioDeslizable(
+                            e, portada = { if (e.enSistemas) CarpetasUnicaCV(e) else ColeccionUnica(e) }, widgets = { PantallaInicio(e) },
+                        ) else InicioDeslizable(
+                            e, portada = { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }, widgets = { PantallaInicio(e) },
+                        )
                         "unica" -> PantallaUnica(e)
                         "ficha" -> PantallaSuperior(e.copy(juegoSel = e.fichaFijada, consolaSel = "todo"))
                         "superior" -> PantallaSuperior(e)
-                        "origamiAbajo" -> OrigamiAbajo(e)
-                        "origamiArribaVentana" -> PanelArribaOrigami(e)
                         else -> PantallaInferior(e, miPantalla)
                     }
                     }
                     }
                 }
+                AnimatedVisibility(visible = centroAqui, enter = fadeIn(tween(160)), exit = fadeOut(tween(200))) { PanelCentro(e) }
                 // Mientras juegas: DIPPO se abre en la pantalla libre (la que no tiene el juego).
                 val s = e.sesion
                 val companeraLibre = s != null && !e.unaPantalla && !s.dosPantallas && miPantalla != s.displayId
+                if (companeraLibre && e.panel == Panel.ASISTENTE) PanelAsistente(e)
                 if (companeraLibre && rol == Rol.SUPERIOR && e.panel == Panel.CLAVE &&
                     e.textoPara in setOf("asistente", "bisa_paso")) PanelClave(e)
                 AnimatedVisibility(
@@ -130,15 +138,17 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 ) { RelojGrande(e) }
                 // Teclado de Díptico: en la pantalla contraria a la del texto.
                 AnimatedVisibility(
-                    visible = e.conTeclado && !LocalThorArriba.current && if (s != null && e.textoPara in setOf("asistente", "bisa_paso") && e.panel == Panel.CLAVE)
-                        companeraLibre
-                    // Origami con dos pantallas: el texto se lee arriba y el teclado va abajo, donde están los pulgares.
-                    else if (origami && !e.unaPantalla && s == null) rol == Rol.INFERIOR
-                    else (rol == Rol.SUPERIOR || rol == Rol.UNICA),
+                    visible = e.conTeclado && if (s != null && e.textoPara in setOf("asistente", "bisa_paso") && e.panel == Panel.CLAVE)
+                        companeraLibre else (rol == Rol.SUPERIOR || rol == Rol.UNICA),
                     enter = fadeIn(tween(200)) + androidx.compose.animation.slideInVertically(tween(300)) { it / 3 },
                     exit = fadeOut(tween(160)),
                 ) { TecladoDiptico(e) }
                 if (e.protector && !(rol == Rol.INFERIOR && e.unaPantalla)) Protector(e, rol)
+                // Bienvenida al encender (y el recordatorio si estabas jugando), encima de todo menos la animación de entrada.
+                AnimatedVisibility(
+                    visible = e.bienvenida > 0L && !e.intro && !(rol == Rol.INFERIOR && e.unaPantalla),
+                    enter = fadeIn(tween(380)), exit = fadeOut(tween(420)),
+                ) { Bienvenida(e, rol) }
                 // ¿En qué pantalla lo abro?: la ventana va donde está el estante (abajo); arriba, un marco si se abrirá ahí.
                 if (e.donde != null) {
                     val fisicaArriba = miPantalla == android.view.Display.DEFAULT_DISPLAY
@@ -155,13 +165,17 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                     enter = fadeIn(tween(300)) + scaleIn(tween(360), initialScale = 0.94f), exit = fadeOut(tween(400)),
                 ) { Continuacion(e) }
                 // Ventana de pregunta (reporte de fallas, desinstalar…): en la pantalla del estante, encima de todo.
-                // Origami con dos pantallas: las preguntas (texto) van en la de arriba.
-                val dondeDialogo = if (origami && !e.unaPantalla && e.sesion == null) rol == Rol.SUPERIOR else delEstante
-                if (dondeDialogo && e.dialogo != null) VentanaDialogo(e)
+                if ((if (tienda) !arribaFisica || rol == Rol.UNICA else delEstante) && e.dialogo != null) VentanaDialogo(e)
+                // En modo una pantalla, la de abajo no muestra la animación.
+                val sinIntro = rol == Rol.INFERIOR && rolIntro == Rol.INFERIOR && e.unaPantalla
+                if (e.intro && !sinIntro) Intro(rolIntro)
             }
+            if (barra && !(e.relojGrande && rol != Rol.INFERIOR)) BarraSistema(e, Modifier.align(Alignment.TopCenter),
+                estilo = if (miPantalla == android.view.Display.DEFAULT_DISPLAY) e.extra.estiloBarraArriba else e.extra.estiloBarraAbajo)
             // Abriendo un juego: la pantalla de carga tapa todo (también la barra) en las dos pantallas.
             if (e.extra.carga != null && !(rol == Rol.INFERIOR && e.unaPantalla)) PantallaCarga(e, miPantalla, rol == Rol.UNICA)
             // La ventana de amigos de Discord, desde el costado de la pantalla donde se abrió.
+            BurbujaDippoCapa(miPantalla, oculta = e.panel != Panel.NINGUNO || encima || ventanaEncima(e) || e.extra.carga != null || e.carpetaEnVentana, tapado = e.carpetaEnVentana)
             PanelAmigos(e, miPantalla)
             // Tu perfil: una tarjeta que crece desde tu foto, sobre el fondo difuminado.
             PanelPerfil(e, miPantalla, rol)
@@ -169,6 +183,11 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
             EditorPerfilPantalla(e, rol, miPantalla)
             // Tu año: el resumen de lo que jugaste, encima del perfil.
             PanelTuAno(e, miPantalla)
+            // Tour de novedades y recorrido de DIPPO: siempre por encima de Perfil / Tu año para que nada tape el paso 16.
+            AnimatedVisibility(
+                visible = e.novedades >= 0 && !e.intro,
+                enter = fadeIn(tween(300)) + scaleIn(tween(360), initialScale = 0.95f), exit = fadeOut(tween(260)),
+            ) { if (e.recorrido) RecorridoDippo(e, rol) else if (rol == Rol.INFERIOR) NovedadesCompania(e) else TourNovedades(e) }
             // Centro de Switch 2 y ports nativos: abajo la lista, arriba el detalle.
             CentroNativos(e, rol)
             // La caja 3D de un juego: dónde se busca y cómo crearla con DIPPO.
@@ -182,6 +201,42 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
         }
     }
 }
+
+/**
+ * Gestos de los bordes (sin quitarle los toques a lo de abajo): hacia abajo desde el borde de arriba, por la
+ * izquierda las notificaciones y por la derecha los ajustes rápidos; hacia arriba desde el borde de abajo, la
+ * barra flotante del inicio.
+ */
+private fun Modifier.cortinaDesdeArriba(puede: () -> Boolean): Modifier = this.then(
+    Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            val inicio = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (!puede()) return@awaitEachGesture
+            val borde = 44.dp.toPx()
+            val arriba = inicio.position.y <= borde
+            // Desde el borde de abajo, hacia arriba: vuelve la barra flotante del inicio.
+            val abajo = inicio.position.y >= size.height - borde
+            if (!arriba && !abajo) return@awaitEachGesture
+            val izquierda = inicio.position.x < size.width / 2f
+            while (true) {
+                val ev = awaitPointerEvent(PointerEventPass.Initial)
+                val c = ev.changes.firstOrNull { it.id == inicio.id } ?: break
+                if (!c.pressed) break
+                val dy = c.position.y - inicio.position.y
+                if (arriba && dy > 56.dp.toPx()) {
+                    c.consume()
+                    cl.nikalbazu.diptico.estado.Diptico.abrirCentro(if (izquierda) "avisos" else "ajustes")
+                    break
+                }
+                if (abajo && dy < -56.dp.toPx()) {
+                    c.consume()
+                    cl.nikalbazu.diptico.estado.Diptico.mostrarBarra()
+                    break
+                }
+            }
+        }
+    },
+)
 
 /**
  * La animación al despertar: una cortina oscura que se abre en círculo desde el centro con un brillo suave, como una

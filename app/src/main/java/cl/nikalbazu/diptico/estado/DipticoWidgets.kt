@@ -280,7 +280,7 @@ fun Diptico.opcionesWidget(e: Estado = estado.value): List<Opcion> {
         )
         "musica" -> buildList {
             val m = cl.nikalbazu.diptico.audio.Medios.sonando.value
-            if (!cl.nikalbazu.diptico.audio.Medios.tienePermiso(app)) add(Opcion("Dar permiso para ver la música", icono = Icono.CLAVE, ayuda = "Android pide permiso para que Origami vea y controle lo que suena.") { cl.nikalbazu.diptico.audio.Medios.pedirPermiso(app) })
+            if (!cl.nikalbazu.diptico.audio.Medios.tienePermiso(app)) add(Opcion("Dar permiso para ver la música", icono = Icono.CLAVE, ayuda = "Android pide permiso para que Díptico vea y controle lo que suena.") { cl.nikalbazu.diptico.audio.Medios.pedirPermiso(app) })
             if (m != null) {
                 add(Opcion(if (m.reproduciendo) "Pausar" else "Reproducir", m.titulo, Icono.JUGAR) { cl.nikalbazu.diptico.audio.Medios.alternar() })
                 add(Opcion("Siguiente canción", icono = Icono.CONTINUAR) { cl.nikalbazu.diptico.audio.Medios.siguiente() })
@@ -288,11 +288,11 @@ fun Diptico.opcionesWidget(e: Estado = estado.value): List<Opcion> {
                 add(Opcion("Abrir ${m.app}", icono = Icono.APPS) { cerrarPanel(); abrirPaquete(m.paquete) })
             }
             appsMusica().filter { it.paquete != m?.paquete }.forEach { a -> add(Opcion("Abrir ${a.nombre}", icono = Icono.MUSICA, paquete = a.paquete) { cerrarPanel(); abrirPaquete(a.paquete) }) }
-            add(Opcion("Música de Origami", if (e.musica) "Sí" else "No", Icono.MUSICA, "La música propia de cada tema.") { fijarMusica(!estado.value.musica) })
-            add(Opcion("Elegir canción de Origami", icono = Icono.MUSICA, ayuda = "Elige qué canción de fondo suena en Origami.") { abrirGaleria("musica") })
+            add(Opcion("Música de Díptico", if (e.musica) "Sí" else "No", Icono.MUSICA, "La música propia de cada tema.") { fijarMusica(!estado.value.musica) })
+            add(Opcion("Elegir canción de Díptico", icono = Icono.MUSICA, ayuda = "Elige qué canción de fondo suena en Díptico.") { abrirGaleria("musica") })
         }
         "recientes" -> juegosComo(e.datos.entries.filter { it.value.ultimo > 0 }.sortedByDescending { it.value.ultimo }.mapNotNull { (k, _) -> e.juegosPorClave[k] }.take(12))
-            .ifEmpty { listOf(Opcion("Todavía no juegas nada con Origami", icono = Icono.INFO, apagada = true) {}) }
+            .ifEmpty { listOf(Opcion("Todavía no juegas nada con Díptico", icono = Icono.INFO, apagada = true) {}) }
         "favoritos" -> juegosComo(e.juegos.filter { e.datos[it.clave]?.favorito == true })
             .ifEmpty { listOf(Opcion("Marca favoritos con Y sobre un juego", icono = Icono.CORAZON, apagada = true) {}) }
         "sugerencia" -> juegosComo(e.sugeridas.mapNotNull { k -> e.juegosPorClave[k] }) + listOf(
@@ -302,7 +302,7 @@ fun Diptico.opcionesWidget(e: Estado = estado.value): List<Opcion> {
         "fiesta" -> buildList {
             e.fiesta?.let { f -> add(Opcion("Hoy: ${f.nombre}", f.donde, Icono.MUNDO, f.tema.mensaje) {}) }
             Temas.proximas(6).forEach { (f, d) -> add(Opcion(f.nombre, "${d.dayOfMonth}/${d.monthValue}", Icono.MUNDO, f.donde) { avisar("${f.nombre}: ${f.donde}") }) }
-            add(Opcion("Temas de fiestas", if (e.temaFestivo) "Sí" else "No", Icono.TEMA, "Origami se viste solo para cada celebración.") {
+            add(Opcion("Temas de fiestas", if (e.temaFestivo) "Sí" else "No", Icono.TEMA, "Díptico se viste solo para cada celebración.") {
                 val v = !estado.value.temaFestivo
                 almacen.guardarBool("temaFestivo2", v)
                 actualizar { it.copy(temaFestivo = v) }
@@ -317,7 +317,7 @@ fun Diptico.opcionesWidget(e: Estado = estado.value): List<Opcion> {
                 Opcion("Temperatura", if (b.temperatura > 0f) Termica.texto(b.temperatura) else "—", Icono.INFO, if (b.temperatura >= 42f) "Está tibia: una pausa le viene bien." else "") {},
                 Opcion("Voltaje", if (b.voltaje > 0) "${"%.2f".format(b.voltaje / 1000f)} V" else "—", Icono.INFO) {},
                 Opcion("Salud", b.salud, Icono.CORAZON) {},
-                Opcion("Modo de efectos", nombreFluidez(e.fluidez), Icono.CHISPA, "En ahorro Origami apaga difuminados y decoraciones para gastar menos.") {
+                Opcion("Modo de efectos", nombreFluidez(e.fluidez), Icono.CHISPA, "En ahorro Díptico apaga difuminados y decoraciones para gastar menos.") {
                     val l = listOf("auto", "alta", "equilibrada", "ahorro")
                     val v = l[(l.indexOf(estado.value.fluidez) + 1).mod(l.size)]
                     almacen.guardarTexto("fluidez", v)
@@ -347,14 +347,14 @@ fun Diptico.opcionesWidget(e: Estado = estado.value): List<Opcion> {
             .ifEmpty { listOf(Opcion("Todo tranquilo: no hay notificaciones", icono = Icono.CHECK, apagada = true) {}) }
         "asistente" -> buildList {
             val j = e.seleccionado
-            add(Opcion("Conversar con DIPPO", icono = Icono.BISA, ayuda = "Pregúntale lo que quieras: trucos, qué jugar, o cambiar Origami.") { abrirAsistente() })
+            add(Opcion("Conversar con DIPPO", icono = Icono.BISA, ayuda = "Pregúntale lo que quieras: trucos, qué jugar, o cambiar Díptico.") { abrirAsistente() })
             if (j != null) {
                 add(Opcion("Un truco para ${j.titulo}", icono = Icono.CHISPA, ayuda = "Le pregunta a DIPPO por un truco para este juego.") { abrirAsistente(); preguntar("Dame un buen truco o consejo para ${j.titulo}.") })
                 add(Opcion("¿De qué trata ${j.titulo}?", icono = Icono.TUTORIAL, ayuda = "DIPPO te cuenta de qué trata este juego, sin spoilers.") { abrirAsistente(); preguntar("Cuéntame en pocas líneas de qué trata ${j.titulo} y por qué vale la pena.") })
                 e.datos[j.clave]?.paso?.takeIf { it.isNotBlank() }?.let { paso -> add(Opcion("Ayúdame a seguir donde quedé", paso.take(30), Icono.LAPIZ, ayuda = "DIPPO te ayuda con lo que anotaste como tu próximo paso.") { abrirAsistente(); preguntar("En ${j.titulo} anoté esto: \"$paso\". ¿Qué me conviene hacer ahora?") }) }
             }
             add(Opcion("¿Qué juego hoy?", icono = Icono.DADO, ayuda = "DIPPO te recomienda qué jugar hoy.") { abrirAsistente(); preguntar("¿Qué juego de mi colección me recomiendas para hoy? Dame 3 opciones y por qué.") })
-            add(Opcion("Cámbiame el tema", icono = Icono.TEMA, ayuda = "DIPPO te cambia el tema de Origami.") { abrirAsistente(); preguntar("Cámbiame el tema de Origami por uno que me sorprenda.") })
+            add(Opcion("Cámbiame el tema", icono = Icono.TEMA, ayuda = "DIPPO te cambia el tema de Díptico.") { abrirAsistente(); preguntar("Cámbiame el tema de Díptico por uno que me sorprenda.") })
             add(Opcion("Ayuda mientras juego", icono = Icono.BISA, ayuda = "DIPPO mira tu partida y te ayuda (con el botón de DIPPO en el juego).") { prepararAyuda() })
         }
         else -> if (w.tipo.startsWith("coleccion-")) {

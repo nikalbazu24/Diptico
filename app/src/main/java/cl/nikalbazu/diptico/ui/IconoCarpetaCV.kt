@@ -88,7 +88,7 @@ internal fun IconoCarpetaCV(e: Estado, lista: List<ImagenWeb>) {
                                 Row(Modifier.size(esc.d(104), esc.d(66)).clip(RoundedCornerShape(esc.d(12))).background(col.vidrioFuerte)) {
                                     Box(Modifier.fillMaxHeight().aspectRatio(1f)) { Muestra(img, 66f, 12f, c?.color ?: col.acento) }
                                 }
-                                TB(cl.nikalbazu.diptico.estado.Idioma.nombreApp, 16f, color = col.sub)
+                                TB("Díptico", 16f, color = col.sub)
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(esc.d(32), esc.d(86))) { Muestra(img, 32f, 5f, c?.color ?: col.acento, recortar = true) }; TB("Repisa", 16f, color = col.sub) }
                         }
@@ -163,7 +163,7 @@ internal fun PreviaIconoCarpetaCV(e: Estado) {
                     Row(Modifier.size(esc.d(148), esc.d(92)).clip(RoundedCornerShape(esc.d(18))).background(col.vidrioFuerte)) {
                         Box(Modifier.fillMaxHeight().aspectRatio(1f)) { Muestra(img, 92f, 16f, c?.color ?: col.acento) }
                     }
-                    TB(cl.nikalbazu.diptico.estado.Idioma.nombreApp, 18f, color = col.sub)
+                    TB("Díptico", 18f, color = col.sub)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
                     Box(Modifier.size(esc.d(44), esc.d(118))) { Muestra(img, 44f, 8f, c?.color ?: col.acento, recortar = true) }

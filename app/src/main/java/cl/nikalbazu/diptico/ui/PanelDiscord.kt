@@ -78,7 +78,7 @@ fun PanelDiscord(e: Estado) {
                                 Column(verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
                                     Texto("1. Escanea el código con la cámara de tu teléfono.", 14f, color = Color.White)
                                     Texto("2. Inicia sesión en Discord si te lo pide y toca «Autorizar».", 14f, color = Color.White)
-                                    Texto("3. Listo: Origami se conecta solo.", 14f, color = Color.White)
+                                    Texto("3. Listo: Díptico se conecta solo.", 14f, color = Color.White)
                                     Texto("¿Sin cámara? Entra a discord.com/activate y escribe:", 12.5f, color = Color.White.copy(alpha = 0.7f))
                                     Box(Modifier.clip(RoundedCornerShape(esc.d(10))).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = esc.d(14), vertical = esc.d(8))) {
                                         Texto(l.codigo, 26f, color = Color.White, peso = FontWeight.ExtraBold, espaciado = 3f, lineas = 1, traducir = false)

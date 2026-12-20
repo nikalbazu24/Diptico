@@ -96,7 +96,7 @@ abstract class BaseActivity : ComponentActivity() {
     // Pedirle a Android que Díptico sea la app de inicio. Si la persona no lo elige ahí, se abren los ajustes de inicio.
     private val serInicio = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         Diptico.revisarInicio()
-        if (Diptico.estado.value.esInicio) Diptico.avisar("¡Listo! Origami es tu inicio: el botón Inicio siempre te trae aquí")
+        if (Diptico.estado.value.esInicio) Diptico.avisar("¡Listo! Díptico es tu inicio: el botón Inicio siempre te trae aquí")
     }
 
     override fun onStart() {

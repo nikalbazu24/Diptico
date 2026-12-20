@@ -63,12 +63,12 @@ object Diagnostico {
             "switch", "switch2" -> when {
                 tipo == "nup" && emulador?.contains("Peanuts") == true -> {
                     l += "Peanuts Native necesita «Acceso a todos los archivos»: Ajustes de Android › Apps › Peanuts Native › Permisos."
-                    l += "Si Peanuts abrió su propia pantalla, al juego le falta prepararse (armar el paquete o los sombreados): termínalo ahí y vuelve a abrirlo desde Origami. Si no está en su lista de juegos, prueba con NovaS."
+                    l += "Si Peanuts abrió su propia pantalla, al juego le falta prepararse (armar el paquete o los sombreados): termínalo ahí y vuelve a abrirlo desde Díptico. Si no está en su lista de juegos, prueba con NovaS."
                 }
                 tipo == "nup" && (emulador?.contains("Asterwake") == true || emulador?.contains("Alpine") == true) -> {
                     val app = if (emulador?.contains("Asterwake") == true) "Asterwake" else "Alpine"
                     l += "$app necesita «Acceso a todos los archivos»: Ajustes de Android › Apps › $app › Permisos."
-                    l += "Si $app abrió su propia pantalla, al juego le falta prepararse (Prepare: el paquete y los sombreados). Termínalo ahí, con el equipo cargando, y vuelve a abrirlo desde Origami."
+                    l += "Si $app abrió su propia pantalla, al juego le falta prepararse (Prepare: el paquete y los sombreados). Termínalo ahí, con el equipo cargando, y vuelve a abrirlo desde Díptico."
                 }
                 tipo == "nup" && emulador?.contains("Banana") == true ->
                     l += "Banana Native necesita «Acceso a todos los archivos» y que el juego sea uno de los que convierte."
@@ -124,7 +124,7 @@ internal fun Diptico.revisarCierreRapido(clave: String, duracionSeg: Long) {
             mostrarDialogo(
                 Dialogo(
                     "cierre-rapido", "${juego.titulo} se cerró enseguida",
-                    (if (emulador != null) "Se abrió con $emulador y volvió a Origami a los $duracionSeg s. " else "") + "Lo más probable:",
+                    (if (emulador != null) "Se abrió con $emulador y volvió a Díptico a los $duracionSeg s. " else "") + "Lo más probable:",
                     Icono.EMULADOR, lineas = causas,
                     si = if (hayOtro) "Probar con otro emulador" else "Ver emuladores", no = "Cerrar",
                 ),

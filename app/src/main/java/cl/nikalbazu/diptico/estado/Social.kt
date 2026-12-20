@@ -93,7 +93,7 @@ object SocialDiscord {
             try {
                 if (!iniciado) {
                     System.loadLibrary("diptico_discord")
-                    val app = Diptico.appDiscord().toLongOrNull() ?: run { Diptico.errorDiscord("Falta el Application ID de Origami"); return@execute }
+                    val app = Diptico.appDiscord().toLongOrNull() ?: run { Diptico.errorDiscord("Falta el Application ID de Díptico"); return@execute }
                     iniciado = PuenteDiscord.iniciar(app)
                     if (!iniciado) return@execute
                     hilo.scheduleWithFixedDelay({ try { PuenteDiscord.correr() } catch (ex: Throwable) { Log.w("DipticoDiscord", "correr", ex) } },

@@ -61,7 +61,7 @@ object Fallas {
         contexto = app
         val previo = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { hilo, error ->
-            try { File(app.filesDir, ARCHIVO).writeText(depurar(informe(app, "Origami se cerró de golpe (hilo ${hilo.name})", error))) } catch (_: Throwable) {}
+            try { File(app.filesDir, ARCHIVO).writeText(depurar(informe(app, "Díptico se cerró de golpe (hilo ${hilo.name})", error))) } catch (_: Throwable) {}
             previo?.uncaughtException(hilo, error)
         }
         revisarSalidaAnterior(app)
@@ -98,7 +98,7 @@ object Fallas {
                     (primero + listOf("— resto —") + resto).joinToString("\n")
                 }
             } catch (_: Throwable) { null }
-            val texto = informe(app, "Origami se cerró por $tipo", null) + "\n\nDescripción de Android: ${salida.description ?: "—"}" +
+            val texto = informe(app, "Díptico se cerró por $tipo", null) + "\n\nDescripción de Android: ${salida.description ?: "—"}" +
                 "\nMemoria usada: ${salida.pss / 1024} MB\n" + (rastro?.let { "\nRastro:\n${it.take(9000)}" } ?: "")
             File(app.filesDir, ARCHIVO).writeText(depurar(texto))
         } catch (_: Throwable) {}
@@ -145,7 +145,7 @@ object Fallas {
         try {
             File(ctx.filesDir, ERRORES).takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() }?.let {
                 appendLine()
-                appendLine("Errores recientes que no cerraron Origami:")
+                appendLine("Errores recientes que no cerraron Díptico:")
                 append(it)
             }
         } catch (_: Exception) {}

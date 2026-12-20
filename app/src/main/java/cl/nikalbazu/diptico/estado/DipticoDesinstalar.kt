@@ -80,7 +80,7 @@ fun Diptico.desinstalarJuego() {
         mostrarDialogo(
             Dialogo(
                 "desinstalar-1", "¿Desinstalar ${j.titulo}?",
-                "Se borrará de tu consola$espacio. También sus imágenes, notas y notas de voz de Origami. Tus partidas guardadas del emulador se conservan.",
+                "Se borrará de tu consola$espacio. También sus imágenes, notas y notas de voz de Díptico. Tus partidas guardadas del emulador se conservan.",
                 Icono.BORRAR, lineas = lista.map { it.nombre }, si = "Seguir", no = "Cancelar", peligro = true,
             ),
         ) {
@@ -175,7 +175,7 @@ internal fun Diptico.borrarJuego(j: Juego, lista: List<PorBorrar>) {
             }
         }
         if (fallidos == lista.size) {
-            avisar("No pude borrar ${j.titulo}. Elige otra vez tu carpeta de juegos (Menú › Biblioteca) para darle permiso a Origami.")
+            avisar("No pude borrar ${j.titulo}. Elige otra vez tu carpeta de juegos (Menú › Biblioteca) para darle permiso a Díptico.")
             return@launch
         }
         // Lo de Díptico: imágenes descargadas, notas, nota de voz, mapa y su lugar en widgets y colecciones.

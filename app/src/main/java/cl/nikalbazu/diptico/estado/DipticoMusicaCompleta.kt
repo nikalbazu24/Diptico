@@ -15,7 +15,7 @@ internal fun Diptico.opcionMusicaCompleta(e: Estado): Opcion {
     }
     return Opcion(
         "Música completa", valor, Icono.DESCARGA,
-        "Origami trae una parte de cada canción. Con la música completa, cada canción cambia de partes y tiene versión de noche, para que no canse. Se baja una vez (${MusicaCompleta.MEGAS} MB, mejor con Wi-Fi). Si ya está, aquí se borra para liberar espacio.",
+        "Díptico trae una parte de cada canción. Con la música completa, cada canción cambia de partes y tiene versión de noche, para que no canse. Se baja una vez (${MusicaCompleta.MEGAS} MB, mejor con Wi-Fi). Si ya está, aquí se borra para liberar espacio.",
     ) { if (estado.value.extra.musicaCompleta) borrarMusicaCompleta() else descargarMusicaCompleta() }
 }
 
@@ -43,7 +43,7 @@ fun Diptico.descargarMusicaCompleta() {
 }
 
 internal fun Diptico.borrarMusicaCompleta() {
-    mostrarDialogo(Dialogo("musica_completa", "¿Borrar la música completa?", "Se liberan unos ${MusicaCompleta.MEGAS} MB. La música sigue sonando con la parte que trae Origami, y la puedes volver a bajar cuando quieras.", Icono.MUSICA)) {
+    mostrarDialogo(Dialogo("musica_completa", "¿Borrar la música completa?", "Se liberan unos ${MusicaCompleta.MEGAS} MB. La música sigue sonando con la parte que trae Díptico, y la puedes volver a bajar cuando quieras.", Icono.MUSICA)) {
         MusicaCompleta.borrar(app)
         actualizar { it.copy(extra = it.extra.copy(musicaCompleta = false)) }
         avisar("Música completa borrada")

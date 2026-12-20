@@ -62,6 +62,6 @@ fun Diptico.elegirTipoEquipo(t: String) {
     val tipo = if (t == "auto") equipo().tipo else t
     actualizar { it.copy(extra = it.extra.copy(equipoTipo = tipo)) }
     optimizarParaEquipo(silencioso = true)
-    avisar("Listo: Origami acomodado como ${nombreTipoEquipo(tipo).lowercase()}")
+    avisar("Listo: Díptico acomodado como ${nombreTipoEquipo(tipo).lowercase()}")
 }
 

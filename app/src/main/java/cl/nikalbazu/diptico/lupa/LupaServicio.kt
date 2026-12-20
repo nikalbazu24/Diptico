@@ -77,7 +77,7 @@ class LupaServicio : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CANAL, "Lupa", NotificationManager.IMPORTANCE_LOW))
         val aviso = Notification.Builder(this, CANAL)
-            .setSmallIcon(R.drawable.ic_notificacion_diptico)
+            .setSmallIcon(R.drawable.ic_bisa)
             .setContentTitle(cl.nikalbazu.diptico.estado.Idioma.t("Lupa encendida"))
             .setContentText(cl.nikalbazu.diptico.estado.Idioma.t("Ampliando una parte de la pantalla de arriba en la de abajo"))
             .setOngoing(true)

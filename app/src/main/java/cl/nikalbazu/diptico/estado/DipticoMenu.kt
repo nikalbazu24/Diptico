@@ -118,7 +118,7 @@ fun Diptico.grupoOpcion(s: Seccion, t: String): String = when (s) {
         else -> "Elegir"
     }
     Seccion.INICIO -> when {
-        t == "Al abrir Origami" || t.startsWith("Bienvenida") || t.startsWith("Continuación") || t == "Tu nombre" -> "Al encender"
+        t == "Al abrir Díptico" || t.startsWith("Bienvenida") || t.startsWith("Continuación") || t == "Tu nombre" -> "Al encender"
         t.startsWith("Preguntar dónde") -> "Al terminar de jugar"
         t.startsWith("Imagen grande") || t == "Barra de accesos" -> "Pantalla principal"
         t == "Estilo del inicio" || t.contains("widget", true) && !t.startsWith("Permiso") -> "Pantalla principal"
@@ -145,7 +145,7 @@ fun Diptico.grupoOpcion(s: Seccion, t: String): String = when (s) {
         t.startsWith("Respald") || t.contains("respaldo", true) || t.startsWith("Cambiar dónde") || t.startsWith("Elegir dónde") -> "Respaldo"
         t.startsWith("Descargar e instalar") || t.contains("actualizaciones") || t.startsWith("Avisarme") -> "Actualizaciones"
         t.startsWith("Reportar") || t.startsWith("Ver las novedades") || t.startsWith("Recorrido") || t.startsWith("Repetir") -> "Ayuda"
-        else -> "Origami"
+        else -> "Díptico"
     }
     Seccion.PANTALLAS -> when {
         t == "Tu equipo" -> "Tu equipo"
@@ -278,7 +278,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             val q = equipo()
             lista += Opcion(
                 "Tu equipo", q.nombre, Icono.MANDO,
-                "${q.tipoBonito} · ${q.ramGb} GB de memoria · potencia ${q.gama}. Elige esto para que Origami acomode solo la distribución, las vistas y los efectos para este equipo.",
+                "${q.tipoBonito} · ${q.ramGb} GB de memoria · potencia ${q.gama}. Elige esto para que Díptico acomode solo la distribución, las vistas y los efectos para este equipo.",
             ) { optimizarParaEquipo() }.conLista(TIPOS_EQUIPO.map(::nombreTipoEquipo), TIPOS_EQUIPO.indexOf(almacen.texto("equipoTipo", "auto")).coerceAtLeast(0)) { elegirTipoEquipo(TIPOS_EQUIPO[it]) }
             lista += Opcion(
                 if (e.tieneDosPantallas) "Tamaño en la pantalla de arriba" else "Escala de la interfaz", nombreZoom(e.zoomArriba), Icono.ARRIBA,
@@ -316,8 +316,8 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 actualizar { it.copy(atenuacion = v) }
             }
             lista += Opcion(
-                "Teclado", if (e.tecladoPropio) "Origami, en la otra pantalla" else "El de Android", Icono.TEXTO,
-                "Con dos pantallas, el teclado de Origami aparece en la pantalla contraria para que veas lo que escribes. Se usa con la cruceta o tocando.",
+                "Teclado", if (e.tecladoPropio) "Díptico, en la otra pantalla" else "El de Android", Icono.TEXTO,
+                "Con dos pantallas, el teclado de Díptico aparece en la pantalla contraria para que veas lo que escribes. Se usa con la cruceta o tocando.",
                 apagada = e.unaPantalla,
             ) {
                 val v = !estado.value.tecladoPropio
@@ -344,7 +344,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             }
             lista += Opcion(
                 "Tamaño de letra", nombreTam(e.tamTexto), Icono.TEXTO,
-                "Agranda todas las letras de Origami. Se nota al instante.",
+                "Agranda todas las letras de Díptico. Se nota al instante.",
             ) {
                 val i = tamanos.indexOfFirst { kotlin.math.abs(it - estado.value.tamTexto) < 0.01f }
                 fijarTam(tamanos[(i + 1) % tamanos.size])
@@ -412,7 +412,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             }
             lista += Opcion(
                 "Avisos de DIPPO en la campana", if (e.extra.dippoAvisos) "Sí" else "No", Icono.CAMPANA,
-                "Calor, batería baja y versiones nuevas (de Origami y de tus emuladores) también quedan guardados en tus notificaciones, arriba, para verlos cuando quieras.",
+                "Calor, batería baja y versiones nuevas (de Díptico y de tus emuladores) también quedan guardados en tus notificaciones, arriba, para verlos cuando quieras.",
             ) {
                 val v = !estado.value.extra.dippoAvisos
                 almacen.guardarBool("dippoAvisos", v)
@@ -464,7 +464,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 "IA en tu consola",
                 when { e.iaLocalLista -> "Lista ✓ · ${IALocal.NOMBRE_MODELO}"; trabajosMapa.containsKey("ialocal") -> "Bajando…"; IALocal.hayModelo(app) -> "Falta el motor (13 MB)"; else -> "Bajar (1,6 GB)" },
                 Icono.DESCARGA,
-                "Un modelo de IA libre (${IALocal.NOMBRE_MODELO}) que corre en tu consola. Se baja una vez, junto con su motor (13 MB, que ya no viene dentro de Origami para que pese menos); después DIPPO funciona sin internet y sin gastar créditos, aunque compartas Origami.",
+                "Un modelo de IA libre (${IALocal.NOMBRE_MODELO}) que corre en tu consola. Se baja una vez, junto con su motor (13 MB, que ya no viene dentro de Díptico para que pese menos); después DIPPO funciona sin internet y sin gastar créditos, aunque compartas Díptico.",
             ) { if (estado.value.iaLocalLista) avisar("La IA local ya está lista") else descargarIALocal() }
             for (prov in IA.PROVEEDORES) {
                 val clave = claveDe(prov, e)
@@ -533,7 +533,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             }
             lista += Opcion(
                 "Medidor de fluidez", if (e.extra.medidorFps) "Sí" else "No", Icono.CHISPA,
-                "Muestra en una esquina de cada pantalla cuántos cuadros por segundo dibuja Origami y el cuadro más lento. " +
+                "Muestra en una esquina de cada pantalla cuántos cuadros por segundo dibuja Díptico y el cuadro más lento. " +
                     "Sirve para ver qué pantalla o qué ajuste lo pone lento. Mientras está encendido gasta un poco más de batería.",
             ) {
                 val v = !estado.value.extra.medidorFps
@@ -541,8 +541,8 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 actualizar { it.copy(extra = it.extra.copy(medidorFps = v)) }
             }
             lista += Opcion(
-                "Enviar informe de fluidez", if (Fluidez.cuantas() >= 300) "Listo para enviar" else "Usa Origami un rato", Icono.CHISPA,
-                "Origami anota solo, sin gastar batería, en qué pantalla y en qué vista se pone lento (no hace falta encender el medidor). Úsalo un rato como siempre (carpetas, colección, ajustes) y envía el informe: así se arregla justo lo que va lento en tu consola.",
+                "Enviar informe de fluidez", if (Fluidez.cuantas() >= 300) "Listo para enviar" else "Usa Díptico un rato", Icono.CHISPA,
+                "Díptico anota solo, sin gastar batería, en qué pantalla y en qué vista se pone lento (no hace falta encender el medidor). Úsalo un rato como siempre (carpetas, colección, ajustes) y envía el informe: así se arregla justo lo que va lento en tu consola.",
             ) { enviarInformeFluidez() }
             lista += Opcion(
                 "Protector de pantalla", if (e.protectorMin == 0) "Nunca" else "A los ${e.protectorMin} min", Icono.RELOJ,
@@ -562,7 +562,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             lista += opcionesIconos(e).map { it.copy(grupo = it.grupo ?: "Íconos de las consolas") }
             lista += Opcion(
                 "Animación de entrada", if (e.mostrarIntro) "Sí" else "No", Icono.INTRO,
-                "La animación con el logo de Origami al encender.",
+                "La animación con el logo de Díptico al encender.",
             ) {
                 val v = !estado.value.mostrarIntro
                 almacen.mostrarIntro = v
@@ -599,7 +599,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 0,
                 Opcion(
                     "Elegir canción", if (e.musica) nombrePista(sonando) else "Música apagada", Icono.MUSICA,
-                    "Todas las canciones de Origami en una lista, para escucharlas y elegir.",
+                    "Todas las canciones de Díptico en una lista, para escucharlas y elegir.",
                 ) { abrirGaleria("musica") },
             )
             lista += Opcion(
@@ -627,7 +627,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 "Del tema: cada tema trae los suyos. Clásicos: campanitas suaves. Bloques: madera y pops. Retro: 8 bits. Burbuja: gotitas.",
                 menos = { cambiarPaqueteSonidos(-1) },
             ) { cambiarPaqueteSonidos(1) }
-            lista += Opcion("Volumen", nombreVolumen(e.volumen), Icono.VOLUMEN, "Qué tan fuerte suena la música de Origami. Es independiente del volumen de tus juegos.") {
+            lista += Opcion("Volumen", nombreVolumen(e.volumen), Icono.VOLUMEN, "Qué tan fuerte suena la música de Díptico. Es independiente del volumen de tus juegos.") {
                 val i = volumenes.indexOfFirst { kotlin.math.abs(it - estado.value.volumen) < 0.01f }
                 val v = volumenes[(i + 1) % volumenes.size]
                 almacen.volumen = v
@@ -648,7 +648,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             ) { cerrarPanel(); abrirNativos(pestana = 2) }
             lista += Opcion(
                 "Revisar cada día", if (e.extra.emusAuto) "Sí" else "No", Icono.RELOJ,
-                "Una vez al día, un rato después de abrir Origami, DIPPO revisa solo y te avisa si hay algo nuevo.",
+                "Una vez al día, un rato después de abrir Díptico, DIPPO revisa solo y te avisa si hay algo nuevo.",
                 grupo = "Emuladores al día",
             ) {
                 val v = !estado.value.extra.emusAuto
@@ -746,15 +746,15 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             lista += opcionesActualizar(e)
             lista += Opcion(
                 "Reportar un problema", icono = Icono.INFO,
-                ayuda = "Describe qué pasó y revisa el envío del diagnóstico al equipo de Origami.",
+                ayuda = "Describe qué pasó y revisa el envío del diagnóstico al equipo de Díptico.",
             ) { prepararReporte() }
             lista += Opcion("Ver las novedades de esta versión", icono = Icono.CHISPA, ayuda = "El tour corto de lo nuevo, otra vez.") { cerrarPanel(); actualizar { it.copy(novedades = 0, recorrido = false, novedadesDesde = "") } }
-            lista += Opcion("Recorrido por Origami", icono = Icono.TUTORIAL, ayuda = "El paseo de la primera vez por todas las opciones y botones.") { verRecorrido() }
+            lista += Opcion("Recorrido por Díptico", icono = Icono.TUTORIAL, ayuda = "El paseo de la primera vez por todas las opciones y botones.") { verRecorrido() }
             lista += Opcion("Repetir el tutorial", icono = Icono.TUTORIAL, ayuda = "Vuelve a configurar todo paso a paso.") { reiniciarTutorial() }
             lista += Opcion(
-                "Acerca de Origami", "Versión $VERSION" + if (Actualizador.esCopiaDePrueba()) " · copia de prueba" else " · oficial", Icono.INFO,
+                "Acerca de Díptico", "Versión $VERSION" + if (Actualizador.esCopiaDePrueba()) " · copia de prueba" else " · oficial", Icono.INFO,
                 "Hecho para consolas de dos pantallas y de una. Abre los emuladores con las reglas de ES-DE. «Oficial» se actualiza sola; una «copia de prueba» se reemplaza a mano desde GitHub.",
-            ) { avisar("Origami $VERSION · hecho con cariño para jugar") }
+            ) { avisar("Díptico $VERSION · hecho con cariño para jugar") }
         }
     }
     // Las opciones de un mismo grupo quedan juntas, bajo un solo subtítulo (en el orden en que aparece cada grupo).
@@ -776,7 +776,7 @@ private fun nombreSubmenu(parte: Seccion, g: String, entera: Boolean): String = 
     parte == Seccion.ESTANTE && g == "Carpetas" -> "Carpetas de consolas"
     parte == Seccion.PANTALLAS && g == "Escribir" -> "Teclado"
     parte == Seccion.PORTADAS && g == "Imágenes" -> "Portadas e imágenes"
-    parte == Seccion.SISTEMA && g == "Origami" -> "Acerca de Origami"
+    parte == Seccion.SISTEMA && g == "Díptico" -> "Acerca de Díptico"
     else -> g
 }
 
@@ -795,7 +795,7 @@ internal fun Diptico.submenus(s: Seccion, partes: List<Seccion>): List<Opcion> {
             val actual = Idioma.IDIOMAS.firstOrNull { it.first == e.idioma }?.second ?: e.idioma
             todas += Opcion(
                 "Idioma", "$actual ›", Icono.IDIOMA,
-                "Elige el idioma de toda la interfaz de Origami.",
+                "Elige el idioma de toda la interfaz de Díptico.",
                 grupo = "Idioma", sub = idiomas,
             ) { abrirSubOpciones("Idioma") }
             continue
@@ -847,7 +847,7 @@ private val PRINCIPALES: Map<Seccion, List<String>> = mapOf(
     Seccion.G_JUEGOS to listOf(TITULO_EMU_CONSOLAS, "Emuladores al día", TITULO_EMU_JUEGOS, "Modo turbo al jugar", "Optimizar ahora"),
     Seccion.G_DIPPO to listOf("Hablar con DIPPO", "Logros de DIPPO", "Premios de los logros", "DIPPO en el inicio", "Avisos de DIPPO en la campana", "Responder con voz"),
     Seccion.G_CONTROLES to listOf("Sticks", "Música de fondo", "Volumen", "Sonidos al moverte"),
-    Seccion.G_SISTEMA to listOf("Respaldo en Google Drive", "Respaldar ahora", "Idioma", "Buscar actualizaciones", "Ver las novedades de esta versión", "Recorrido por Origami"),
+    Seccion.G_SISTEMA to listOf("Respaldo en Google Drive", "Respaldar ahora", "Idioma", "Buscar actualizaciones", "Ver las novedades de esta versión", "Recorrido por Díptico"),
 )
 
 /** Qué hace una opción y cómo se cambia: su ayuda, o una explicación armada con su valor si no tiene. */
@@ -870,7 +870,7 @@ fun Diptico.opcionDesplegada(e: Estado): Opcion? =
 
 /** Manda el informe de fluidez por el mismo camino que el reporte de fallas (con su confirmación). */
 fun Diptico.enviarInformeFluidez() {
-    if (Fluidez.cuantas() < 300) { avisar("Usa Origami un rato antes de enviar el informe de fluidez"); return }
+    if (Fluidez.cuantas() < 300) { avisar("Usa Díptico un rato antes de enviar el informe de fluidez"); return }
     val equipo = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}"
     val detalle = Fluidez.informe(equipo, estado.value.extra.medidorFps) + "\n\n" + Fallas.informe(app, "Datos de la versión", null)
     reportePendiente = Fallas.Reporte(detalle, false)

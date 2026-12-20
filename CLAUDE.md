@@ -16,7 +16,7 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 ## Repositorio, CI y publicación
 
 - `Nikalbazu24/diptico-frontend` (público). Ramas `fix/**` compilan y prueban; `main` publica `v2.0.x-beta.<run>` firmada
-  (solo APK de consolas, `Origami-v<n>.apk`). Las notas de la beta salen de `docs/novedades-beta.md`.
+  (APK consolas + APK `-movil`). Las notas de la beta salen de `docs/novedades-beta.md`.
 - El `ID` de `estado/Novedades.kt` debe cambiar en cada publicación (si no, el CI falla a propósito).
 - Sin Android SDK ni Maven en la sesión: se compila SOLO en GitHub Actions (~4 min compilar+probar, ~10 con fotos).
   Errores: `gh run view <id> --log-failed | grep " e: "`.
@@ -30,10 +30,7 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 
 ## Cómo está armado (Kotlin + Compose, paquete `cl.nikalbazu.diptico`)
 
-- UN SOLO DISEÑO: **Origami** (desde la 3.0.2, 15 dic 2026: `origamiUI()` siempre es true, también en pruebas; se borraron
-  ~7.300 líneas de la interfaz vieja y sus pruebas: Capturas, Tour, Recorrido, EditorWidgets, WidgetsAdaptables, Revision153).
-  Lo que queda de Colección viva son piezas (LienzoBoceto, colores `origamiColeccion()`). Herramienta de limpieza: grafo de
-  declaraciones de ui/ alcanzables desde el manifiesto, estado/ y las pruebas (ver «Herramientas de la sesión»).
+- UN SOLO DISEÑO: **Colección viva** (desde el 30 nov 2026 no hay interruptor ni diseño viejo).
   - `ui/Raiz.kt` arma cada pantalla. Sin ventanas: `InicioDeslizable` (Tu espacio ↔ portada) arriba y en una pantalla;
     abajo `PantallaInferior` → `EspacioAbajoCV` / `CarpetasAbajoCV` / `ColeccionAbajo`; mientras juegas `EnJuego`.
   - Con una ventana abierta: arriba `PantallaSuperior` (paneles, y de fondo la misma portada CV), una pantalla `PantallaUnica`.
@@ -94,68 +91,3 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Motor de MediaPipe fuera del APK: `recursos/motor-ia/` (+ huella en BuildConfig), puente vacío
   `app/src/main/ia-puente/` que Gradle pone en su lugar tras `merge*NativeLibs`, y `estado/MotorIA.kt` lo baja y hace
   `System.load` antes de crear la IA. Si se sube `tasks-genai`, poner el motor nuevo en `recursos/motor-ia/`.
-
-## Origami ES la app oficial (desde el 14 dic 2026, pedido de Nicolás: «súbelo a main, reemplaza todo»)
-
-- `main` publica Origami: la compilación release tiene `BuildConfig.ORIGAMI = true` siempre; la debug (pruebas) sigue con
-  la interfaz de siempre para que las pruebas viejas valgan (las de Origami usan `OrigamiPrueba.activo`).
-- Mismo identificador `cl.nikalbazu.diptico` y misma firma: se instala ENCIMA de Díptico y conserva todo. Numeración: la
-  primera en main fue **Origami 3.0.0** (etiqueta `v3.0.0`, más un puente `v2.0.1-beta.N` con el mismo APK para las copias
-  2.x); luego `3.0.1-beta.N`. El actualizador acepta `2.0.N-beta.N` y `3.0.N-beta.N`. `BuildConfig.APARTE` = la app experimental aparte (`-Porigami=true`, id `.origami`, tags alfa).
-- Sin APK de celular: main publica solo `Origami-v<n>.apk`. Notas en `docs/novedades-beta.md`.
-- 3.0.7 (15 dic): en la Thor (`LocalThorArriba`) arriba no se repite lo que está abajo: sin barra de vistas/filtros ni
-  «‹ Universos/Colecciones», sin botones de la ficha, y Estudio/Sistema sin riel (escenario centrado). El foco del mando en esas
-  barras se marca abajo (`FichasCompa(enfocada)`, `RejillaToques(foco)`).
-- 3.0.6 (15 dic): Y corto = editor del juego (mantener Y = menú DIPPO; mantener Start = perfil). Sin botón «Editar juego»
-  arriba. Editor: pasos 1·2·3 y galería de tus fuentes (`EditorJuego.buscarGaleria/usarDeGaleria`, `Diptico.candidatosEditor`,
-  zona "galeria"). Fiestas: `OrigamiFechas.fondo()` cambia `OrigamiEstilo.colorFondo` (Navidad azul); nieve suave; cinta al
-  lado del logo.
-- 3.0.5 (15 dic): formatos de imagen por juego (`estado/Marcos.kt`: Inicio, Cine, Galería, Ficha, Portada, Logo; cada
-  uno con fuente y encuadre libre x/y sin límite, zoom 0,1–6, giro, brillo, espejo, relleno; guardado en prefs «marcos»;
-  dibujo `ui/OrigamiMarcos.kt` `ImagenMarco`). Editor del juego con pestañas Imágenes/Datos (`EditorJuego` +
-  `teclaEditorJuego` antes que los paneles). Cine a pantalla completa (`CinePleno`, Estudio › Fondo de Cine). Abajo según
-  la sección (`CompaSeccion`, `CompaFicha`). DIPPO de papel (`ui/Dippo.kt` dibujarDippo nuevo + `estado/DippoEstilo.kt`,
-  Estudio › Look de DIPPO). Partículas por fecha (`ParticulasFiesta`, `efectoDe`). Perfil en hoja (`EditorPerfil.kt`) y
-  personajes de papel (mismos ids). Carpetas: `OrigamiSec.salirAdentro/alSalirDeSeccion/alRaiz` + `aPorU/aPorC`.
-- 3.0.4 (15 dic): pantalla de abajo atenuada mientras juegas (`ReposoEnJuego`: logo grande o nombre, hora y tiempo en chico,
-  5 rápidas: Mi paso, Guías, Mapa, Grabar, Más). `Diptico.despertar()` no vuelve a atenuar mientras `usandoAbajo(e)` (panel,
-  diálogo, teclado, cajón Más vía `despiertaPorUI`). Grabar: `estado/Grabador.kt` + `grabar/` (MediaProjection + MediaRecorder,
-  sonido del juego con AudioPlaybackCapture → AAC, unidos con MediaMuxer → Películas/Origami). Editor del juego:
-  `Diptico.abrirEditorJuego(clave)` = Panel.FICHA pestaña 3 + `extra.editorJuego`, dibujo `ui/OrigamiEditorJuego.kt`
-  (opcionesFicha() pestaña 3); botones grandes en la compañera. Ojo: `abrirFicha()` sin sesión manda a la ficha de papel.
-- 3.0.3 (15 dic): en la Thor, ARRIBA va Origami ENTERO como una pantalla (MainActivity → `Raiz(e.copy(dosDisponibles = false),
-  Rol.UNICA)` con `LocalThorArriba`) y ABAJO la compañera `ui/OrigamiCompania.kt` (lienzo 1240×1080 = proporción real: juego
-  elegido + 6 atajos + teclado + cerrar/responder lo abierto). Sin juego no se intercambian pantallas. Pedido de Nicolás:
-  «considera siempre las proporciones de las pantallas de la Thor» (arriba 16:9, abajo ~1,15:1).
-- 3.0.2 (Origami completo, reemplazado en parte por 3.0.3): en la Thor lo que se lee va ARRIBA (Inicio con botones y recientes, `PANELES_SOLO_ARRIBA`:
-  Buscar, Apps, Mi paso, Clave, Carpetas, Estadísticas, Ports, Estudio; preguntas; ventanas DIPPO/perfil) y abajo pestañas,
-  atajos y TECLADO. Ventanas nativas en `ui/OrigamiVentanas.kt` (Buscar, Apps, Paso, Diálogo, Aviso, Carga, ¿Dónde
-  quedaste?, Retoma, ¿Dónde lo abro?, Partida en curso). El menú de ajustes viejo no existe: `abrirMenu`/Panel.MENU → Sistema
-  (`OrigamiSec.abrirEnSistema`, `sisOtra`); Sistema oculta lo que no aplica (`OrigamiSec.NO_ORIGAMI`). Fechas especiales:
-  `estado/OrigamiFechas.kt` + `ui/OrigamiFechasUI.kt` (calendario de `Temas.kt`, Estudio › Fechas especiales). Sonidos de
-  papel `res/raw/sfx_o_*.ogg` (prefijo "o_"). Fotos de Origami en el CI: `[origami]` en el mensaje del commit.
-
-## Origami (historia: antes Díptico ORIGAMI; rama `experimental/origami`)
-
-- Nueva generación visual aprobada por Nicolás: prototipo «Díptico ORIGAMI · Prototipo del Home»
-  (https://claude.ai/artifact/S2JVHfwBmEGsMSrqnHZiqz). Pestañas de papel plegado (6: sin DIPPO —su menú se abre
-  manteniéndolo o con Y mantenida— y sin Archivo —los juegos de cada consola van dentro de Universos—), escenario editorial con Art Composer, carrusel de recientes y «Tu espacio» como
-  segundo pliego del Inicio. Thor: arriba CANVAS (escenario o Tu espacio), abajo CONTROL.
-- Es OTRA app («Origami», `cl.nikalbazu.diptico.origami`): `-Porigami=true` o `DIPTICO_ORIGAMI=true` →
-  `BuildConfig.ORIGAMI`. Nunca se fusiona sola con main. CI `origami.yml` (rama `experimental/origami`): pruebas con la
-  compilación oficial, compila y deja UNA prerelease `origami-v3.1.0-alfa.N` con APK y `Fotos-ORIGAMI-*.zip`.
-  Notas: `docs/origami/novedades.md`. El actualizador de ORIGAMI solo ve sus tags.
-- Identidad aprobada: Origami, dos hojas facetadas con reverso naranja. Marca común en `MarcaLogo`, recursos Android y `docs/img/origami-icon.svg`. `Idioma.nombreApp` y `Idioma.marca` actualizan la presentación sin modificar los identificadores de compatibilidad.
-- Código: `estado/Origami.kt` (foco, pestañas, Tu espacio, menús de papel, DIPPO y el mando `Origami.tecla`; el estado
-  vive en `Origami.vista`, NO en Estado), `ui/OrigamiBase.kt` (colores, letras Space Grotesk/Manrope/IBM Plex Mono con
-  licencias en `assets/licencias/fuentes-origami.txt`, papel, íconos, DIPPO, notas y menús), `ui/OrigamiArte.kt`
-  (Art Composer: B arte, C portada, D paisaje de papel + grulla; A personaje recortado pendiente), `ui/OrigamiInicio.kt`
-  (OrigamiUnica/Arriba/Abajo), `ui/OrigamiEspacio.kt`. Raiz elige ORIGAMI en «inicio» y «origamiAbajo».
-  Pruebas y fotos: `OrigamiTest` (fotos `origami_*.png`).
-- Fase 5 HECHA (alfa 5, 14 dic 2026): `estado/OrigamiSecciones.kt` (`OrigamiSec`, vista propia: Universos con 5 vistas,
-  Colecciones, Actividad, Estudio, Sistema y ficha), `ui/OrigamiSecciones.kt`, `ui/OrigamiFicha.kt` (datos de origen con
-  `data/Origen.kt` → Wikidata, caché en `filesDir/origen`), `estado/OrigamiEstilo.kt` (Origami Studio, claves `origami*`),
-  introducción `estado/OrigamiIntro.kt` + `ui/OrigamiIntro.kt` (se ve una vez: `origamiIntroVista`). DIPPO fijo abajo a la
-  izquierda en todo espacio. Sin APK de celular en ORIGAMI. Pendiente: nivel A del Art Composer.
-- Nombres de marca: Origami Studio, Origami Dual, Origami Art Composer, Origami Fold; DIPPO es la mascota. `Idioma.marca`
-  cambia «Díptico» a «Origami» solo en lo que se muestra (rutas y carpetas quedan igual).

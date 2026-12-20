@@ -40,8 +40,30 @@ import cl.nikalbazu.diptico.estado.Estado
 import cl.nikalbazu.diptico.estado.Icono
 import kotlinx.coroutines.delay
 
+/**
+ * Fondo de una barra según el estilo elegido para su pantalla: sólida (color del tema), difusa (material
+ * esmerilado sobre el arte) o transparente (casi sin fondo, solo una sombra suave para que se lea).
+ */
+@Composable
+internal fun Modifier.fondoBarra(estilo: String, forma: Shape = RectangleShape): Modifier {
+    val p = LocalPaleta.current
+    val plana = forma == RectangleShape
+    return when (estilo) {
+        "transparente" -> if (plana) background(Brush.verticalGradient(listOf(p.fondo.copy(alpha = 0.35f), Color.Transparent)))
+            else clip(forma).background(p.fondo.copy(alpha = 0.28f))
+        "difusa" -> clip(forma).background(p.fondo2.copy(alpha = 0.8f))
+        else -> clip(forma).background(p.fondo2.copy(alpha = if (plana) 1f else 0.94f))
+    }
+}
+
 /** Un único propietario por pantalla: los paneles y sus transiciones quedan debajo. */
 internal val LocalBarraSistema = staticCompositionLocalOf { false }
+internal const val ALTO_BARRA_SISTEMA = 26f
+
+/** ¿La barra de la hora ocupa su propio espacio aquí? La flotante solo lo reserva con un panel abierto. */
+internal fun barraOcupaEspacio(e: Estado, arriba: Boolean = true): Boolean =
+    e.extra.formaBarra == "completa" || e.panel != cl.nikalbazu.diptico.estado.Panel.NINGUNO || !arriba
+
 /** Colores de los íconos de la barra: cada uno con el suyo (batería, avisos, wifi, hora). */
 internal data class ColoresBarra(val bateria: (Int, Boolean) -> Color, val avisos: Color, val wifi: Color, val hora: Color)
 
@@ -70,5 +92,92 @@ private fun red(ctx: Context): Int {
         cap.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> 2
         cap.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) -> 1
         else -> 0
+    }
+}
+
+@Composable
+private fun rememberRed(): Int {
+    val ctx = LocalContext.current
+    var r by remember { mutableIntStateOf(red(ctx)) }
+    LaunchedEffect(Unit) { while (true) { r = red(ctx); delay(20_000) } }
+    return r
+}
+
+@Composable
+internal fun BarraSistema(e: Estado, modifier: Modifier = Modifier, estilo: String = "solida") {
+    val hora = rememberHora()
+    val bateria = rememberBateria()
+    val cargando = rememberCargando()
+    val red = rememberRed()
+    val avisos by cl.nikalbazu.diptico.audio.Avisos.lista.collectAsState()
+    val c = coloresBarra(e.extra.coloresBarra)
+    BarraCompleta(e, modifier, estilo, hora, bateria, cargando, red, avisos.size, c)
+}
+
+/** La barra de siempre: una franja de lado a lado con su propio espacio. */
+@Composable
+private fun BarraCompleta(e: Estado, modifier: Modifier, estilo: String, hora: String, bateria: Int, cargando: Boolean, red: Int, avisos: Int, c: ColoresBarra) {
+    val esc = LocalEscala.current
+    Row(modifier.fillMaxWidth().height(esc.d(ALTO_BARRA_SISTEMA)).fondoBarra(estilo)
+        .padding(horizontal = esc.d(14)).testTag("barra-sistema"), verticalAlignment = Alignment.CenterVertically) {
+        Logo(10f)
+        Spacer(Modifier.width(esc.d(10)))
+        PildoraTrabajos(e.trabajos)
+        Spacer(Modifier.weight(1f))
+        IconosEstado(hora, bateria, cargando, red, avisos, c)
+    }
+}
+
+@Composable
+private fun IconosEstado(hora: String, bateria: Int, cargando: Boolean, red: Int, avisos: Int, c: ColoresBarra) {
+    val esc = LocalEscala.current
+    val p = LocalPaleta.current
+    // Avisos: la campana toma su color cuando hay algo nuevo, con el número al lado.
+    Row(Modifier.clip(RoundedCornerShape(50)).clickable(onClickLabel = "Abrir notificaciones") { Diptico.abrirCentro("avisos") }
+        .padding(horizontal = esc.d(3), vertical = esc.d(2)), verticalAlignment = Alignment.CenterVertically) {
+        IconoDiptico(Icono.CAMPANA, if (avisos > 0) c.avisos else p.tenue, 12f)
+        if (avisos > 0) {
+            Spacer(Modifier.width(esc.d(2)))
+            Box(Modifier.clip(CircleShape).background(c.avisos).padding(horizontal = esc.d(4)), contentAlignment = Alignment.Center) {
+                Texto(if (avisos > 9) "9+" else "$avisos", 9f, color = Color(0xFF14121C), traducir = false, lineas = 1)
+            }
+        }
+    }
+    Spacer(Modifier.width(esc.d(7)))
+    Box(Modifier.semantics { contentDescription = when (red) { 2 -> "Wi-Fi conectado"; 1 -> "Conectado"; else -> "Sin conexión" } }) {
+        IconoDiptico(Icono.WIFI, if (red > 0) c.wifi else p.tenue.copy(alpha = 0.5f), 12f)
+    }
+    Spacer(Modifier.width(esc.d(8)))
+    Texto(hora, 11.5f, color = c.hora, traducir = false, lineas = 1,
+        modifier = Modifier.testTag("hora-sistema").clickable(onClickLabel = "Abrir reloj") { Diptico.alternarReloj() })
+    Spacer(Modifier.width(esc.d(8)))
+    Row(Modifier.testTag("bateria-sistema").semantics {
+        contentDescription = if (bateria >= 0) "Batería $bateria por ciento" else "Batería no disponible"
+    }, verticalAlignment = Alignment.CenterVertically) {
+        PilaBateria(bateria, cargando, c.bateria(bateria, cargando))
+        Spacer(Modifier.width(esc.d(4)))
+        Texto(if (bateria >= 0) "$bateria%" else "—", 11f, color = p.tinta, traducir = false, lineas = 1)
+    }
+}
+
+/** Pila dibujada: se llena según la carga, cambia de color por nivel y late suave mientras carga. */
+@Composable
+private fun PilaBateria(nivel: Int, cargando: Boolean, color: Color) {
+    val esc = LocalEscala.current
+    val p = LocalPaleta.current
+    val tono by animateColorAsState(color, tween(400), label = "pila")
+    val latido = if (cargando && LocalMovimiento.current) {
+        val t = rememberInfiniteTransition(label = "carga")
+        t.animateFloat(0.55f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "latido").value
+    } else 1f
+    Canvas(Modifier.size(esc.d(20), esc.d(10))) {
+        val trazo = 1.2f * density
+        val cuerpo = Size(size.width - 2.5f * density, size.height)
+        drawRoundRect(p.tinta.copy(alpha = 0.55f), Offset.Zero, cuerpo, CornerRadius(3f * density), style = Stroke(trazo))
+        drawRoundRect(p.tinta.copy(alpha = 0.55f), Offset(cuerpo.width + 0.6f * density, size.height * 0.3f),
+            Size(1.9f * density, size.height * 0.4f), CornerRadius(1f * density))
+        val f = (if (nivel < 0) 0.5f else nivel / 100f).coerceIn(0.06f, 1f)
+        val m = 2.2f * density
+        drawRoundRect(tono.copy(alpha = latido), Offset(m, m), Size((cuerpo.width - 2 * m) * f, cuerpo.height - 2 * m), CornerRadius(1.6f * density))
     }
 }

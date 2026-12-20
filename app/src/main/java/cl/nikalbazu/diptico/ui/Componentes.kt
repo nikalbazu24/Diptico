@@ -149,7 +149,7 @@ fun latidoCarga(cargando: Boolean): Float {
 @Composable
 fun Etiqueta(texto: String, color: Color = LocalPaleta.current.tenue, tam: Float = 12f, modifier: Modifier = Modifier) {
     val idioma = cl.nikalbazu.diptico.estado.Idioma.actual
-    val t = cl.nikalbazu.diptico.estado.Idioma.t(texto)
+    val t = if (idioma == "es") texto else cl.nikalbazu.diptico.estado.Idioma.t(texto)
     Texto(t.uppercase(cl.nikalbazu.diptico.estado.Idioma.locale), tam, modifier, color = color, familia = Nunito, peso = FontWeight.ExtraBold, espaciado = if (idioma == "zh" || idioma == "ja") 0.6f else 1.4f, lineas = 1, traducir = false)
 }
 
@@ -298,7 +298,24 @@ fun Modifier.sinCerrar(): Modifier = this.clickable(interactionSource = MutableI
 
 @Composable
 fun Aviso(texto: String?, modifier: Modifier, abajo: Float = 70f) {
-    AvisoOrigami(texto, modifier, abajo)
+    val esc = LocalEscala.current
+    AnimatedVisibility(
+        visible = texto != null,
+        enter = fadeIn() + slideInVertically { it },
+        exit = fadeOut() + slideOutVertically { it },
+        modifier = modifier.padding(bottom = esc.d(abajo)),
+    ) {
+        Box(
+            Modifier.padding(horizontal = esc.d(20)).clip(RoundedCornerShape(esc.d(16))).background(Tinta.copy(alpha = 0.95f))
+                .padding(horizontal = esc.d(16), vertical = esc.d(11)),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(esc.d(9)).clip(CircleShape).background(Coral))
+                Spacer(Modifier.width(esc.d(10)))
+                Texto(texto ?: "", 14.5f, color = Color.White, familia = Nunito, peso = FontWeight.ExtraBold, lineas = 3)
+            }
+        }
+    }
 }
 
 /** Logo, trabajos de fondo, hora y batería. Tocar la hora agranda el reloj. */

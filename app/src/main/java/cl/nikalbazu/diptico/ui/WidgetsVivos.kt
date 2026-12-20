@@ -286,7 +286,7 @@ private fun RadioTema(e: Estado, al: Int) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(8))) {
             Column(Modifier.weight(1f)) {
                 Etiqueta(if (callada) "En silencio" else if (e.musica) "Sonando" else "Música apagada", Coral, 10.5f)
-                Texto(titulo.ifBlank { "Música de ${cl.nikalbazu.diptico.estado.Idioma.nombreApp}" }, 13f, lineas = 1, traducir = false)
+                Texto(titulo.ifBlank { "Música de Díptico" }, 13f, lineas = 1, traducir = false)
             }
             Chip(if (e.musica && !callada) "⏸" else "▶") {
                 if (callada) Diptico.actualizar { it.copy(extra = it.extra.copy(musicaCalla = 0L)) } else Diptico.fijarMusica(!e.musica)

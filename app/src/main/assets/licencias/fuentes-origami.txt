@@ -1,4 +1,0 @@
-Letras de Díptico ORIGAMI (licencia SIL Open Font License 1.1, https://openfontlicense.org):
-- Space Grotesk · Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
-- Manrope · Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
-- IBM Plex Mono · Copyright © 2017 IBM Corp. con nombre reservado «Plex» (https://github.com/IBM/plex)

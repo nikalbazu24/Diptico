@@ -25,8 +25,21 @@ fun PantallaUnica(e: Estado) {
     if (e.panel == Panel.WIDGET && e.coleccionVisual != null) { ColeccionUniverso(e); return }
     Box(Modifier.fillMaxSize()) {
         val esc = LocalEscala.current
-        // Detrás de la ventana se ve el Inicio de Origami (desenfocado).
-        Box(Modifier.fillMaxSize().difuminar(e)) { OrigamiUnica(e, deFondo = true) }
+        when {
+            // Editando widgets con el estudio abierto: los widgets a la izquierda y el estudio a la derecha.
+            (e.inicio == "widgets" || e.editandoWidgets) && e.panel == Panel.ESTUDIO && !esc.angosta ->
+                Lienzo(e.oscuro, Modifier.fillMaxWidth(0.5f).fillMaxHeight(), e.tamTexto) { PantallaInicio(e) }
+            else -> Box(Modifier.fillMaxSize().difuminar(e)) {
+                when {
+                    e.inicio == "widgets" || e.editandoWidgets -> PantallaInicio(e)
+                    e.enSistemas -> CarpetasUnicaCV(e)
+                    else -> ColeccionUnica(e)
+                }
+            }
+        }
         Paneles(e, conAyuda = true)
     }
 }
+
+/** Con una pantalla, el inicio y la biblioteca llevan su propia cabecera: la barra vieja de la hora no se dibuja encima. */
+fun disenoUnicoNuevo(e: Estado): Boolean = e.configurado && (e.inicio != "widgets" || e.partidaEnPausa)

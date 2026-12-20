@@ -255,7 +255,7 @@ fun Diptico.urlClave(para: String): String? = when (para) {
 /** Abre en el navegador la página para sacar la clave de [para]. */
 fun Diptico.abrirPaginaClave(para: String) {
     val u = urlClave(para) ?: return
-    avisar("Abriendo la página. Copia la clave y vuelve a Origami para pegarla")
+    avisar("Abriendo la página. Copia la clave y vuelve a Díptico para pegarla")
     abrirWeb(u)
 }
 

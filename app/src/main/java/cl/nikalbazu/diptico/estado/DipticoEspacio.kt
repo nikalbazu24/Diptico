@@ -29,7 +29,7 @@ fun Diptico.sugeridosEspacio(e: Estado = estado.value): List<Pair<String, String
     return listOf(
         if (jugoAlgo) "proximaPartida" to "Para volver a tu juego en un toque" else "dippoPropone" to "Para elegir qué jugar",
         "tuSemana" to if (horas > 0) "Esta semana llevas $horas h" else "Para ver cuánto juegas",
-        if (hora < 13) "clima" to "Sueles abrir Origami de día" else "recientes" to "Tus últimos juegos a mano",
+        if (hora < 13) "clima" to "Sueles abrir Díptico de día" else "recientes" to "Tus últimos juegos a mano",
     )
 }
 

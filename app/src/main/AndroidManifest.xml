@@ -216,7 +216,7 @@
         android:banner="@drawable/banner_tv"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="${etiqueta}"
+        android:label="@string/app_name"
         android:resizeableActivity="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.Diptico">
@@ -247,7 +247,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
-            android:taskAffinity="${applicationId}.inferior"
+            android:taskAffinity="cl.nikalbazu.diptico.inferior"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Inicio de la segunda pantalla: Android lo abre en la pantalla de abajo y trae a Díptico. -->
@@ -278,15 +278,6 @@
 
         <service android:name=".retoma.RetomaServicio" android:exported="false" android:foregroundServiceType="mediaProjection" />
 
-        <!-- Grabar el juego (pantalla de arriba + sonido del juego) a Películas › Origami. -->
-        <service android:name=".grabar.GrabadorServicio" android:exported="false" android:foregroundServiceType="mediaProjection" />
-        <activity
-            android:name=".grabar.PermisoGrabarActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
         <!-- Lupa: copia la pantalla de arriba para ampliar una parte en la de abajo. -->
         <service
             android:name=".lupa.LupaServicio"
@@ -309,7 +300,7 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <service
-            android:label="${etiquetaActualizaciones}"
+            android:label="Revisión de actualizaciones de Díptico"
             android:name=".estado.RevisionActualizaciones"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
@@ -323,7 +314,7 @@
         <service
             android:name=".audio.OyenteMedios"
             android:exported="false"
-            android:label="${etiquetaMusica}"
+            android:label="Díptico · widget de música"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
