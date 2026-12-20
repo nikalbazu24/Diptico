@@ -164,6 +164,7 @@ internal fun Diptico.recibirClaveRemota(para: String, clave: String) {
 
 
 fun Diptico.cerrarPanel() {
+    if (estado.value.panel == Panel.EDITAR_CONSOLA && estado.value.desplegable >= 0) { cerrarDesplegable(); return }
     if (estado.value.panel == Panel.RAPIDO && cerrarGrupoRapido()) return
     if (estado.value.desplegable >= 0) actualizar { it.copy(extra = it.extra.copy(desplegable = -1)) }
     if (estado.value.extra.subOpcion >= 0) actualizar { it.copy(extra = it.extra.copy(subOpcion = -1, subSel = 0)) }

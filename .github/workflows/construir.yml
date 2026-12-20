@@ -2,7 +2,7 @@ name: Construir APK
 
 on:
   push:
-    branches: ['fix/teclado-audio-imagenes']
+    branches: ['fix/personalizacion-consola-thor']
     # Cambios solo de textos, imágenes del README o plantillas de GitHub no crean una versión nueva.
     paths-ignore:
       - "**.md"
@@ -30,7 +30,7 @@ jobs:
     env:
       DIPTICO_REPORTES_URL: ${{ vars.DIPTICO_REPORTES_URL }}
       # Candidata puntual autorizada, solo artefactos. No fusionar esta rama ni publicar Releases.
-      FIRMAR: ${{ github.event_name == 'push' && github.ref == 'refs/heads/fix/teclado-audio-imagenes' }}
+      FIRMAR: ${{ github.event_name == 'push' && github.ref == 'refs/heads/fix/personalizacion-consola-thor' }}
     outputs:
       numero: ${{ steps.paquete.outputs.numero }}
     steps:
@@ -78,7 +78,7 @@ jobs:
           echo "Versión de esta compilación: $nombre"
 
       - name: Probar perfiles, navegación y estabilidad
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.Revision153Test" --tests "cl.nikalbazu.diptico.WidgetsAdaptablesTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --tests "cl.nikalbazu.diptico.CanalDipticoTest" --tests "cl.nikalbazu.diptico.Version21Test" --tests "cl.nikalbazu.diptico.RefinamientoThorTest" --tests "cl.nikalbazu.diptico.EntradaThorTest" --no-daemon
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.Revision153Test" --tests "cl.nikalbazu.diptico.WidgetsAdaptablesTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --tests "cl.nikalbazu.diptico.CanalDipticoTest" --tests "cl.nikalbazu.diptico.Version21Test" --tests "cl.nikalbazu.diptico.RefinamientoThorTest" --tests "cl.nikalbazu.diptico.EntradaThorTest" --tests "cl.nikalbazu.diptico.PersonalizarConsolaThorTest" --no-daemon
 
       - name: Compilar y verificar firma de distribución
         if: env.FIRMAR == 'true'
@@ -160,8 +160,8 @@ jobs:
 
       # Las fotos tardan varios minutos: solo se sacan cuando se piden (rama de revisión, a mano o con [capturas] en el commit).
       - name: Sacar fotos de las pantallas
-        if: github.ref == 'refs/heads/fix/teclado-audio-imagenes'
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas.entrada_*" --no-daemon
+        if: github.ref == 'refs/heads/fix/personalizacion-consola-thor'
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas.personalizacion_*" --no-daemon
 
       - name: Juntar las fotos
         if: always()

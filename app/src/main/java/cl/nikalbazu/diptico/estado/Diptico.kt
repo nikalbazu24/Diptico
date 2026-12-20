@@ -2131,7 +2131,7 @@ object Diptico {
             Panel.IMAGENES -> usarCandidato()
             Panel.GALERIA -> itemsGaleria(e).getOrNull(e.indice)?.accion?.invoke()
             Panel.ESTUDIO -> aceptarControl()
-            Panel.EDITAR_CONSOLA -> opcionesEditarConsola().getOrNull(e.indice)?.accion?.invoke()
+            Panel.EDITAR_CONSOLA -> aceptarPersonalizarConsola()
             Panel.APPS -> appsVisibles(e).getOrNull(e.indice)?.let { if (!fijarDesdeDock(it.paquete)) abrirPaquete(it.paquete) }
             Panel.ASISTENTE -> elementosAsistente().getOrNull(e.indice)?.accion?.invoke()
             Panel.CENTRO -> {
@@ -4896,9 +4896,17 @@ object Diptico {
 
     /** ← y → al personalizar una consola: cambian los valores que tienen ‹ › (como el color). */
     fun ladoEditarConsola(d: Int) {
-        val o = opcionesEditarConsola().getOrNull(estado.value.indice) ?: return
-        if (o.menos == null) return
-        if (d < 0) o.menos.invoke() else o.accion()
+        val e = estado.value
+        if (e.panel != Panel.EDITAR_CONSOLA || e.desplegable >= 0) return
+        val o = opcionesEditarConsola(e).getOrNull(e.indice) ?: return
+        if (o.apagada) return
+        val opciones = o.alternativas
+        if (!opciones.isNullOrEmpty() && o.elegir != null) {
+            val i = (o.elegida + d).coerceIn(opciones.indices)
+            if (i != o.elegida) o.elegir.invoke(i)
+        } else if (o.menos != null) {
+            if (d < 0) o.menos.invoke() else o.accion()
+        }
     }
 
     internal var editarDesdeMenu = false
@@ -4947,7 +4955,7 @@ object Diptico {
             Opcion("Imagen del ícono de carpeta", if (p.portadaCarpeta == null) "Buscar imagen" else "Propia ✓", Icono.PORTADA,
                 "Busca arte de la consola o de un juego en las fuentes disponibles, o elige una imagen de tus archivos.") { buscarCandidatos("c_portada") },
         ) + listOfNotNull(p.portadaCarpeta?.let {
-            Opcion("Restaurar portada de carpeta", icono = Icono.BORRAR) {
+            Opcion("Restaurar portada de carpeta", icono = Icono.BORRAR, ayuda = "Vuelve a la imagen original de la carpeta.") {
                 cambiarConsolaPropia(id) { it.copy(portadaCarpeta = null) }
                 actualizar { it.copy(indice = 0) }
             }

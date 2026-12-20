@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,125 +49,191 @@ import cl.nikalbazu.diptico.estado.*
  * tu historia con ella y una vista previa de lo que estás cambiando.
  */
 
-private fun gruposDe(l: List<Opcion>): List<String> = l.map { it.grupo ?: "Carpeta" }.distinct()
-
 private val NOTAS_SECCION = mapOf(
     "Carpeta" to "cómo se ve en la biblioteca", "Fondo" to "lo que va detrás en el inicio", "Imágenes" to "su logo", "Cajas" to "forma de los estuches",
     "Juego y sonido" to "emulador y música", "Restaurar" to "dejarla como venía",
 )
 
-/** Las opciones, arriba con dos pantallas ([angosto] = false) o a la izquierda con una (secciones en fila). */
+/** Las opciones en dos columnas de mando y una explicación, sin recortar nombres ni valores. */
 @Composable
 fun ConsolaOpcionesCV(e: Estado, angosto: Boolean = false) {
     val opciones = remember(e) { Diptico.opcionesEditarConsola(e) }
     val c = Consolas.porId(e.consolaEditando)
-    val grupos = gruposDe(opciones)
+    val grupos = gruposPersonalizar(opciones)
     val actual = opciones.getOrNull(e.indice)
-    val grupo = actual?.grupo ?: grupos.firstOrNull() ?: "Carpeta"
+    val grupo = grupoPersonalizar(actual)
+    val alternativas = if (e.desplegable >= 0) opciones.getOrNull(e.desplegable)?.alternativas else null
     LienzoBoceto(if (angosto) 1240f else 1920f, 1080f, Modifier.testTag("consola-opciones-cv"), fondo = LocalColeccion.current.fondo, zoom = if (angosto) 1f else ZOOM_ARRIBA) {
         val esc = LocalEscala.current
         val col = LocalColeccion.current
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf((c?.color ?: col.acento).copy(alpha = .30f), Color.Transparent))))
-        Column(Modifier.fillMaxSize().padding(horizontal = esc.d(64), vertical = esc.d(36)), verticalArrangement = Arrangement.spacedBy(esc.d(24))) {
-            // Encabezado
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(20))) {
-                if (c != null) Box(Modifier.size(esc.d(84)).clip(RoundedCornerShape(esc.d(26))).background(c.color.copy(alpha = .35f)), contentAlignment = Alignment.Center) {
-                    IconoConsola(c, 56f, Color.Transparent)
+        Column(Modifier.fillMaxSize().padding(horizontal = esc.d(40), vertical = esc.d(28)), verticalArrangement = Arrangement.spacedBy(esc.d(18))) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
+                if (c != null) Box(Modifier.size(esc.d(76)).clip(RoundedCornerShape(esc.d(24))).background(c.color.copy(alpha = .35f)), contentAlignment = Alignment.Center) {
+                    IconoConsola(c, 50f, Color.Transparent)
                 }
                 Column(Modifier.weight(1f)) {
-                    TB("PERSONALIZAR", 19f, color = col.sub, peso = FontWeight.ExtraBold, espaciado = 2.6f)
-                    TB(c?.bonito ?: "Carpeta", 48f, titulo = true)
+                    TB("PERSONALIZAR", 19f, color = col.sub, peso = FontWeight.ExtraBold, espaciado = 2f)
+                    TB(c?.bonito ?: "Carpeta", 42f, titulo = true, lineas = Int.MAX_VALUE)
                 }
-                if (!angosto) HoraBateria(58f, 23f)
+                if (!angosto) HoraBateria(56f, 22f)
             }
-            if (angosto) Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
-                grupos.forEach { g ->
-                    val on = g == grupo
-                    Box(Modifier.height(esc.d(58)).clip(CircleShape).background(if (on) col.elegido else col.vidrio).border(1.dp, col.borde, CircleShape)
-                        .clickable { irASeccion(opciones, g) }.padding(horizontal = esc.d(22)), contentAlignment = Alignment.Center) {
-                        TB(g, 21f, color = if (on) col.enElegido else col.texto, peso = FontWeight.ExtraBold)
-                    }
+            if (angosto) {
+                val fila = rememberLazyListState()
+                LaunchedEffect(grupo) {
+                    val i = grupos.indexOf(grupo)
+                    if (i >= 0) fila.scrollToItem(i)
                 }
-            }
-            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(36))) {
-                // Las secciones se deslizan (con el dedo o solas al elegir con L1/R1) si no caben todas.
-                val desliza = androidx.compose.foundation.rememberScrollState()
-                val altoSeccion = with(androidx.compose.ui.platform.LocalDensity.current) { esc.d(108).toPx() }
-                LaunchedEffect(grupo) { desliza.animateScrollTo(((grupos.indexOf(grupo) - 1).coerceAtLeast(0) * altoSeccion).toInt()) }
-                if (!angosto) Column(Modifier.width(esc.d(360)).fillMaxHeight().verticalScroll(desliza), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
-                    grupos.forEach { g ->
+                androidx.compose.foundation.lazy.LazyRow(state = fila, horizontalArrangement = Arrangement.spacedBy(esc.d(9))) {
+                    itemsIndexed(grupos) { _, g ->
                         val on = g == grupo
-                        Row(
-                            Modifier.fillMaxWidth().height(esc.d(96)).clip(RoundedCornerShape(esc.d(30)))
-                                .background(if (on) col.elegido else col.vidrio).border(1.dp, col.borde, RoundedCornerShape(esc.d(30)))
-                                .clickable { irASeccion(opciones, g) }.padding(horizontal = esc.d(24)),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(18)),
-                        ) {
-                            Box(Modifier.size(esc.d(14)).clip(CircleShape).background(if (on) (c?.color ?: col.acento) else col.texto.copy(alpha = .25f)))
-                            Column {
-                                TB(g, 29f, titulo = true, color = if (on) col.enElegido else col.texto)
-                                TB(NOTAS_SECCION[g] ?: "", 18f, color = if (on) col.enElegido.copy(alpha = .7f) else col.sub)
-                            }
+                        Box(Modifier.clip(CircleShape).background(if (on) col.elegido else col.vidrio)
+                            .clickable(enabled = alternativas == null) { Diptico.seleccionarSeccionConsola(g) }
+                            .padding(horizontal = esc.d(22), vertical = esc.d(12))) {
+                            TB(g, 23f, color = if (on) col.enElegido else col.texto, lineas = Int.MAX_VALUE)
                         }
                     }
                 }
-                // Las opciones de la sección
-                Column(Modifier.weight(1f).fillMaxHeight().vidrio(36f).padding(esc.d(26)), verticalArrangement = Arrangement.spacedBy(esc.d(10))) {
-                    val deGrupo = opciones.withIndex().filter { (it.value.grupo ?: "Carpeta") == grupo }
-                    TB("${grupo.uppercase()} · ${deGrupo.size} OPCIONES", 19f, color = col.sub, peso = FontWeight.ExtraBold, espaciado = 2.6f, modifier = Modifier.padding(start = esc.d(8)))
-                    val lista = rememberLazyListState()
-                    LaunchedEffect(e.indice, grupo) {
-                        val k = deGrupo.indexOfFirst { it.index == e.indice }
-                        val vistos = lista.layoutInfo.visibleItemsInfo.filter { it.offset >= 0 && it.offset + it.size <= lista.layoutInfo.viewportEndOffset }.map { it.index }
-                        if (k >= 0 && k !in vistos) lista.animateScrollToItem(k)
-                    }
-                    LazyColumn(state = lista, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(10))) {
-                        itemsIndexed(deGrupo) { _, (i, o) ->
-                            val on = i == e.indice
-                            Row(
-                                Modifier.fillMaxWidth().height(esc.d(96)).clip(RoundedCornerShape(esc.d(28)))
-                                    .background(if (on) col.texto.copy(alpha = .10f) else col.texto.copy(alpha = .03f))
-                                    .then(if (on) Modifier.border(3.dp, col.texto, RoundedCornerShape(esc.d(28))) else Modifier)
-                                    .clickable { if (on) o.accion() else Diptico.elegirIndice(i) }.padding(horizontal = esc.d(28)),
-                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(16)),
-                            ) {
-                                TB(o.titulo, 27f, peso = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                                Row(Modifier.height(esc.d(52)).clip(CircleShape).background(if (on) col.elegido else col.texto.copy(alpha = .08f)),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    if (o.menos != null && on) Box(Modifier.fillMaxHeight().clickable { o.menos.invoke() }.padding(horizontal = esc.d(14)), contentAlignment = Alignment.Center) { TB("◀", 17f, color = col.enElegido, traducir = false) }
-                                    TB(o.valor.ifEmpty { "›" }, 21f, color = if (on) col.enElegido else col.texto, peso = FontWeight.ExtraBold, traducir = o.valor.isEmpty(),
-                                        modifier = Modifier.padding(horizontal = if (o.menos != null && on) 0.dp else esc.d(20)))
-                                    if (o.menos != null && on) Box(Modifier.fillMaxHeight().clickable { o.accion() }.padding(horizontal = esc.d(14)), contentAlignment = Alignment.Center) { TB("▶", 17f, color = col.enElegido, traducir = false) }
+            }
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(22))) {
+                if (!angosto) {
+                    Column(Modifier.weight(.24f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
+                        EncabezadoMandoConsola("Stick izquierdo", "Sección")
+                        val lista = rememberLazyListState()
+                        LaunchedEffect(grupo) {
+                            val i = grupos.indexOf(grupo)
+                            if (i >= 0 && lista.layoutInfo.visibleItemsInfo.none { it.index == i && it.offset >= 0 && it.offset + it.size <= lista.layoutInfo.viewportEndOffset }) lista.scrollToItem(i)
+                        }
+                        LazyColumn(state = lista, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(9))) {
+                            itemsIndexed(grupos) { _, g ->
+                                val on = g == grupo
+                                val forma = RoundedCornerShape(esc.d(24))
+                                Row(Modifier.fillMaxWidth().heightIn(min = esc.d(82)).clip(forma)
+                                    .background(if (on) col.elegido else col.vidrio).border(1.dp, col.borde, forma)
+                                    .clickable(enabled = alternativas == null) { Diptico.seleccionarSeccionConsola(g) }
+                                    .padding(horizontal = esc.d(20), vertical = esc.d(13)),
+                                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
+                                    Box(Modifier.size(esc.d(12)).clip(CircleShape).background(if (on) col.enElegido else col.sub))
+                                    Column(Modifier.weight(1f)) {
+                                        TB(g, 28f, titulo = true, color = if (on) col.enElegido else col.texto, lineas = Int.MAX_VALUE)
+                                        TB(NOTAS_SECCION[g].orEmpty(), 17f, color = if (on) col.enElegido else col.sub, lineas = Int.MAX_VALUE)
+                                    }
                                 }
                             }
                         }
                     }
-                    if (angosto && actual != null) TB(actual.ayuda, 21f, color = col.sub, lineas = 2, modifier = Modifier.padding(horizontal = esc.d(10)))
                 }
-                // Qué hace (solo con el ancho de arriba)
-                if (!angosto) Column(Modifier.width(esc.d(470)).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(20))) {
-                    Column(Modifier.fillMaxWidth().vidrio(36f).padding(esc.d(32)), verticalArrangement = Arrangement.spacedBy(esc.d(14))) {
-                        TB("QUÉ HACE", 18f, color = col.sub, peso = FontWeight.ExtraBold, espaciado = 2.6f)
-                        TB(actual?.titulo ?: "", 34f, titulo = true, lineas = 2)
-                        TB(actual?.ayuda?.ifBlank { "Aprieta A para cambiarlo." } ?: "", 23f, color = col.sub, lineas = 6, interlineado = 32f)
+                Column(Modifier.weight(if (angosto) 1f else .48f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
+                    EncabezadoMandoConsola("Stick derecho", "Opción")
+                    Column(Modifier.weight(1f).fillMaxWidth().vidrio(30f).padding(esc.d(18)), verticalArrangement = Arrangement.spacedBy(esc.d(10))) {
+                        val deGrupo = opciones.withIndex().filter { grupoPersonalizar(it.value) == grupo }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
+                            TB(if (alternativas != null) actual?.titulo.orEmpty() else grupo, 26f, titulo = true, lineas = Int.MAX_VALUE, modifier = Modifier.weight(1f))
+                            val pos = if (alternativas != null) e.desplegableSel + 1 else deGrupo.indexOfFirst { it.index == e.indice } + 1
+                            TB("$pos / ${alternativas?.size ?: deGrupo.size}", 20f, color = col.sub, traducir = false)
+                        }
+                        if (alternativas != null) {
+                            val lista = rememberLazyListState()
+                            LaunchedEffect(e.desplegableSel) {
+                                if (e.desplegableSel in alternativas.indices) lista.scrollToItem(e.desplegableSel)
+                            }
+                            LazyColumn(state = lista, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                                itemsIndexed(alternativas) { i, valor ->
+                                    val on = i == e.desplegableSel
+                                    val forma = RoundedCornerShape(esc.d(20))
+                                    Row(Modifier.fillMaxWidth().heightIn(min = esc.d(72)).clip(forma)
+                                        .background(if (on) col.elegido else col.vidrio)
+                                        .clickable { Diptico.elegirDesplegable(i) }.padding(esc.d(16)),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        TB(valor, 26f, color = if (on) col.enElegido else col.texto, lineas = Int.MAX_VALUE, traducir = false, modifier = Modifier.weight(1f))
+                                        if (i == actual?.elegida) TB("✓", 26f, color = if (on) col.enElegido else col.texto, traducir = false)
+                                    }
+                                }
+                            }
+                        } else {
+                            val lista = rememberLazyListState()
+                            LaunchedEffect(e.indice, grupo) {
+                                val k = deGrupo.indexOfFirst { it.index == e.indice }
+                                if (k >= 0 && lista.layoutInfo.visibleItemsInfo.none { it.index == k && it.offset >= 0 && it.offset + it.size <= lista.layoutInfo.viewportEndOffset }) lista.scrollToItem(k)
+                            }
+                            LazyColumn(state = lista, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                                itemsIndexed(deGrupo) { _, (i, o) ->
+                                    val on = i == e.indice
+                                    val forma = RoundedCornerShape(esc.d(22))
+                                    Row(Modifier.fillMaxWidth().heightIn(min = esc.d(82)).clip(forma)
+                                        .background(if (on) col.texto.copy(alpha = .13f) else col.vidrio)
+                                        .then(if (on) Modifier.border(3.dp, col.texto, forma) else Modifier)
+                                        .clickable(enabled = !o.apagada) {
+                                            if (on) Diptico.aceptarPersonalizarConsola() else Diptico.seleccionarOpcionConsola(i)
+                                        }.padding(horizontal = esc.d(18), vertical = esc.d(12)),
+                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(14))) {
+                                        o.icono?.let { IconoDiptico(it, col.texto, 30f, acento = col.acento) }
+                                        // Separar título y valor libera todo el ancho, incluso para nombres de emuladores y juegos largos.
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(3))) {
+                                            TB(o.titulo, 27f, peso = FontWeight.ExtraBold, lineas = Int.MAX_VALUE)
+                                            if (o.valor.isNotBlank()) TB(o.valor, 22f, color = col.sub, lineas = Int.MAX_VALUE, traducir = false)
+                                        }
+                                        if (o.menos != null || !o.alternativas.isNullOrEmpty()) {
+                                            TB("‹ ›", 24f, color = col.sub, traducir = false)
+                                        } else TB("›", 28f, color = col.sub, traducir = false)
+                                    }
+                                }
+                            }
+                        }
                     }
-                    if (!e.unaPantalla) Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(36))).border(2.dp, col.borde, RoundedCornerShape(esc.d(36))).padding(esc.d(26)),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(18)),
-                    ) {
-                        Box(Modifier.size(esc.d(56)).clip(CircleShape).background(col.elegido), contentAlignment = Alignment.Center) { TB(if (e.intercambiar) "↑" else "↓", 26f, color = col.enElegido, titulo = true, traducir = false) }
-                        TB("Lo ves cambiar en vivo en la otra pantalla.", 22f, color = col.sub, lineas = 2, modifier = Modifier.weight(1f))
+                    if (angosto && actual != null) {
+                        Column(Modifier.fillMaxWidth().weight(.34f).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = esc.d(8))) {
+                            TB(actual.ayuda.ifBlank { "Aprieta A para cambiarlo." }, 21f, color = col.sub, lineas = Int.MAX_VALUE)
+                        }
+                    }
+                }
+                if (!angosto) {
+                    Column(Modifier.weight(.28f).fillMaxHeight().vidrio(30f).padding(esc.d(22)), verticalArrangement = Arrangement.spacedBy(esc.d(15))) {
+                        TB("QUÉ HACE", 19f, color = col.sub, peso = FontWeight.ExtraBold, espaciado = 2f)
+                        val des = androidx.compose.foundation.rememberScrollState()
+                        LaunchedEffect(e.indice) { des.scrollTo(0) }
+                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(des), verticalArrangement = Arrangement.spacedBy(esc.d(15))) {
+                            TB(actual?.titulo.orEmpty(), 32f, titulo = true, lineas = Int.MAX_VALUE)
+                            TB(actual?.ayuda?.ifBlank { "Aprieta A para cambiarlo." }.orEmpty(), 24f, color = col.texto, lineas = Int.MAX_VALUE, interlineado = 32f)
+                            if (actual != null && (actual.menos != null || !actual.alternativas.isNullOrEmpty()) && alternativas == null) {
+                                TB("Cambiar sin abrir", 21f, color = col.sub, lineas = Int.MAX_VALUE)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
+                                    listOf(-1, 1).forEach { d ->
+                                        Box(Modifier.weight(1f).clip(RoundedCornerShape(esc.d(18))).background(col.vidrioFuerte)
+                                            .clickable { Diptico.ladoEditarConsola(d) }.padding(esc.d(12)), contentAlignment = Alignment.Center) {
+                                            TB(if (d < 0) "←" else "→", 28f, traducir = false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (actual != null && !actual.apagada) {
+                            val accion = if (alternativas != null) "Elegir" else if (actual.menos != null) "Cambiar" else "Abrir"
+                            BotonTecla("A", accion, { Diptico.aceptarPersonalizarConsola() }, Modifier.fillMaxWidth(), alto = 64f, principal = true, letra = 25f)
+                        }
+                        if (!e.unaPantalla) TB("Lo ves cambiar en vivo en la otra pantalla.", 20f, color = col.sub, lineas = Int.MAX_VALUE)
                     }
                 }
             }
-            PistasFinas("L1 R1" to "Sección", "↕" to "Opción", "◀ ▶" to "Cambiar sin abrir", "A" to "Abrir", "B" to "Volver a las carpetas")
+            if (alternativas != null) PistasFinas("↕" to "Opción", "A" to "Elegir", "B" to "Volver")
+            else PistasFinas("L1 R1" to "Sección", "↕" to "Opción", "A" to "Abrir", "B" to "Volver")
         }
     }
 }
 
-private fun irASeccion(l: List<Opcion>, g: String) {
-    val i = l.indexOfFirst { (it.grupo ?: "Carpeta") == g }
-    if (i >= 0) Diptico.elegirIndice(i)
+@Composable
+private fun EncabezadoMandoConsola(stick: String, titulo: String) {
+    val esc = LocalEscala.current
+    val col = LocalColeccion.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = esc.d(4)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
+        Box(Modifier.size(esc.d(52)).clip(CircleShape).border(2.dp, col.texto, CircleShape), contentAlignment = Alignment.Center) {
+            TB("↕", 28f, color = col.texto, traducir = false)
+        }
+        Column(Modifier.weight(1f)) {
+            TB(stick, 24f, peso = FontWeight.ExtraBold, color = col.texto, lineas = Int.MAX_VALUE)
+            TB(titulo, 18f, color = col.sub, lineas = Int.MAX_VALUE)
+        }
+    }
 }
 
 /** El panel vivo: la consola grande, tu historia con ella, cómo se verá lo que cambias, tu más jugado y un dato de DIPPO. */
@@ -209,7 +276,7 @@ fun ConsolaVivaCV(e: Estado) {
                         ChipCifra("$terminados", "terminados")
                     }
                     if (!c.sinEmulador) Row(
-                        Modifier.clip(CircleShape).background(Color(0x2E2EC4A6)).border(1.dp, Color(0x802EC4A6), CircleShape).clickable { Diptico.elegirIndice(opciones.indexOfFirst { it.titulo == "Emulador" }.coerceAtLeast(0)) }
+                        Modifier.clip(CircleShape).background(Color(0x2E2EC4A6)).border(1.dp, Color(0x802EC4A6), CircleShape).clickable { Diptico.seleccionarOpcionConsola(opciones.indexOfFirst { it.titulo == "Emulador" }.coerceAtLeast(0)) }
                             .padding(horizontal = esc.d(20), vertical = esc.d(12)),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10)),
                     ) {
