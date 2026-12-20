@@ -3,6 +3,7 @@
     <!-- Android 12 o superior: la pantalla de carga del sistema ya muestra el logo de Díptico. -->
     <style name="Theme.Diptico" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:colorAccent">@color/acento_identidad</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
