@@ -115,6 +115,11 @@ internal fun Diptico.juegoDeCarpetaParaArte(e: Estado, nombre: String?): Juego? 
 }
 
 
+/** También acepta resultados durante la edición de la consulta, sin salir del cuadro de texto. */
+internal fun Estado.recibeBusquedaImagen(tipo: String, titulo: String): Boolean =
+    candidatoPara == tipo && nombreImagen == titulo &&
+        (panel == Panel.IMAGENES || (panel == Panel.CLAVE && textoPara == "buscar_imagen"))
+
 internal fun Diptico.lanzarBusquedaImagenes(
     tipo: String,
     titulo: String,
@@ -126,8 +131,10 @@ internal fun Diptico.lanzarBusquedaImagenes(
         buscandoCandidatos = true, indice = 0, nombreImagen = titulo, fuenteImagen = "todas") }
     busquedaImagenes = scope.launch {
         val lista = withContext(Dispatchers.IO) { runCatching(buscar).getOrDefault(emptyList()) }
-        if (estado.value.panel == Panel.IMAGENES) {
-            actualizar { it.copy(candidatos = (iniciales + lista).distinctBy { it.url }, buscandoCandidatos = false) }
+        actualizar { actual ->
+            if (actual.recibeBusquedaImagen(tipo, titulo))
+                actual.copy(candidatos = (iniciales + lista).distinctBy { it.url }, buscandoCandidatos = false)
+            else actual
         }
     }
 }
@@ -145,7 +152,7 @@ fun Diptico.buscarCandidatos(tipo: String, nombre: String? = null) {
             Descargas.candidatosConsola(consola, "c_icono", titulo, "", null)
         } else emptyList()
         lanzarBusquedaImagenes(tipo, titulo, iniciales) {
-            val wiki = if (tipo == "c_icono" || consola == null && consulta == null) null
+            val wiki = if ((tipo == "c_icono" || consola == null) && consulta == null) null
             else runCatching { Fichas.buscar(app, titulo, "") }.getOrNull()
             val plataforma = consola?.let { Descargas.candidatosConsola(it, tipo, titulo, e.claveSgdb, wiki) }
                 ?: listOfNotNull(wiki?.principal)
@@ -168,7 +175,9 @@ fun Diptico.buscarCandidatos(tipo: String, nombre: String? = null) {
     val titulo = consulta ?: j.titulo
     lanzarBusquedaImagenes(tipo, titulo) {
         val wiki = if (nombre == null) e.ficha ?: Fichas.buscar(app, titulo, c.bonito) else Fichas.buscar(app, titulo, c.bonito)
-        Descargas.candidatos(app, crudo, c, tipo, titulo, e.claveSgdb, wiki, e.raspadores)
+        val muestra = if (consulta == null || Busqueda.normalizar(titulo) == Busqueda.normalizar(j.titulo)) crudo
+        else crudo.copy(archivo = titulo, titulo = titulo)
+        Descargas.candidatos(app, muestra, c, tipo, titulo, e.claveSgdb, wiki, e.raspadores)
     }
 }
 

@@ -342,6 +342,25 @@ internal fun maxBorrador(e: Estado): Int = when {
     else -> 200
 }
 
+/** La IME entrega texto y selección juntos; la otra pantalla ve ese mismo cambio. */
+internal fun borradorNativo(e: Estado, texto: String, ancla: Int, cursor: Int): Estado {
+    var limitado = texto.take(maxBorrador(e))
+    // No cortar un emoji por la mitad en el límite UTF-16 de Android.
+    if (limitado.length < texto.length && limitado.lastOrNull()?.isHighSurrogate() == true) limitado = limitado.dropLast(1)
+    val a = ancla.coerceIn(0, limitado.length)
+    val c = cursor.coerceIn(0, limitado.length)
+    return e.copy(borrador = limitado, ancla = a.takeIf { it != c }, cursor = if (c == limitado.length) -1 else c)
+}
+
+fun Diptico.cambiarTextoNativo(texto: String, ancla: Int, cursor: Int) {
+    actualizar { e -> if (e.panel == Panel.CLAVE || e.panel == Panel.PASO) borradorNativo(e, texto, ancla, cursor) else e }
+}
+
+fun Diptico.cambiarTecladoPropio(propio: Boolean) {
+    almacen.guardarBool("tecladoPropio", propio)
+    actualizar { it.copy(tecladoPropio = propio) }
+}
+
 fun Diptico.cambiarBorrador(texto: String) {
     actualizar { it.copy(borrador = texto.take(maxBorrador(it))) }
 }

@@ -310,12 +310,10 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             }
             lista += Opcion(
                 "Teclado", if (e.tecladoPropio) "Díptico, en la otra pantalla" else "El de Android", Icono.TEXTO,
-                "Con dos pantallas, el teclado de Díptico aparece en la pantalla contraria para que veas lo que escribes. Se usa con la cruceta o tocando.",
+                "Con dos pantallas, el texto se muestra arriba y el teclado abajo. El de Android usa el teclado del sistema; el de Díptico también se controla con la cruceta.",
                 apagada = e.unaPantalla,
             ) {
-                val v = !estado.value.tecladoPropio
-                almacen.guardarBool("tecladoPropio", v)
-                actualizar { it.copy(tecladoPropio = v) }
+                cambiarTecladoPropio(!estado.value.tecladoPropio)
             }
             lista += Opcion(
                 "Intercambiar pantallas", if (e.intercambiar) "Sí" else "No", Icono.INTERCAMBIAR,

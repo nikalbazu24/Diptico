@@ -21,7 +21,7 @@ object Sonidos {
     var activo = true
 
     @Volatile
-    var volumen = 0.6f
+    var volumen = 1f
 
     /** Juego de sonidos del tema ("" = los normales, "bloques" = madera y pops). */
     @Volatile
@@ -121,7 +121,7 @@ object Sonidos {
         val id = ids["nota"] ?: return
         val ahora = SystemClock.uptimeMillis()
         if (ahora - ultimoMover < 80 && flujoMover != 0) { pool?.stop(flujoMover); flujoMover = 0 }
-        pool?.play(id, volumen * 0.9f, volumen * 0.9f, 1, 0, 2f.pow(gradoDe(indice) / 12f))
+        pool?.play(id, volumen, volumen, 1, 0, 2f.pow(gradoDe(indice) / 12f))
     }
 
     fun consola() { tocar("consola") }

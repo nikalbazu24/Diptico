@@ -353,6 +353,9 @@ internal fun VistaCandidato(e: Estado) {
         } else {
             Detalle(if (e.buscandoCandidatos) "Buscando opciones…" else "Sin opciones", 16f, color = Color.White)
         }
+        if (e.buscandoCandidatos && c != null) Box(Modifier.align(Alignment.TopStart).padding(esc.d(12)).background(Color.Black.copy(alpha = .8f)).padding(esc.d(8))) {
+            Detalle("Buscando en las fuentes disponibles…", 14f, color = Color.White)
+        }
     }
 }
 
@@ -372,7 +375,7 @@ fun PanelImagenes(e: Estado) {
                 Spacer(Modifier.width(esc.d(10)))
                 Column(Modifier.weight(1f)) {
                     Texto("Tienda de imágenes · ${Diptico.nombreCandidato(e.candidatoPara)}", 18f, lineas = 1)
-                    Detalle(if (e.candidatoPara.startsWith("c_")) "Buscando: ${e.nombreImagen}" else if (e.nombreImagen.isNotBlank() && e.nombreImagen != j?.titulo) "Buscando: ${e.nombreImagen}" else j?.titulo ?: "", 12.5f, lineas = 1)
+                    Detalle(e.nombreImagen.ifBlank { j?.titulo.orEmpty() }, 12.5f, lineas = 1)
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(50)).background(p.superficie).clickable { Diptico.abrirTexto("buscar_imagen", e.nombreImagen) }

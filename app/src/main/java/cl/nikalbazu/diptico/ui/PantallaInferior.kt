@@ -165,8 +165,8 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             Panel.BUSCAR -> PanelBuscar(e)
             Panel.CENTRO -> Box(Modifier.fillMaxSize())
             Panel.CARPETAS -> PanelCarpetas(e)
-            Panel.PASO -> PanelPaso(e)
-            Panel.CLAVE -> PanelClave(e)
+            Panel.PASO -> if (!e.textoSeparado && e.panel == panel) PanelPaso(e)
+            Panel.CLAVE -> if (!e.textoSeparado && e.panel == panel) PanelClave(e)
             Panel.PORTS -> PanelPorts(e)
             Panel.FICHA -> PanelFicha(e)
             Panel.ESTADISTICAS -> PanelEstadisticas(e)
@@ -523,7 +523,7 @@ private fun CampoTexto(valor: String, ejemplo: String, alListo: () -> Unit, nume
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val est = Diptico.estado.collectAsState().value
-    if (est.conTeclado) {
+    if (est.conTeclado || est.textoSeparado) {
         // Se escribe con el teclado de Díptico, en la otra pantalla.
         Column(verticalArrangement = Arrangement.spacedBy(esc.d(6))) {
             TextoEscrito(
@@ -531,47 +531,28 @@ private fun CampoTexto(valor: String, ejemplo: String, alListo: () -> Unit, nume
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(16))).background(p.fondo)
                     .border(esc.d(2), Uva.copy(alpha = 0.6f), RoundedCornerShape(esc.d(16))).padding(esc.d(12)),
                 cursor = est.cursor, seleccion = Diptico.seleccion(est), oculto = numerico,
+                alTocar = { Diptico.ponerCursor(it) }, alDobleToque = { Diptico.seleccionarPalabra(it) },
+                alArrastrar = { a, z -> Diptico.seleccionarTexto(a, z) },
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoDiptico(Icono.INTERCAMBIAR, Coral, 15f)
                 Spacer(Modifier.width(esc.d(6)))
                 Detalle("El teclado está en la otra pantalla", 12.5f, lineas = 1)
+                if (est.textoSeparado) {
+                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.clickable { Diptico.cambiarTecladoPropio(!est.tecladoPropio) }.padding(esc.d(6))) {
+                        Texto(if (est.tecladoPropio) "El de Android" else "Teclado de Díptico", 12.5f, color = p.tinta, lineas = 1)
+                    }
+                }
             }
         }
         return
     }
-    val foco = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        delay(150)
-        try { foco.requestFocus() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
-    }
-    BasicTextField(
-        value = valor,
-        onValueChange = { Diptico.cambiarBorrador(it) },
-        textStyle = TextStyle(color = p.tinta, fontSize = esc.s(17), fontFamily = Fredoka, fontWeight = FontWeight.Medium),
-        cursorBrush = SolidColor(Uva),
-        singleLine = numerico,
-        keyboardOptions = KeyboardOptions(
-            capitalization = if (numerico) KeyboardCapitalization.None else KeyboardCapitalization.Sentences,
-            keyboardType = if (numerico) KeyboardType.Password else KeyboardType.Text,
-            imeAction = ImeAction.Done,
-        ),
-        keyboardActions = KeyboardActions(onDone = { alListo() }),
-        modifier = Modifier.fillMaxWidth().focusRequester(foco)
-            .clip(RoundedCornerShape(esc.d(16))).background(p.fondo)
-            .border(esc.d(2), p.linea, RoundedCornerShape(esc.d(16)))
-            .padding(esc.d(12)).heightIn(min = esc.d(alto - 24f)),
-        decorationBox = { campo ->
-            Box {
-                if (valor.isEmpty()) Texto(ejemplo, 17f, color = p.tenue, peso = FontWeight.Medium)
-                campo()
-            }
-        },
-    )
+    CampoAndroidSincronizado(est, ejemplo, numerico, alto, alListo)
 }
 
 @Composable
-private fun PanelPaso(e: Estado) {
+internal fun PanelPaso(e: Estado) {
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     Velo {
@@ -781,7 +762,7 @@ internal fun PanelClave(e: Estado) {
                     CodigoQR(e.enlaceUrl ?: url, 72f)
                 }
             }
-            val esClave = e.textoPara == "sgdb" || e.textoPara == "discord_secreto" || e.textoPara.startsWith("ia_clave") || e.textoPara == "ra_clave" || (e.textoPara.startsWith("ras_") && e.textoPara != "ras_ssUsuario")
+            val esClave = e.textoSecreto
             CampoTexto(e.borrador, ejemplo as String, { Diptico.guardarClave() }, numerico = esClave, alto = if (e.textoPara == "notas" || e.textoPara == "reporte_fallas") 130f else 60f)
             Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
                 BotonGrande("B · Cancelar", p.fondo2, p.tinta, Modifier.weight(1f)) { Diptico.cerrarPanel() }
