@@ -168,15 +168,11 @@ fun Diptico.azarDeConsola(id: String) {
 }
 
 /** L1/R1 en Personalizar consola: salta a la primera opción de la sección siguiente o anterior. */
-fun Diptico.seccionEditarConsola(d: Int) {
+fun Diptico.seccionEditarConsola(d: Int, envolver: Boolean = true) {
     val e = estado.value
-    val l = opcionesEditarConsola(e)
-    val grupos = l.map { it.grupo ?: "" }.distinct()
-    val actual = grupos.indexOf(l.getOrNull(e.indice)?.grupo ?: "").coerceAtLeast(0)
-    val g = grupos.getOrNull((actual + d).mod(grupos.size)) ?: return
-    val i = l.indexOfFirst { (it.grupo ?: "") == g }.coerceAtLeast(0)
-    actualizar { it.copy(indice = i) }
-    Sonidos.mover()
+    if (e.panel != Panel.EDITAR_CONSOLA || e.desplegable >= 0) return
+    val i = indiceSeccionPersonalizar(opcionesEditarConsola(e), e.indice, d, envolver)
+    if (i == e.indice) Sonidos.borde() else seleccionarOpcionConsola(i)
 }
 
 /**

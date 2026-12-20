@@ -1780,6 +1780,15 @@ class Capturas {
     @Config(qualifiers = ARRIBA)
     @Test fun t490_cv_estudio_abajo_en_arriba() = foto("490_cv_estudio_abajo_en_arriba", estudio(0, 0).let { it.copy(extra = it.extra.copy()) }, Rol.INFERIOR, mi = 0)
     // Personalizar consola (boceto 9): opciones arriba, panel vivo abajo, y en una pantalla lado a lado.
+    private fun personalizacionThor(indice: Int) = cv().copy(enSistemas = true, vistaConsolas = "carpetas", panel = Panel.EDITAR_CONSOLA,
+        consolaEditando = "snes", indice = indice, consolasPropias = mapOf("snes" to ConsolaPropia(
+            nombre = "Mi colección de Super Nintendo y juegos clásicos", portadaCarpeta = "file:///prueba.png")))
+
+    @Test fun personalizacion_carpeta() = foto("personalizacion_carpeta", personalizacionThor(1), Rol.SUPERIOR)
+    @Test fun personalizacion_valor_largo() = foto("personalizacion_valor_largo", personalizacionThor(2), Rol.SUPERIOR)
+    @Test fun personalizacion_fondo() = foto("personalizacion_fondo", personalizacionThor(7), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO)
+    @Test fun personalizacion_vista_previa() = foto("personalizacion_vista_previa", personalizacionThor(2), Rol.INFERIOR, mi = 1)
     @Test fun t491_cv_consola_opciones() = foto("491_cv_consola_opciones", cv(cv().copy(enSistemas = true, vistaConsolas = "carpetas")).copy(panel = Panel.EDITAR_CONSOLA, consolaEditando = "snes", indice = 3), Rol.SUPERIOR)
     @Config(qualifiers = ABAJO)
     @Test fun t492_cv_consola_viva() = foto("492_cv_consola_viva", cv(cv().copy(enSistemas = true, vistaConsolas = "carpetas")).copy(panel = Panel.EDITAR_CONSOLA, consolaEditando = "snes", indice = 3), Rol.INFERIOR, mi = 1)

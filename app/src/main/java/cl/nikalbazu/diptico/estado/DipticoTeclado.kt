@@ -414,13 +414,13 @@ fun Diptico.moverIndice(delta: Int) {
     moverIndiceSolo(delta)
     val ahora = estado.value
     // Si no se movió nada, llegaste al borde: suena distinto.
-    if (delta != 0 && ahora.indice == antes.indice && ahora.seccion == antes.seccion && ahora.panel == antes.panel && ahora.widgetSel == antes.widgetSel) Sonidos.borde()
+    if (delta != 0 && ahora.indice == antes.indice && ahora.seccion == antes.seccion && ahora.panel == antes.panel && ahora.widgetSel == antes.widgetSel && ahora.desplegableSel == antes.desplegableSel) Sonidos.borde()
 }
 
 
 internal fun Diptico.moverIndiceSolo(delta: Int) {
     val e = estado.value
-    if (e.panel in setOf(Panel.MENU, Panel.RAPIDO) && e.desplegable >= 0) {
+    if (e.panel in setOf(Panel.MENU, Panel.RAPIDO, Panel.EDITAR_CONSOLA) && e.desplegable >= 0) {
         val total = opcionDesplegada(e)?.alternativas?.size ?: 0
         if (total > 0) actualizar { it.copy(extra = it.extra.copy(desplegableSel = (it.desplegableSel + delta).coerceIn(0, total - 1))) }
         return
@@ -465,8 +465,8 @@ internal fun Diptico.moverIndiceSolo(delta: Int) {
             if (total > 0) actualizar { it.copy(indice = (it.indice + delta).coerceIn(0, total - 1)) }
         }
         Panel.EDITAR_CONSOLA -> {
-            val total = opcionesEditarConsola().size
-            if (total > 0) actualizar { it.copy(indice = (it.indice + delta).coerceIn(0, total - 1)) }
+            val i = indiceOpcionPersonalizar(opcionesEditarConsola(e), e.indice, delta)
+            if (i != e.indice) actualizar { it.copy(indice = i) }
         }
         Panel.ESTUDIO -> {
             val total = controlesEstudio(e).size

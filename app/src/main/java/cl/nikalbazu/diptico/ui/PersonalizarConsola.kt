@@ -74,7 +74,7 @@ fun PanelEditarConsola(e: Estado) {
                             Modifier.fillMaxWidth().height(esc.d(50)).clip(forma)
                                 .background(if (activa) p.superficie else p.superficie.copy(alpha = 0.55f))
                                 .then(if (activa) Modifier.border(esc.d(2), Uva, forma) else Modifier)
-                                .clickable { Diptico.elegirIndice(i) }.padding(horizontal = esc.d(10)),
+                                .clickable { if (activa) Diptico.aceptarPersonalizarConsola() else Diptico.seleccionarOpcionConsola(i) }.padding(horizontal = esc.d(10)),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             o.icono?.let {
@@ -117,6 +117,7 @@ fun PanelEditarConsola(e: Estado) {
                 }
             }
         }
+        if (e.desplegable >= 0) VentanaDesplegable(e)
     }
 }
 

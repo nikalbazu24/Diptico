@@ -846,7 +846,7 @@ object Teclas {
         val abajo = ev.action == KeyEvent.ACTION_DOWN
         val arriba = ev.action == KeyEvent.ACTION_UP
         // Modal de emulador por juego: captura TODA la entrada antes que el panel y el Home.
-        if (e.panel == Panel.RAPIDO && e.desplegable >= 0) {
+        if (e.panel in setOf(Panel.RAPIDO, Panel.EDITAR_CONSOLA) && e.desplegable >= 0) {
             if (abajo) when (code) {
                 KeyEvent.KEYCODE_DPAD_UP -> Diptico.moverIndice(-1)
                 KeyEvent.KEYCODE_DPAD_DOWN -> Diptico.moverIndice(1)
@@ -1182,6 +1182,23 @@ object Teclas {
         // Durante la configuración ambos sticks son cruceta, nunca cambian de consola ni de paso.
         if (!e.configurado && !e.intro && e.sesion == null) {
             pulsar(d, if (repetido) 1 else 0)
+            return
+        }
+        // Personalizar consola: cada stick tiene una columna fija, independientemente del modo global.
+        // Las alternativas abiertas se navegan con el derecho; los valores solo cambian al mover horizontalmente.
+        if (e.panel == Panel.EDITAR_CONSOLA && e.dialogo == null && e.donde == null &&
+            e.novedades < 0 && e.extra.carga == null && e.extra.perfilEn < 0 && e.extra.edicionPerfil == null) {
+            if (libre) {
+                if (e.desplegable >= 0) {
+                    if (!izquierdo && dy != 0) Diptico.moverIndice(dy)
+                } else if (izquierdo) {
+                    if (dy != 0) Diptico.seccionEditarConsola(dy, envolver = false)
+                } else if (dy != 0) {
+                    val antes = e.indice
+                    Diptico.moverIndice(dy)
+                    if (Diptico.estado.value.indice != antes) cl.nikalbazu.diptico.audio.Sonidos.mover()
+                } else if (dx != 0 && !repetido) Diptico.ladoEditarConsola(dx)
+            }
             return
         }
         // Si existe un panel, el stick actúa exclusivamente como cruceta DEL PANEL.
