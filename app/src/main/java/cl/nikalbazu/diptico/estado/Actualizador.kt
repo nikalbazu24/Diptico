@@ -29,7 +29,7 @@ import java.net.URL
 /** Una versión más nueva de Díptico publicada en GitHub. */
 data class VersionNueva(val numero: Int, val nombre: String, val url: String, val bytes: Long, val notas: String)
 
-    private const val REPO = "Nikalbazu24/diptico-frontend"
+private const val REPO = "nikalbazu24/Diptico-frontend"
 /**
  * Actualizaciones desde la misma app: mira las versiones publicadas en GitHub, avisa cuando hay una nueva,
  * la descarga y le pide a Android que la instale encima (se conservan tus juegos y ajustes).
@@ -38,9 +38,8 @@ object Actualizador {
     private const val CANAL = "actualizaciones"
     private const val AVISO = 4471
     private const val REVISION = 4472
-    // Aceptar las betas firmadas 1.1 y las siguientes del canal 2.0.
-    // La v2.0.0 se publica además como puente v1.1-beta.N para llegar a instalaciones antiguas.
-    private val patronBeta = Regex("""(?:1[.]1|2[.]0[.]\d+)-beta[.](\d+)""")
+    // Canal exclusivo de Díptico: nunca aceptar etiquetas o APK históricos de Origami.
+    private val patronBeta = Regex("""diptico-v(\d+\.\d+\.\d+-beta\.(\d+))""")
 
     /** Android reúne estas comprobaciones con otros trabajos cuando Díptico está cerrado. */
     fun programar(ctx: Context, activo: Boolean) {
@@ -65,21 +64,24 @@ object Actualizador {
 
     /** Busca en GitHub la versión más nueva. null si no hay una más nueva que esta (o no hay internet). */
     fun buscar(ctx: Context): VersionNueva? {
-        val c = URL("https://api.github.com/repos/$REPO/releases?per_page=6").openConnection() as HttpURLConnection
+        val c = URL("https://api.github.com/repos/$REPO/releases?per_page=100").openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
         c.setRequestProperty("Accept", "application/vnd.github+json")
         c.setRequestProperty("User-Agent", "Diptico")
         val texto = try { c.inputStream.bufferedReader().use { it.readText() } } finally { c.disconnect() }
-        val lista = JSONArray(texto)
-        val actual = numeroActual(ctx)
-        val movil = esMovil(ctx)
+        return seleccionarVersion(JSONArray(texto), numeroActual(ctx), esMovil(ctx))
+    }
+
+    internal fun seleccionarVersion(lista: JSONArray, actual: Int, movil: Boolean): VersionNueva? {
         var mejor: VersionNueva? = null
         for (k in 0 until lista.length()) {
             val r = lista.getJSONObject(k)
             if (r.optBoolean("draft")) continue
             val tag = r.optString("tag_name")
-            val n = patronBeta.matchEntire(tag.removePrefix("v"))?.groupValues?.get(1)?.toIntOrNull() ?: continue
+            val coincidencia = patronBeta.matchEntire(tag) ?: continue
+            val nombre = coincidencia.groupValues[1]
+            val n = coincidencia.groupValues[2].toIntOrNull() ?: continue
             if (n <= actual || (mejor != null && n <= mejor.numero)) continue
             val assets = r.optJSONArray("assets") ?: continue
             for (a in 0 until assets.length()) {
@@ -87,10 +89,11 @@ object Actualizador {
                 val archivoApk = o.optString("name")
                 // Cada versión baja su mismo tipo: la de consolas o la de teléfonos ("-movil").
                 val url = o.optString("browser_download_url")
-                if (o.optString("state") == "uploaded" && url.isNotBlank() &&
-                    archivoApk.endsWith(".apk") && archivoApk.contains("-movil") == movil) {
+                val esperado = "Diptico-v$nombre${if (movil) "-movil" else ""}.apk"
+                if (o.optString("state") == "uploaded" && url.startsWith("https://github.com/", ignoreCase = true) &&
+                    archivoApk == esperado && o.optLong("size") > 0) {
                     mejor = VersionNueva(
-                        n, tag.removePrefix("v"), url, o.optLong("size"),
+                        n, nombre, url, o.optLong("size"),
                         r.optString("body").lineSequence().map { it.trim() }.filter { it.isNotBlank() }.take(4).joinToString("\n"),
                     )
                     break

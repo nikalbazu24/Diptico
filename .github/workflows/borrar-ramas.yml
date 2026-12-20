@@ -1,38 +1,13 @@
-# Botón manual: borra todas las ramas del repositorio menos main.
-# Se usa desde GitHub › Actions › «Borrar ramas viejas» › Run workflow (escribir BORRAR para confirmar).
-name: Borrar ramas viejas
-
+name: Inventario de ramas (sin borrar)
 on:
   workflow_dispatch:
-    inputs:
-      confirmar:
-        description: 'Escribe BORRAR para borrar todas las ramas menos main'
-        required: true
-        default: ''
-
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  borrar:
+  inventario:
     runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.confirmar == 'BORRAR' }}
     steps:
-      - name: Borrar ramas
+      - name: Listar ramas sin cambiar nada
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -u
-          ramas=$(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name')
-          borradas=0; fallidas=0
-          for r in $ramas; do
-            if [ "$r" = "main" ]; then continue; fi
-            enc=$(printf '%s' "$r" | jq -sRr @uri)
-            if gh api -X DELETE "repos/$REPO/git/refs/heads/$enc" >/dev/null 2>&1; then
-              echo "Borrada: $r"; borradas=$((borradas+1))
-            else
-              echo "::warning::No se pudo borrar: $r"; fallidas=$((fallidas+1))
-            fi
-          done
-          echo "### Listo: $borradas ramas borradas, $fallidas no se pudieron (solo queda main)" >> "$GITHUB_STEP_SUMMARY"
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name'

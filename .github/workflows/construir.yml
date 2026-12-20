@@ -2,7 +2,7 @@ name: Construir APK
 
 on:
   push:
-    branches: [main, 'fix/**', 'release/**']
+    branches: ['fix/restaurar-diptico', 'recovery/**']
     # Cambios solo de textos, imágenes del README o plantillas de GitHub no crean una versión nueva.
     paths-ignore:
       - "**.md"
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       preparar_firma:
-        description: Crear un borrador con los APK firmados para probar en la consola
+        description: Construir artefactos firmados para pruebas privadas (no publica Releases)
         type: boolean
         default: false
 
@@ -24,12 +24,12 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    # Escribir solo para poder leer el borrador privado con el kit de Discord (GitHub no deja leer borradores con menos).
+    # Permiso necesario para leer el borrador privado con el kit de Discord; este flujo no publica.
     permissions:
       contents: write
     env:
       DIPTICO_REPORTES_URL: ${{ vars.DIPTICO_REPORTES_URL }}
-      FIRMAR: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/2.0.0' || github.ref == 'refs/heads/fix/153-liquid-glass') && (github.event_name == 'push' || inputs.preparar_firma) }}
+      FIRMAR: ${{ github.event_name == 'workflow_dispatch' && inputs.preparar_firma && (github.ref == 'refs/heads/fix/restaurar-diptico' || github.ref == 'refs/heads/main') }}
     outputs:
       numero: ${{ steps.paquete.outputs.numero }}
     steps:
@@ -62,16 +62,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
-            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v2.0.0" >/dev/null 2>&1; then
-              nombre="2.0.1-beta.$GITHUB_RUN_NUMBER"
-            else
-              nombre="2.0.0"
-            fi
-          elif [[ "$GITHUB_REF" == "refs/heads/release/2.0.0" ]]; then
-            nombre="2.0.0-rc.$GITHUB_RUN_NUMBER"
-          elif [[ "$FIRMAR" == "true" ]]; then
-            nombre="1.1-beta.$GITHUB_RUN_NUMBER"
+          # El último Origami oficial fue la compilación 943. No generar una candidata que Android trate como downgrade.
+          if [[ "$GITHUB_RUN_NUMBER" -le 943 ]]; then
+            echo "::error::El versionCode debe superar 943."
+            exit 1
+          fi
+          if [[ "$FIRMAR" == "true" ]]; then
+            nombre="3.1.0-rc.$GITHUB_RUN_NUMBER"
           else
             nombre="1.0-beta.$GITHUB_RUN_NUMBER"
           fi
@@ -80,7 +77,7 @@ jobs:
           echo "Versión de esta compilación: $nombre"
 
       - name: Probar perfiles, navegación y estabilidad
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.Revision153Test" --tests "cl.nikalbazu.diptico.WidgetsAdaptablesTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --no-daemon
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.Revision153Test" --tests "cl.nikalbazu.diptico.WidgetsAdaptablesTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --tests "cl.nikalbazu.diptico.CanalDipticoTest" --tests "cl.nikalbazu.diptico.Version21Test" --no-daemon
 
       - name: Compilar y verificar firma de distribución
         if: env.FIRMAR == 'true'
@@ -196,160 +193,3 @@ jobs:
 
       - name: Probar los gestos del editor
         run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.EditorWidgetsTest" --no-daemon
-
-  capturas_revision:
-    # Solo en la rama de revisión: deja las fotos en un borrador para revisarlas sin descargar artefactos.
-    needs: [apk]
-    if: github.ref == 'refs/heads/fix/revision-capturas' || contains(github.event.head_commit.message, '[capturas]')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: Diptico-APK
-          path: distribucion
-      - name: Subir las fotos a un borrador
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          zip=$(find distribucion -name 'Capturas-*.zip' | head -1)
-          test -n "$zip"
-          apks=$(find distribucion -name 'Diptico-*.apk' | tr '\n' ' ')
-          gh release delete revision-capturas --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
-          gh release create revision-capturas "$zip" $apks --draft --title "Revisión de capturas" --notes "Borrador temporal para revisar las pantallas." --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY"
-
-  distribuir_beta:
-    needs: [apk, gestos_widgets]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.preparar_firma)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: Diptico-APK
-          path: distribucion
-
-      - name: Revisar el tour y preparar las notas de la beta
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG_BETA: v${{ needs.apk.outputs.numero }}
-        run: |
-          set -euo pipefail
-          ruta=app/src/main/java/cl/nikalbazu/diptico/estado/Novedades.kt
-          leer_archivo() {
-            gh api "repos/$GITHUB_REPOSITORY/contents/$1?ref=$2" --jq .content | base64 -d
-          }
-          id_tour() {
-            sed -n 's/^[[:space:]]*const val ID = "\([^"]*\)".*/\1/p'
-          }
-
-          actual=$(leer_archivo "$ruta" "$GITHUB_SHA" | id_tour)
-          test -n "$actual"
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            anterior=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" |
-              jq -r --arg tag "$TAG_BETA" 'map(select(.draft == false and ((.tag_name | startswith("v1.1-beta.")) or (.tag_name | startswith("v2."))) and .tag_name != $tag))[0].tag_name // empty')
-            if [[ -n "$anterior" && "$actual" == "$(leer_archivo "$ruta" "$anterior" | id_tour)" ]]; then
-              echo "::error::Actualiza el ID y las páginas de Novedades antes de publicar otra beta."
-              exit 1
-            fi
-          fi
-
-          leer_archivo docs/novedades-beta.md "$GITHUB_SHA" > notas-beta.md
-          test -s notas-beta.md
-          cat >> notas-beta.md <<'EOF'
-
-          **Español.** APK normal para consolas Android y APK «-movil» para teléfonos.
-          [Guía de migración y firma](https://github.com/nikalbazu24/Diptico-frontend/blob/main/docs/distribucion.md).
-
-          **English.** Use the regular APK for Android handhelds and the «-movil» APK for phones.
-          EOF
-
-      - name: Publicar beta o guardar borrador manual
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ needs.apk.outputs.numero }}
-          target_commitish: ${{ github.sha }}
-          name: Díptico v${{ needs.apk.outputs.numero }}
-          prerelease: ${{ needs.apk.outputs.numero != '2.0.0' }}
-          draft: ${{ github.event_name != 'push' }}
-          fail_on_unmatched_files: true
-          files: |
-            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}.apk
-            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}-movil.apk
-          body_path: notas-beta.md
-
-      # Las versiones 1.1 ya instaladas solo reconocen etiquetas v1.1-beta.N.
-      # Este puente expone los MISMOS APK firmados de la 2.0.0 sin cambiar su versión interna.
-      - name: Publicar puente de actualización para betas 1.1
-        if: needs.apk.outputs.numero == '2.0.0'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.1-beta.${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
-          name: Actualización compatible a Díptico 2.0.0
-          prerelease: true
-          fail_on_unmatched_files: true
-          files: |
-            distribucion/**/Diptico-v2.0.0.apk
-            distribucion/**/Diptico-v2.0.0-movil.apk
-          body: |
-            Puente de actualización para instalaciones del canal 1.1 beta.
-            Contiene los mismos APK firmados de Díptico 2.0.0.
-            No es una versión diferente de la aplicación.
-
-  publicar_candidata:
-    # Las candidatas se publican en Releases, sin mover main ni marcar 2.0.0 estable.
-    # Solo cuando aprobaron las pruebas y la compilación firmada de la rama release.
-    needs: [apk, gestos_widgets]
-    if: github.ref == 'refs/heads/release/2.0.0' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: Diptico-APK
-          path: distribucion
-
-      - name: Confirmar los dos APK firmados de la candidata
-        env:
-          VERSION: ${{ needs.apk.outputs.numero }}
-        run: |
-          set -euo pipefail
-          [[ "$VERSION" == 2.0.0-rc.* ]]
-          consola=$(find distribucion -type f -name "Diptico-v$VERSION.apk" | head -1)
-          movil=$(find distribucion -type f -name "Diptico-v$VERSION-movil.apk" | head -1)
-          test -s "$consola"
-          test -s "$movil"
-          echo "APK de consola: $consola"
-          echo "APK móvil: $movil"
-
-      - name: Publicar candidata Díptico 2.0.0 en Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ needs.apk.outputs.numero }}
-          target_commitish: ${{ github.sha }}
-          name: Díptico v${{ needs.apk.outputs.numero }} — candidata
-          prerelease: true
-          make_latest: false
-          fail_on_unmatched_files: true
-          files: |
-            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}.apk
-            distribucion/**/Diptico-v${{ needs.apk.outputs.numero }}-movil.apk
-          body: |
-            **Versión candidata de Díptico 2.0.0, no publicación estable.**
-            
-            Integra Colección viva y Revisión de capturas, más las correcciones
-            para que los dos joysticks naveguen exclusivamente por «Tu espacio»,
-            su Galería y sus opciones, y para que el contorno de widgets tenga
-            esquinas redondeadas consistentes.
-            
-            **Descarga:** APK normal para consolas Android ARM64 de una o dos pantallas;
-            APK con sufijo «-movil» para teléfonos.
-            
-            **Antes de instalar:** respalda ajustes y partidas. Esta candidata se
-            compiló con la firma de distribución, pero falta comprobar en una consola
-            real el mando, las dos pantallas y la actualización sobre instalaciones
-            anteriores. No desinstales tu versión actual sin un respaldo verificable.
