@@ -2,7 +2,7 @@ name: Construir APK
 
 on:
   push:
-    branches: ['fix/restaurar-diptico', 'recovery/**']
+    branches: ['recovery/candidata-firmada-3.1']
     # Cambios solo de textos, imágenes del README o plantillas de GitHub no crean una versión nueva.
     paths-ignore:
       - "**.md"
@@ -29,7 +29,8 @@ jobs:
       contents: write
     env:
       DIPTICO_REPORTES_URL: ${{ vars.DIPTICO_REPORTES_URL }}
-      FIRMAR: ${{ github.event_name == 'workflow_dispatch' && inputs.preparar_firma && (github.ref == 'refs/heads/fix/restaurar-diptico' || github.ref == 'refs/heads/main') }}
+      # Candidata puntual autorizada, solo artefactos. No fusionar esta rama ni publicar Releases.
+      FIRMAR: ${{ github.event_name == 'push' && github.ref == 'refs/heads/recovery/candidata-firmada-3.1' }}
     outputs:
       numero: ${{ steps.paquete.outputs.numero }}
     steps:
