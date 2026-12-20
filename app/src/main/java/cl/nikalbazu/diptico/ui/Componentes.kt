@@ -550,20 +550,11 @@ fun IconoConsola(c: Consola?, tam: Float, fondo: Color, modifier: Modifier = Mod
 @Composable
 private fun ConsolaPixel(consola: Consola, color: Color, fondo: Color, modifier: Modifier = Modifier, tam: Float = 44f) {
     val esc = LocalEscala.current
-    val img = remember(consola.id, consola.medio, color, fondo) {
-        val n = 16
-        val bmp = androidx.compose.ui.graphics.ImageBitmap(n, n)
-        androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
-            androidx.compose.ui.unit.Density(1f), androidx.compose.ui.unit.LayoutDirection.Ltr,
-            androidx.compose.ui.graphics.Canvas(bmp), androidx.compose.ui.geometry.Size(n.toFloat(), n.toFloat()),
-        ) {
-            // Switch, Switch 2 y los fan games tienen su dibujo pixel propio; el resto, el formato de la consola en píxeles grandes.
-            val sprite = SpritesConsola.de(consola.id)
-            if (sprite != null) dibujarSprite(sprite, color) else dibujarHardware(consola, color, fondo)
-        }
-        bmp
+    val sprite = remember(consola.id) { SpritesConsola.de(consola.id) }
+    // Dibujo directo: evita asignar un Bitmap por icono y funciona también en las pruebas de recorrido.
+    androidx.compose.foundation.Canvas(modifier.size(esc.d(tam))) {
+        if (sprite != null) dibujarSprite(sprite, color) else dibujarHardware(consola, color, fondo)
     }
-    Image(img, null, modifier.size(esc.d(tam)), contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
 }
 
 /**
