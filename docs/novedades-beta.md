@@ -1,3 +1,23 @@
+# Díptico 3.2 beta — Fangames, Navia XP y formas de Rissho
+
+- **Agregado · Seis formas para tus widgets:** Redondeada, Redonda, Píldora, Gota, Hoja y Recta, con las mismas proporciones de Rissho. Se eligen en el editor de widgets › Geometría (antes «Esquinas»). El editor sigue siendo el de Díptico.
+- **Agregado · Colores y estilos de Rissho:** los ocho colores de Rissho en la paleta del widget; Tiempo jugado en Número, Anillo, Barra o Barras (tus 7 más jugados) y Batería en Número.
+- **Agregado · Demostración de widgets:** al actualizar, el recorrido de novedades muestra widgets de muestra que pasan por las seis formas y por los estilos nuevos.
+- **Agregado · Plataforma Fangames:** la consola de RPG Maker ahora se llama Fangames (tus juegos y ajustes siguen igual). Detecta Game.ini y los archivos de RPG Maker XP, VX y VX Ace, y avisa si hay fangames repetidos en dos carpetas.
+- **Agregado · Navia XP integrado:** Díptico abre el fangame elegido directo en Navia XP (verificado en su APK oficial 0.2.5). Antes de abrir revisa que Navia XP esté instalado, que su versión sirva, que Díptico tenga permiso para la carpeta, que el juego siga ahí y que esté en la memoria interna o la SD; si algo falla, explica qué hacer.
+- **Corregido · El foco tapaba a los widgets vecinos:** el marco del widget elegido iba por fuera y el widget crecía; ahora el marco va por dentro y el widget queda en su lugar.
+- **Corregido · Formas curvas que cortaban el contenido:** en Redonda, Gota, Píldora y Hoja el texto y los íconos se corren hacia adentro para que no se corten.
+- **Migración segura:** tus widgets guardados quedan con la forma Recta si tenían esquinas rectas, y Redondeada si no; se conservan posición, página, tamaño, estilo, color, transparencia y diseño.
+- **Se mantiene:** Esmeralda como tema principal y Marfil como claro, widgets siempre en la pantalla de arriba de la Thor y sticks independientes en la personalización de consolas.
+- **Qué probar en la Thor:**
+  1. Al abrir por primera vez debe salir el recorrido de novedades con la demostración de formas y estilos.
+  2. Mantén A sobre un widget › Geometría: prueba las seis formas; el texto no debe cortarse y el marco no debe tapar a los vecinos.
+  3. Agrega un fangame en Navia XP (Agregar juego › carpeta con Game.ini). Luego, en Díptico › Fangames, elígelo y aprieta A: debe abrirse directo el juego, sin pasar por la biblioteca de Navia XP.
+  4. Prueba un fangame que NO esté en Navia XP: Navia XP dirá que el juego no está (eso es de Navia XP; agrégalo ahí una vez).
+  5. Revisa que tus widgets, temas y biblioteca sigan igual que antes de actualizar.
+
+---
+
 # Díptico 2.2.3 beta — GBADuo, Asterwake y Alpine
 
 - **Agregado · GBADuo y GBADuo ES para Game Boy, Game Boy Color y Game Boy Advance:** aparecen como emuladores de esas tres consolas en Ajustes › Juegos y emuladores (y al elegir emulador para un juego). Díptico les pasa el juego con permiso de lectura, así abren directo sin preguntar. GBADuo ES es tu edición en español (github.com/nikalbazu24/gba-duo-ES) y GBADuo la original (github.com/khumam/gba-duo); se pueden tener las dos.

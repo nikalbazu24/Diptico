@@ -83,7 +83,8 @@ fun TourNovedades(e: Estado) {
                 val pg = paginas[i]
                 val c = Color(pg.color)
                 Row(Modifier.fillMaxWidth().padding(esc.d(24)), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(esc.d(112)), contentAlignment = Alignment.Center) {
+                    if (pg.demo.isNotBlank()) DemoWidgets(pg.demo, esc.d(176), esc.d(112))
+                    else Box(Modifier.size(esc.d(112)), contentAlignment = Alignment.Center) {
                         Box(Modifier.size(esc.d(112)).background(Brush.radialGradient(listOf(c.copy(alpha = 0.35f), Color.Transparent))))
                         Box(
                             Modifier.size(esc.d(78)).graphicsLayer { translationY = y * density }.clip(CircleShape)
