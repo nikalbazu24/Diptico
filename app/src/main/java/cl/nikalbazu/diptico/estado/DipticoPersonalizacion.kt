@@ -66,7 +66,7 @@ fun Diptico.guardarExperiencia(v: Experiencia) {
 
 internal fun Diptico.capturarPerfil(): Experiencia = estado.value.let { e -> e.experiencia.copy(
     posiciones = e.widgets.map { w -> PosicionVisual(w.tipo, w.x, w.y, w.an, w.al, w.pagina, w.visible,
-        w.estilo, w.color, w.radio, w.opacidad, w.variante, w.escala) },
+        w.estilo, w.color, w.radio, w.opacidad, w.variante, w.escala, w.forma) },
     columnas = e.gridCols, filas = e.gridFilas, paginas = e.paginas,
     inicioPerfil = e.inicio, vistaPerfil = e.vista, sistemasPerfil = e.vistaConsolas,
 ) }
@@ -80,7 +80,8 @@ internal fun Diptico.aplicarPerfil(v: Experiencia) {
             val p = posiciones[w.tipo] ?: return@map w
             w.copy(x = p.x, y = p.y, an = p.an, al = p.al, pagina = p.pagina, visible = p.visible,
                 estilo = p.estilo ?: w.estilo, color = p.color ?: w.color, radio = p.radio ?: w.radio,
-                opacidad = p.opacidad ?: w.opacidad, variante = p.variante ?: w.variante, escala = p.escala ?: w.escala)
+                opacidad = p.opacidad ?: w.opacidad, variante = p.variante ?: w.variante, escala = p.escala ?: w.escala,
+                forma = p.forma ?: w.forma)
         }
         val cols = v.columnas.coerceIn(4, 8)
         val filas = v.filas.coerceIn(3, 8)

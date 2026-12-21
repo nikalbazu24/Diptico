@@ -2437,6 +2437,8 @@ object Diptico {
                     o.optInt("pagina", 0), o.optString("uri", "").ifEmpty { null }, o.optString("estilo", "tarjeta"),
                     o.optLong("color", 0L), o.optDouble("opacidad", 1.0).toFloat(), o.optInt("radio", 22),
                     o.optInt("variante", 0), o.optDouble("escala", 1.0).toFloat(),
+                    // Migración 3.2: sin "forma" se toma la más parecida a las esquinas que ya tenía.
+                    forma = if (o.has("forma")) FormasWidget.normal(o.optString("forma")) else FormasWidget.desdeRadio(o.optInt("radio", 22)),
                 )
             }
         }
@@ -2451,7 +2453,7 @@ object Diptico {
             val o = org.json.JSONObject().put("tipo", it.tipo).put("x", it.x).put("y", it.y).put("an", it.an).put("al", it.al)
                 .put("visible", it.visible).put("pagina", it.pagina).put("estilo", it.estilo)
                 .put("color", it.color).put("opacidad", it.opacidad.toDouble()).put("radio", it.radio)
-                .put("variante", it.variante).put("escala", it.escala.toDouble())
+                .put("variante", it.variante).put("escala", it.escala.toDouble()).put("forma", it.forma)
             it.uri?.let { u -> o.put("uri", u) }
             put(o)
         }

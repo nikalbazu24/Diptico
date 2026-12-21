@@ -8,6 +8,7 @@ data class PosicionVisual(
     val tipo: String, val x: Int, val y: Int, val an: Int, val al: Int, val pagina: Int, val visible: Boolean,
     val estilo: String? = null, val color: Long? = null, val radio: Int? = null,
     val opacidad: Float? = null, val variante: Int? = null, val escala: Float? = null,
+    val forma: String? = null,
 ) {
     fun json(): JSONObject = JSONObject().put("tipo", tipo).put("x", x).put("y", y)
         .put("an", an).put("al", al).put("pagina", pagina).put("visible", visible).apply {
@@ -17,6 +18,7 @@ data class PosicionVisual(
             opacidad?.let { put("opacidad", it.toDouble()) }
             variante?.let { put("variante", it) }
             escala?.let { put("escala", it.toDouble()) }
+            forma?.let { put("forma", it) }
         }
 }
 data class Experiencia(
@@ -84,6 +86,7 @@ data class Experiencia(
                     p.optDouble("opacidad").takeIf { it in 0.0..1.0 }?.toFloat(),
                     p.optInt("variante", -1).takeIf { it in 0..8 },
                     p.optDouble("escala").takeIf { it in 0.5..2.0 }?.toFloat(),
+                    p.optString("forma").takeIf { it in FormasWidget.TODAS },
                 )
             }.distinctBy { it.tipo } } ?: emptyList(),
             o.optInt("columnas", 6).coerceIn(4, 8), o.optInt("filas", 4).coerceIn(3, 8), o.optInt("paginas", 1).coerceIn(1, 256),

@@ -165,7 +165,26 @@ data class Widget(
     /** Diseño del contenido (por ejemplo reloj digital, analógico o mínimo) y tamaño de sus letras. */
     val variante: Int = 0,
     val escala: Float = 1f,
+    /** Geometría del widget (las seis de Rissho, ver [FormasWidget]). */
+    val forma: String = FormasWidget.POR_DEFECTO,
 )
+
+/**
+ * Las seis geometrías de Rissho para los widgets. Los widgets guardados antes de la 3.2 no traen forma:
+ * [desdeRadio] les da la más parecida a las esquinas que tenían (Rectas → Recta; el resto → Redondeada).
+ */
+object FormasWidget {
+    const val POR_DEFECTO = "redondeada"
+    val TODAS = listOf("redondeada", "redonda", "pildora", "gota", "hoja", "recta")
+    val NOMBRES = listOf("Redondeada", "Redonda", "Píldora", "Gota", "Hoja", "Recta")
+
+    fun normal(f: String?): String = f?.lowercase()?.takeIf { it in TODAS } ?: POR_DEFECTO
+    fun nombre(f: String?): String = NOMBRES[TODAS.indexOf(normal(f))]
+    fun desdeRadio(radio: Int): String = if (radio <= 6) "recta" else POR_DEFECTO
+
+    /** Los ocho colores de Rissho (Azul, Noche, Verde, Rojo, Amarillo, Morado, Rosado y Blanco). */
+    val COLORES_RISSHO = listOf(0xFF2F6BFF, 0xFF1F2A44, 0xFF0F7F72, 0xFFD2381F, 0xFFF2B705, 0xFF5B3FD9, 0xFFD6336C, 0xFFFFFFFF)
+}
 
 /**
  * Una pregunta importante en una ventana (enviar un reporte, desinstalar un juego…).
@@ -325,7 +344,8 @@ object Widgets {
         else if (tipo.startsWith("atajo-")) listOf("Portada", "Imagen grande", "Logo", "Logo sobre imagen") else when (tipo) {
         "reloj" -> listOf("Digital", "Analógico", "Mínimo")
         "juego" -> listOf("Con caja", "Arte de fondo")
-        "bateria" -> listOf("Barra", "Anillo")
+        "bateria" -> listOf("Barra", "Anillo", "Número")
+        "tiempo" -> listOf("Número", "Anillo", "Barra", "Barras")
         "recientes", "favoritos" -> listOf("Cajas", "Lista")
         else -> emptyList()
     }

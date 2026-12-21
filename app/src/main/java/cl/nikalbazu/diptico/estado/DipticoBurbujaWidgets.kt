@@ -207,7 +207,7 @@ internal fun Diptico.controlesWidget(e: Estado): List<Control> {
         Control("No hay widgets a la vista", "accion", "Agregar", icono = Icono.APPS) { elegirPestanaEstudio(1) },
     )
     val formas = Widgets.FORMAS.filter { (_, f) -> f.first <= Widgets.COLUMNAS && f.second <= Widgets.FILAS }
-    val colores = listOf(0L) + Temas.MUESTRAS
+    val colores = (listOf(0L) + Temas.MUESTRAS + FormasWidget.COLORES_RISSHO).distinct()
     val l = mutableListOf<Control>()
     l += Control(
         "Widget elegido", "pasos", Widgets.nombre(w.tipo), "Elegido", Widgets.icono(w.tipo),
@@ -247,17 +247,19 @@ internal fun Diptico.controlesWidget(e: Estado): List<Control> {
         elecciones = OPACIDADES.map { if (it == 0f) "Sin fondo" else "${(it * 100).toInt()}%" }, elegida = OPACIDADES.indexOf(w.opacidad),
         elegir = { k -> cambiarWidget(i) { it.copy(opacidad = OPACIDADES[k.coerceIn(0, OPACIDADES.size - 1)]) } },
     ) { cambiarWidget(i) { it.copy(opacidad = ciclar(OPACIDADES, it.opacidad, 1)) } }
+    // 3.2: las seis geometrías de Rissho reemplazan a «Esquinas» (el editor sigue siendo el mismo).
     l += Control(
-        "Esquinas", "chips", "", "Aspecto", elecciones = listOf("Rectas", "Suaves", "Redondas", "Muy redondas"), elegida = RADIOS.indexOf(w.radio),
-        elegir = { k -> cambiarWidget(i) { it.copy(radio = RADIOS[k.coerceIn(0, RADIOS.size - 1)]) } },
-    ) { cambiarWidget(i) { it.copy(radio = ciclar(RADIOS, it.radio, 1)) } }
+        "Geometría", "chips", FormasWidget.nombre(w.forma), "Aspecto", elecciones = FormasWidget.NOMBRES, elegida = FormasWidget.TODAS.indexOf(FormasWidget.normal(w.forma)),
+        ayuda = "Redondeada, Redonda, Píldora, Gota, Hoja o Recta, con las proporciones de Rissho.",
+        elegir = { k -> cambiarWidget(i) { it.copy(forma = FormasWidget.TODAS[k.coerceIn(0, FormasWidget.TODAS.size - 1)]) } },
+    ) { cambiarWidget(i) { it.copy(forma = ciclar(FormasWidget.TODAS, FormasWidget.normal(it.forma), 1)) } }
     l += Control(
         "Tamaño del contenido", "chips", "", "Aspecto", elecciones = listOf("Chico", "Normal", "Grande", "Enorme"), elegida = ESCALAS.indexOf(w.escala),
         elegir = { k -> cambiarWidget(i) { it.copy(escala = ESCALAS[k.coerceIn(0, ESCALAS.size - 1)]) } },
     ) { cambiarWidget(i) { it.copy(escala = ciclar(ESCALAS, it.escala, 1)) } }
-    l += Control("Copiar el estilo a todos", "accion", "Aplicar", "Más", Icono.PALETA, "Todos los widgets quedan con este estilo, color, fondo y esquinas.") {
+    l += Control("Copiar el estilo a todos", "accion", "Aplicar", "Más", Icono.PALETA, "Todos los widgets quedan con este estilo, color, fondo y forma.") {
         val base = estado.value.widgets[i]
-        guardarWidgets(estado.value.widgets.map { it.copy(estilo = base.estilo, color = base.color, opacidad = base.opacidad, radio = base.radio) })
+        guardarWidgets(estado.value.widgets.map { it.copy(estilo = base.estilo, color = base.color, opacidad = base.opacidad, radio = base.radio, forma = base.forma) })
         avisar("Estilo copiado a todos los widgets")
     }
     l += Control("Quitar este widget", "accion", "Quitar", "Más", Icono.BORRAR) { quitarWidget(i) }

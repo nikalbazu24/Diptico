@@ -333,10 +333,10 @@ private fun CeldaWidget(e: Estado, i: Int, w: Widget, m: MedidasEditorWidgets, a
     val rect = m.rect(w)
     val x = with(densidad) { (rect.left - m.margen).toDp() }
     val y = with(densidad) { (rect.top - m.margen).toDp() }
-    val forma = RoundedCornerShape(esc.d((w.radio + 2).toFloat()))
+    val forma = formaDe(w)
     val color = if (e.estudioMover || arrastre != null) Coral else Uva
-    val crecer = minOf(0.045f, 8f / maxOf(ancho.value, alto.value))
-    val escalaFoco by animateFloatAsState(if (enfocado) 1f + crecer else 1f, spring(dampingRatio = 0.75f), label = "foco widget")
+    // 3.2: el widget enfocado ya no crece ni dibuja el aro por fuera (tapaba a los vecinos): el aro va por dentro.
+    val escalaFoco = 1f
     // Modo edición: todos tiemblan un poquito (cada uno a su ritmo), así se nota que se pueden mover. El que llevas en la mano, quieto.
     val tiembla = e.editandoWidgets && arrastre == null && !(elegido && e.estudioMover)
     val temblor = if (tiembla) {
@@ -358,7 +358,7 @@ private fun CeldaWidget(e: Estado, i: Int, w: Widget, m: MedidasEditorWidgets, a
             }
             .then(if (e.editandoWidgets) Modifier.clip(forma).semantics { contentDescription = Widgets.nombre(w.tipo) } else Modifier)
             .then(if (elegido) Modifier.border(esc.d(2), color, forma) else Modifier)
-            .then(if (enfocado) Modifier.anilloFoco(w.radio.toFloat(), if (p.fondo.luminance() < 0.4f) Color.White else Uva) else Modifier),
+            .then(if (enfocado) Modifier.anilloInterior(forma, esc.d(3), if (p.fondo.luminance() < 0.4f) Color.White else Uva) else Modifier),
     ) {
         // Fondo y contenido recortados con la misma forma del borde: así no asoman esquinas cuadradas detrás del anillo
         // (el recorte no va en el Box de afuera porque taparía el aro suave que se dibuja por fuera).
@@ -388,21 +388,6 @@ private fun CeldaWidget(e: Estado, i: Int, w: Widget, m: MedidasEditorWidgets, a
 }
 
 private const val MARGEN_GRILLA = 12f
-
-/** Marco del widget enfocado: una línea firme y un aro suave por fuera (sin sombras ni degradados, que en algunas pantallas se ven punteados). */
-@Composable
-private fun Modifier.anilloFoco(radio: Float, color: Color): Modifier {
-    val esc = LocalEscala.current
-    return this.drawBehind {
-        val fuera = esc.d(5).toPx()
-        val r = esc.d(radio + 2).toPx()
-        drawRoundRect(
-            color.copy(alpha = 0.28f), topLeft = androidx.compose.ui.geometry.Offset(-fuera, -fuera),
-            size = androidx.compose.ui.geometry.Size(size.width + fuera * 2, size.height + fuera * 2),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r + fuera), style = androidx.compose.ui.graphics.drawscope.Stroke(esc.d(3).toPx()),
-        )
-    }.border(esc.d(3), color, RoundedCornerShape(esc.d(radio + 2)))
-}
 
 /** La burbuja de "agregar": un globo que crece desde la celda tocada, con burbujas de cada widget disponible. */
 @Composable
@@ -525,7 +510,7 @@ internal fun Tarjeta(modifier: Modifier = Modifier, alPulsar: (() -> Unit)? = nu
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val w = LocalWidget.current
-    val forma = RoundedCornerShape(esc.d((w?.radio ?: 22).toFloat()))
+    val forma = formaDe(w)
     val estilo = w?.estilo ?: "tarjeta"
     val op = w?.opacidad ?: 1f
     val propio = w?.color?.takeIf { it != 0L }?.let { Color(it) }
@@ -588,7 +573,7 @@ private fun WidgetVista(e: Estado, tipo: String, an: Int, al: Int) {
             val j = juegoDelWidget(e)
             if ((variante == 1 || an <= 2) && j != null) {
                 // Arte de fondo (también en los widgets angostos, donde la caja y el título no caben lado a lado): la imagen del juego llena el widget y el título va encima.
-                val forma = RoundedCornerShape(esc.d((LocalWidget.current?.radio ?: 22).toFloat()))
+                val forma = formaDe(LocalWidget.current)
                 Box(
                     Modifier.fillMaxSize().clip(forma).background(p.superficie)
                         .combinedClickable(onClick = { Diptico.jugarJuegoMostrado(j.clave) }, onLongClick = alMantenerWidget()),
@@ -680,6 +665,14 @@ private fun WidgetVista(e: Estado, tipo: String, an: Int, al: Int) {
         }
         "bateria" -> Tarjeta {
             val b = rememberBateria()
+            if (variante == 2 && !compacto) {
+                // 3.2, estilo «Número» de Rissho: solo la cifra, grande.
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Texto(if (b >= 0) "$b%" else "—", 44f, lineas = 1, traducir = false, color = if (b in 0..19) Coral else p.tinta)
+                    Detalle("Batería", 12f, lineas = 1)
+                }
+                return@Tarjeta
+            }
             if (variante == 1 && !compacto) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     val color = if (b in 0..19) Coral else Uva
@@ -893,6 +886,58 @@ private fun WidgetVista(e: Estado, tipo: String, an: Int, al: Int) {
         "tiempo" -> Tarjeta(alPulsar = { Diptico.abrirWidgetTipo("tiempo") }) {
             val total = e.datos.values.sumOf { it.tiempo }
             val top = e.datos.maxByOrNull { it.value.tiempo }?.takeIf { it.value.tiempo > 0 }
+            // 3.2: estilos de Rissho (Número, Anillo, Barra, Barras). La meta es la próxima decena de horas.
+            if (variante in 1..3 && !compacto) {
+                val horas = total / 3600f
+                val meta = ((horas / 10f).toInt() + 1) * 10f
+                val pct = (horas / meta).coerceIn(0f, 1f)
+                val texto = if (total > 0) formatoTiempo(total) else "0 min"
+                when (variante) {
+                    1 -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        val linea = p.linea
+                        val acento = Uva
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxHeight(0.92f).aspectRatio(1f)) {
+                            val g = size.minDimension * 0.1f
+                            val st = androidx.compose.ui.graphics.drawscope.Stroke(g, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            val o = androidx.compose.ui.geometry.Offset(g / 2, g / 2)
+                            val t = androidx.compose.ui.geometry.Size(size.width - g, size.height - g)
+                            drawArc(linea, 0f, 360f, false, o, t, style = st)
+                            drawArc(acento, -90f, 360f * pct, false, o, t, style = st)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Texto(texto, 20f, lineas = 1, traducir = false)
+                            Detalle("Meta: ${meta.toInt()} h", 11f, lineas = 1)
+                        }
+                    }
+                    2 -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                        Etiqueta("Tiempo jugado", p.tenue, 11f)
+                        Texto(texto, 28f, lineas = 1, traducir = false)
+                        Spacer(Modifier.height(esc.d(8)))
+                        Box(Modifier.fillMaxWidth().height(esc.d(10)).clip(RoundedCornerShape(50)).background(p.linea)) {
+                            Box(Modifier.fillMaxWidth(pct).fillMaxHeight().clip(RoundedCornerShape(50)).background(Uva))
+                        }
+                        Spacer(Modifier.height(esc.d(4)))
+                        Detalle("Meta: ${meta.toInt()} h", 12f, lineas = 1)
+                    }
+                    else -> {
+                        // Barras: tus siete juegos más jugados (Díptico no guarda el tiempo por día).
+                        val siete = remember(e.datos) { e.datos.values.map { it.tiempo }.filter { it > 0 }.sortedDescending().take(7) }
+                        val mx = (siete.maxOrNull() ?: 1L).coerceAtLeast(1L).toFloat()
+                        Column(Modifier.fillMaxSize()) {
+                            Etiqueta("Tus más jugados", p.tenue, 11f)
+                            Texto(texto, 20f, lineas = 1, traducir = false)
+                            Spacer(Modifier.height(esc.d(6)))
+                            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(5)), verticalAlignment = Alignment.Bottom) {
+                                if (siete.isEmpty()) Detalle("Todavía no juegas nada con Díptico", 12f)
+                                siete.forEachIndexed { i, t ->
+                                    Box(Modifier.weight(1f).fillMaxHeight((t / mx).coerceAtLeast(0.06f)).clip(RoundedCornerShape(esc.d(5))).background(if (i == 0) Uva else p.linea))
+                                }
+                            }
+                        }
+                    }
+                }
+                return@Tarjeta
+            }
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
                 Etiqueta("Tiempo jugado", p.tenue, 11f)
                 Texto(if (total > 0) formatoTiempo(total) else "0 min", 28f, lineas = 1)
@@ -1238,7 +1283,7 @@ internal fun WidgetImagen(w: cl.nikalbazu.diptico.estado.Widget) {
     val esc = LocalEscala.current
     // Sin fondo (siempre, salvo que elijas "Color", "Vidrio" o "Contorno" en el estudio): los PNG y GIF con transparencia
     // flotan sobre el inicio, sin tarjeta detrás. La imagen se ajusta entera al tamaño del widget.
-    val forma = RoundedCornerShape(esc.d(w.radio.toFloat()))
+    val forma = formaDe(w)
     val conFondo = w.estilo == "solido" || w.estilo == "vidrio" || w.estilo == "contorno"
     val propio = w.color.takeIf { it != 0L }?.let { Color(it) } ?: Uva
     Box(
@@ -1272,7 +1317,7 @@ internal fun WidgetImagen(w: cl.nikalbazu.diptico.estado.Widget) {
 internal fun WidgetVideo(w: cl.nikalbazu.diptico.estado.Widget, activo: Boolean) {
     val esc = LocalEscala.current
     val uri = w.uri ?: return
-    val forma = RoundedCornerShape(esc.d(w.radio.toFloat()))
+    val forma = formaDe(w)
     val reproductor = remember(uri) { android.media.MediaPlayer() }
     var listo by remember(uri) { mutableStateOf(false) }
     androidx.compose.runtime.DisposableEffect(uri) {
@@ -1349,7 +1394,7 @@ private fun WidgetMini(e: Estado, tipo: String, al: Int) {
         else -> null
     }
     if (portada != null) {
-        val forma = RoundedCornerShape(esc.d((LocalWidget.current?.radio ?: 22).toFloat()))
+        val forma = formaDe(LocalWidget.current)
         Box(Modifier.fillMaxSize().clip(forma).combinedClickable(onClick = { if (tipo == "juego") Diptico.jugarJuegoMostrado(portada.clave) else Diptico.abrirWidgetTipo(tipo) }, onLongClick = alMantenerWidget())) {
             ArteJuego(portada, preferirArte = false, maxLado = 360, modifier = Modifier.fillMaxSize())
             if (tipo != "juego") Box(Modifier.align(Alignment.TopEnd).padding(esc.d(5)).size(esc.d(22)).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
@@ -1418,7 +1463,7 @@ private fun FilaCuenta(icono: Icono, titulo: String, valor: String, color: Color
 private fun WidgetBisa(e: Estado, compacto: Boolean, al: Int, an: Int = 4) {
     val esc = LocalEscala.current
     val w = LocalWidget.current
-    val forma = RoundedCornerShape(esc.d((w?.radio ?: 22).toFloat()))
+    val forma = formaDe(w)
     val j = e.seleccionado
     val frases = remember(j?.clave, e.chat.size) {
         buildList {
@@ -1628,7 +1673,7 @@ fun LecturaWidget(e: Estado) {
 private fun WidgetAtajo(e: Estado, clave: String, al: Int) {
     val esc = LocalEscala.current
     val j = e.juegosPorClave[clave]
-    val forma = RoundedCornerShape(esc.d((LocalWidget.current?.radio ?: 22).toFloat()))
+    val forma = formaDe(LocalWidget.current)
     Box(
         Modifier.fillMaxSize().clip(forma).background(LocalPaleta.current.superficie)
             .combinedClickable(onClick = { Diptico.abrirWidgetTipo("atajo-$clave") }, onLongClick = alMantenerWidget()),

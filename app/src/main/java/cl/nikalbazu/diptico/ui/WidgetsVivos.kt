@@ -121,7 +121,7 @@ private fun SigueJugando(e: Estado, an: Int, al: Int) {
         horas < 48 -> "ayer"
         else -> "hace ${horas / 24} días"
     }
-    val forma = RoundedCornerShape(esc.d((LocalWidget.current?.radio ?: 22).toFloat()))
+    val forma = formaDe(LocalWidget.current)
     Box(Modifier.fillMaxSize().clip(forma).clickable { Diptico.jugarDesdeWidget(j.clave) }) {
         ArteJuego(j, preferirArte = true, maxLado = 600, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.15f to Color.Black.copy(alpha = 0.1f), 1f to Color.Black.copy(alpha = 0.9f))))
@@ -151,7 +151,7 @@ private fun TeExtrana(e: Estado, an: Int, al: Int) {
     }
     val d = e.datos[j.clave]
     val dias = ((System.currentTimeMillis() - (d?.ultimo ?: 0L)) / 86_400_000L).coerceAtLeast(1)
-    val forma = RoundedCornerShape(esc.d((LocalWidget.current?.radio ?: 22).toFloat()))
+    val forma = formaDe(LocalWidget.current)
     Box(Modifier.fillMaxSize().clip(forma).clickable { Diptico.jugarJuegoMostrado(j.clave) }) {
         ArteJuego(j, preferirArte = true, maxLado = 600, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.2f to Color.Black.copy(alpha = 0.15f), 1f to Color.Black.copy(alpha = 0.88f))))
@@ -264,7 +264,7 @@ private fun UnRecuerdo(e: Estado, an: Int, al: Int) {
         7L -> "Hace una semana"
         else -> "Hace ${r.second} días"
     }
-    val forma = RoundedCornerShape(esc.d((LocalWidget.current?.radio ?: 22).toFloat()))
+    val forma = formaDe(LocalWidget.current)
     Box(Modifier.fillMaxSize().clip(forma).clickable { Diptico.jugarJuegoMostrado(j.clave) }) {
         ArteJuego(j, preferirArte = true, maxLado = 600, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
