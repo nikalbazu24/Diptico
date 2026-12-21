@@ -65,3 +65,15 @@ fun Modifier.anilloInterior(forma: Shape, grosor: Dp, color: Color): Modifier = 
         )
     }
 }
+
+/** Cuánto correr el contenido hacia adentro en cada forma (horizontal, vertical), para que no lo corten sus curvas. */
+fun margenForma(forma: String?, ancho: Dp, alto: Dp): Pair<Dp, Dp> {
+    val md = if (ancho < alto) ancho else alto
+    return when (FormasWidget.normal(forma)) {
+        "redonda" -> ancho * 0.146f to alto * 0.146f
+        "gota" -> ancho * 0.12f to alto * 0.12f
+        "pildora" -> if (ancho >= alto) md * 0.16f to Dp(0f) else Dp(0f) to md * 0.16f
+        "hoja" -> md * 0.07f to md * 0.07f
+        else -> Dp(0f) to Dp(0f)
+    }
+}

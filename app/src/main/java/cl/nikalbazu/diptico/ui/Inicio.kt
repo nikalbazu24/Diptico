@@ -364,8 +364,13 @@ private fun CeldaWidget(e: Estado, i: Int, w: Widget, m: MedidasEditorWidgets, a
         // (el recorte no va en el Box de afuera porque taparía el aro suave que se dibuja por fuera).
         Box(Modifier.fillMaxSize().clip(forma)) {
             if (enfocado && !w.tipo.startsWith("imagen")) Box(Modifier.fillMaxSize().background(p.fondo))
+            // Las formas curvas (Redonda, Gota, Píldora, Hoja) recortan las esquinas: el contenido se corre hacia
+            // adentro lo justo para que no se corten textos ni íconos (como hace Rissho).
+            val (mh, mv) = margenForma(w.forma, ancho, alto)
             CompositionLocalProvider(LocalWidget provides w) {
-                WidgetAdaptable(w.copy(an = an, al = al)) { columnas, filas -> ContenidoWidget(e, w, columnas, filas) }
+                Box(Modifier.fillMaxSize().padding(horizontal = mh, vertical = mv)) {
+                    WidgetAdaptable(w.copy(an = an, al = al)) { columnas, filas -> ContenidoWidget(e, w, columnas, filas) }
+                }
             }
         }
         if (e.editandoWidgets) {
