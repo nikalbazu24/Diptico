@@ -171,6 +171,26 @@ jobs:
           if [ -d app/capturas ]; then cd app && zip -qr "../Capturas-v1.0-beta.${{ github.run_number }}.zip" capturas; fi
           ls -la
 
+      # Candidata 3.2: la APK queda también en un BORRADOR privado (solo lo ven los dueños del repositorio),
+      # para poder entregarla directo. No es una publicación: no aparece en Releases ni la ve el actualizador.
+      - name: Guardar la candidata en un borrador privado
+        if: success() && env.FIRMAR == 'true' && github.ref == 'refs/heads/feat/fangames-naviaxp-widgets'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="candidata-3.2"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$tag\") | .id][0] // empty")
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+              -f name="Candidata 3.2 (privada, para probar en la Thor)" -f body="No es una versión publicada." -F draft=true --jq .id)
+          fi
+          for a in $(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" --jq '.[].id'); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$a"; done
+          for f in Diptico-v*.apk; do
+            gh api -X POST -H "Content-Type: application/vnd.android.package-archive" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$f" --input "$f" --jq .name
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
