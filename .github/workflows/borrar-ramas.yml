@@ -1,13 +1,48 @@
-name: Inventario de ramas (sin borrar)
+name: Limpiar Origami (ramas y versiones)
+
+# Botón manual: Actions › «Limpiar Origami» › Run workflow › escribir BORRAR.
+# Deja solo las ramas main y feat/fangames-naviaxp-widgets, y borra de Releases (con su etiqueta) todo lo de
+# Origami: versiones con «Origami» en el nombre, origami-v*, v3.0.*, nueva-v3.0.0-alfa.* y el borrador de capturas.
+# No toca las versiones de Díptico ni el borrador privado kit-discord (lo necesita la compilación).
 on:
   workflow_dispatch:
+    inputs:
+      confirmar:
+        description: Escribe BORRAR para confirmar (no se puede deshacer)
+        required: true
 permissions:
-  contents: read
+  contents: write
 jobs:
-  inventario:
+  limpiar:
     runs-on: ubuntu-latest
     steps:
-      - name: Listar ramas sin cambiar nada
+      - name: Confirmar
+        if: inputs.confirmar != 'BORRAR'
+        run: |
+          echo "::error::No escribiste BORRAR: no se borró nada."
+          exit 1
+
+      - name: Borrar ramas que no son de Díptico
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name'
+        run: |
+          set -euo pipefail
+          for b in $(gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name'); do
+            case "$b" in
+              main|feat/fangames-naviaxp-widgets) echo "Se queda: $b" ;;
+              *) gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$b" && echo "Borrada: $b" ;;
+            esac
+          done
+
+      - name: Borrar versiones de Origami
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.tag_name != "kit-discord") | select((.name // "" | test("origami"; "i")) or (.tag_name | test("^(origami-v|v3\\.0\\.|nueva-v3\\.0\\.0-alfa)")) or .tag_name == "revision-capturas") | "\(.id) \(.tag_name)"' |
+          while read -r id tag; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" 2>/dev/null || true
+            echo "Borrada: $tag"
+          done

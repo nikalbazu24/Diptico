@@ -2,7 +2,7 @@ name: Construir APK
 
 on:
   push:
-    branches: ['feat/identidad-esmeralda-marfil', 'feat/fangames-naviaxp-widgets']
+    branches: ['main', 'feat/fangames-naviaxp-widgets']
     # Cambios solo de textos, imágenes del README o plantillas de GitHub no crean una versión nueva.
     paths-ignore:
       - "**.md"
@@ -30,7 +30,7 @@ jobs:
     env:
       DIPTICO_REPORTES_URL: ${{ vars.DIPTICO_REPORTES_URL }}
       # Candidata puntual autorizada, solo artefactos. No fusionar esta rama ni publicar Releases.
-      FIRMAR: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/feat/identidad-esmeralda-marfil' || github.ref == 'refs/heads/feat/fangames-naviaxp-widgets') }}
+      FIRMAR: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/fangames-naviaxp-widgets') }}
     outputs:
       numero: ${{ steps.paquete.outputs.numero }}
     steps:
@@ -68,7 +68,10 @@ jobs:
             echo "::error::El versionCode debe superar 953."
             exit 1
           fi
-          if [[ "$FIRMAR" == "true" && "$GITHUB_REF" == "refs/heads/feat/fangames-naviaxp-widgets" ]]; then
+          if [[ "$FIRMAR" == "true" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            # Canal oficial de Díptico: el actualizador solo acepta etiquetas diptico-vX.Y.Z-beta.N.
+            nombre="3.2.0-beta.$GITHUB_RUN_NUMBER"
+          elif [[ "$FIRMAR" == "true" && "$GITHUB_REF" == "refs/heads/feat/fangames-naviaxp-widgets" ]]; then
             nombre="3.2.0-rc.$GITHUB_RUN_NUMBER"
           elif [[ "$FIRMAR" == "true" ]]; then
             nombre="3.1.0-rc.$GITHUB_RUN_NUMBER"
@@ -162,7 +165,7 @@ jobs:
 
       # Las fotos tardan varios minutos: solo se sacan cuando se piden (rama de revisión, a mano o con [capturas] en el commit).
       - name: Sacar fotos de las pantallas
-        if: github.ref == 'refs/heads/feat/identidad-esmeralda-marfil' || github.ref == 'refs/heads/feat/fangames-naviaxp-widgets'
+        if: github.ref == 'refs/heads/feat/fangames-naviaxp-widgets'
         run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas.personalizacion_*" --tests "cl.nikalbazu.diptico.Capturas.widgets_fijos_*" --tests "cl.nikalbazu.diptico.Capturas.identidad_*" --no-daemon
 
       - name: Juntar las fotos
@@ -170,6 +173,17 @@ jobs:
         run: |
           if [ -d app/capturas ]; then cd app && zip -qr "../Capturas-v1.0-beta.${{ github.run_number }}.zip" capturas; fi
           ls -la
+
+      # main: cada versión se publica sola en Releases (pedido de Nicolás), con las notas de docs/novedades-beta.md.
+      - name: Publicar en Releases
+        if: success() && env.FIRMAR == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="diptico-v$DIPTICO_VERSION_NAME"
+          awk 'BEGIN{n=0} /^---$/{exit} {print}' docs/novedades-beta.md > notas.md
+          gh release create "$tag" Diptico-v*.apk --target "$GITHUB_SHA" --title "Díptico $DIPTICO_VERSION_NAME" --notes-file notas.md
 
       # Candidata 3.2: la APK queda también en un BORRADOR privado (solo lo ven los dueños del repositorio),
       # para poder entregarla directo. No es una publicación: no aparece en Releases ni la ve el actualizador.
