@@ -1,5 +1,6 @@
 # Díptico 3.2 beta — Fangames, Navia XP y formas de Rissho
 
+- **Cambiado · Ícono nuevo:** la D partida en dos (como las dos pantallas de la Thor), en negro, marfil y un hilo de coral. Cambia en el lanzador, en la pantalla de carga, en el banner de Android TV y en el ícono con tema de Android 13 (de un solo color).
 - **Agregado · Seis formas para tus widgets:** Redondeada, Redonda, Píldora, Gota, Hoja y Recta, con las mismas proporciones de Rissho. Se eligen en el editor de widgets › Geometría (antes «Esquinas»). El editor sigue siendo el de Díptico.
 - **Agregado · Colores y estilos de Rissho:** los ocho colores de Rissho en la paleta del widget; Tiempo jugado en Número, Anillo, Barra o Barras (tus 7 más jugados) y Batería en Número.
 - **Agregado · Demostración de widgets:** al actualizar, el recorrido de novedades muestra widgets de muestra que pasan por las seis formas y por los estilos nuevos.
@@ -15,6 +16,7 @@
   3. Agrega un fangame en Navia XP (Agregar juego › carpeta con Game.ini). Luego, en Díptico › Fangames, elígelo y aprieta A: debe abrirse directo el juego, sin pasar por la biblioteca de Navia XP.
   4. Prueba un fangame que NO esté en Navia XP: Navia XP dirá que el juego no está (eso es de Navia XP; agrégalo ahí una vez).
   5. Revisa que tus widgets, temas y biblioteca sigan igual que antes de actualizar.
+  6. Mira el ícono nuevo en el lanzador de la Thor, en la pantalla de carga al abrir y (si usas Android 13+ con íconos con tema) en un solo color. La D no debe quedar cortada en el círculo.
 
 ---
 

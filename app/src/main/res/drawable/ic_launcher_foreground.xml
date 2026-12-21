@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícono de Díptico: dos paneles como la Thor, el de arriba más ancho. -->
+<!-- Ícono de Díptico: una D partida en dos, como las dos pantallas de la Thor. Va sobre el fondo marfil (icono_fondo). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#69E6AB"
-        android:pathData="M39,33.5h30a7,7 0 0 1 7,7v4a7,7 0 0 1 -7,7h-30a7,7 0 0 1 -7,-7v-4a7,7 0 0 1 7,-7z" />
-    <path
-        android:fillColor="#F5C879"
-        android:pathData="M44,56.5h20a7,7 0 0 1 7,7v4a7,7 0 0 1 -7,7h-20a7,7 0 0 1 -7,-7v-4a7,7 0 0 1 7,-7z" />
+    <group android:translateX="-3" android:scaleX="0.94" android:scaleY="0.94" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#0B0B0C"
+            android:pathData="M36,24H54A30,30 0 0 1 83.9,51.5H36A6,6 0 0 1 30,45.5V30A6,6 0 0 1 36,24Z" />
+        <path
+            android:fillColor="#4A4A4D"
+            android:pathData="M36,84H54A30,30 0 0 0 83.9,56.5H36A6,6 0 0 0 30,62.5V78A6,6 0 0 0 36,84Z" />
+        <path
+            android:fillColor="#FF5A36"
+            android:pathData="M30,53H84V55H30Z" />
+    </group>
 </vector>

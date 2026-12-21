@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de la pantalla de carga (fondo oscuro): la misma D partida con colores claros. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="-3" android:scaleX="0.94" android:scaleY="0.94" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#F5F5F2"
+            android:pathData="M36,24H54A30,30 0 0 1 83.9,51.5H36A6,6 0 0 1 30,45.5V30A6,6 0 0 1 36,24Z" />
+        <path
+            android:fillColor="#9A9A96"
+            android:pathData="M36,84H54A30,30 0 0 0 83.9,56.5H36A6,6 0 0 0 30,62.5V78A6,6 0 0 0 36,84Z" />
+        <path
+            android:fillColor="#FF5A36"
+            android:pathData="M30,53H84V55H30Z" />
+    </group>
+</vector>

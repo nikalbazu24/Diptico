@@ -62,6 +62,7 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Lanzador: `emu/Lanzador.kt` + `assets/sistemas.json` (reglas estilo ES-DE; editado a mano, ojo si se regenera).
   Integraciones: `estado/Integraciones.kt` (PokeDaisy, Peanuts Native, Biomeria), `estado/Nativos.kt` (Switch 2 y ports),
   `estado/EmuladoresAlDia.kt` (actualizador de emuladores).
+- Ícono (21 dic 2026): «D partida» con corte redondeado, negro/marfil/coral (`#0B0B0C`, `#4A4A4D`, `#FF5A36` sobre `icono_fondo` `#F5F5F2`). Vectores `ic_launcher_foreground`, `ic_launcher_monocromo` (Android 13) e `ic_splash` (pantalla de carga, colores claros); el banner de TV usa el foreground. Boceto: artefacto «Díptico · Bocetos de ícono (ronda 2)».
 - 3.2 (20 dic 2026): widgets con 6 formas de Rissho (`ui/FormasWidget.kt`, `Widget.forma`, migración desde `radio`), aro de foco
   por dentro, demo en el tour (`ui/DemoWidgets.kt`); motores de fangames en `emu/MotoresFangames.kt`; lista en `docs/emuladores-compatibles.md`.
 - Fangames (consola `rpgmaker`, carpetas con Game.ini): **Navia XP** (`com.naviaxp`, de ziksanchez; Gahvoria se quitó en la 2.1).

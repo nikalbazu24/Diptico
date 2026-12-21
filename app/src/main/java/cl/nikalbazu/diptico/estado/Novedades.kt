@@ -11,8 +11,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "fangames-formas-3.2-91"
-    const val NOMBRE = "3.2 · Fangames y formas nuevas"
+    const val ID = "fangames-formas-3.2-92"
+    const val NOMBRE = "3.2 · Fangames, formas e ícono nuevo"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -669,6 +669,7 @@ object Novedades {
             Pagina("Estilos y colores nuevos", "Tiempo jugado ahora se ve en número, anillo, barra o barras, y la batería en número grande. También suma los ocho colores de Rissho.", Icono.PALETA, 0xFFF5C879, "Diseño", demo = "estilos"),
             Pagina("El foco no tapa a nadie", "El marco del widget elegido ahora va por dentro: ya no se monta sobre los widgets de al lado.", Icono.APPS, 0xFF2F6BFF, "Tu espacio"),
             Pagina("Fangames con Navia XP", "Tus juegos de RPG Maker y Pokémon Essentials ahora están en Fangames. Agrégalos una vez en Navia XP y desde ahí Díptico los abre directo con A, y te dice qué hacer si algo falla.", Icono.MANDO, 0xFFE0452B, "Fangames"),
+            Pagina("Un ícono nuevo", "Díptico estrena ícono: una D partida en dos, como las dos pantallas de la Thor, en negro, marfil y un hilo de coral. Lo verás en el lanzador, en la pantalla de carga y en el banner de Android TV.", Icono.PALETA, 0xFFFF5A36, "Ícono"),
         )),
     )
 
