@@ -15,8 +15,10 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 
 ## Repositorio, CI y publicación
 
-- `Nikalbazu24/diptico-frontend` (público). Ramas `fix/**` compilan y prueban; `main` publica `v2.0.x-beta.<run>` firmada
-  (APK consolas + APK `-movil`). Las notas de la beta salen de `docs/novedades-beta.md`.
+- Repo `nikalbazu24/Origami` → Nicolás lo renombra a `Diptico` (el actualizador usa `Diptico-frontend`, que redirige). Ramas: `main`
+  y `feat/fangames-naviaxp-widgets`. `main` publica sola `diptico-v3.2.0-beta.<run>` firmada (APK consolas + `-movil`); el
+  actualizador SOLO acepta etiquetas `diptico-v…`. La rama de trabajo deja su APK en el borrador privado `candidata-3.2`.
+  Notas de la beta: primer bloque de `docs/novedades-beta.md`. Limpieza: Actions › «Limpiar Origami» (escribir BORRAR).
 - El `ID` de `estado/Novedades.kt` debe cambiar en cada publicación (si no, el CI falla a propósito).
 - Sin Android SDK ni Maven en la sesión: se compila SOLO en GitHub Actions (~4 min compilar+probar, ~10 con fotos).
   Errores: `gh run view <id> --log-failed | grep " e: "`.
@@ -60,7 +62,9 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Lanzador: `emu/Lanzador.kt` + `assets/sistemas.json` (reglas estilo ES-DE; editado a mano, ojo si se regenera).
   Integraciones: `estado/Integraciones.kt` (PokeDaisy, Peanuts Native, Biomeria), `estado/Nativos.kt` (Switch 2 y ports),
   `estado/EmuladoresAlDia.kt` (actualizador de emuladores).
-- Fan games (consola `rpgmaker`, carpetas con Game.ini): **Navia XP** (`com.naviaxp`, de ziksanchez; Gahvoria se quitó en la 2.1).
+- 3.2 (20 dic 2026): widgets con 6 formas de Rissho (`ui/FormasWidget.kt`, `Widget.forma`, migración desde `radio`), aro de foco
+  por dentro, demo en el tour (`ui/DemoWidgets.kt`); motores de fangames en `emu/MotoresFangames.kt`; lista en `docs/emuladores-compatibles.md`.
+- Fangames (consola `rpgmaker`, carpetas con Game.ini): **Navia XP** (`com.naviaxp`, de ziksanchez; Gahvoria se quitó en la 2.1).
   Se abre `LauncherEntryActivity` con VIEW + extra `shortcutGamePath` = ruta real de la carpeta; Navia XP solo abre juegos
   que ya están en SU biblioteca (compara la ruta exacta). Regla `NAVIA-XP` en `assets/sistemas.json`.
 - DIPPO (asistente, pulpito de luz): `ui/Dippo.kt`, `bisa/` (paquete con el nombre viejo), IA local MediaPipe (`IALocal.kt`)
