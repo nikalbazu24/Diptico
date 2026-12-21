@@ -109,6 +109,8 @@ object Biblioteca {
         /** Juegos que estaban en una subcarpeta (por ejemplo «ps2/God of War/God of War.iso»). */
         var enSubcarpetas = 0
         var juntados = 0
+        /** Fangames que parecen repetidos (mismo título en dos carpetas): se avisan, no se borran. */
+        val fangamesRepetidos = ArrayList<String>()
 
         fun omitir(archivo: String, motivo: String) {
             totalOmitidos++
@@ -190,6 +192,7 @@ object Biblioteca {
         }
         val unicos = sinDuplicados(juegos)
         informe?.let { it.juntados += juegos.size - unicos.size }
+        informe?.let { inf -> Fangames.duplicados(unicos).forEach { g -> inf.fangamesRepetidos += g.first().titulo } }
         return unicos.sortedWith(compareBy<Juego>({ Consolas.orden(it.consolaId) }, { it.titulo.lowercase() }))
     }
 
@@ -317,7 +320,6 @@ object Biblioteca {
         }
     }
 
-    private val ARCHIVOS_RPGMAKER = setOf("game.ini", "game.exe", "mkxp.json")
 
     /**
      * Lo ya leído de cada fan game (título y pantalla de título), guardado entre arranques:
@@ -429,7 +431,7 @@ object Biblioteca {
             pantallaTitulo = guardado.second?.let { DocumentsContract.buildDocumentUriUsingTree(arbol, it) }
         } else {
             val dentro = try { listar(ctx, arbol, dir.id) } catch (e: Exception) { return null }
-            if (dentro.none { !it.esCarpeta && it.nombre.lowercase() in ARCHIVOS_RPGMAKER }) return null
+            if (!Fangames.esJuego(dentro.filterNot { it.esCarpeta }.map { it.nombre })) return null
             val ini = dentro.firstOrNull { !it.esCarpeta && it.nombre.equals("Game.ini", true) }
             titulo = ini?.let { tituloIni(ctx, DocumentsContract.buildDocumentUriUsingTree(arbol, it.id)) }
             val docTitulo = try {

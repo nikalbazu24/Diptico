@@ -398,6 +398,11 @@ object Lanzador {
         val rom = juego.uri
         val op = elegida(ctx, consola, preferido, juego.tipo)
         if (op != null && op.comando.emulador?.let { it in REGLAS_POR_RUTA } == true) avisoPorRuta(juego, op.nombre.substringBefore(" ("))?.let { return it }
+        // Fangames: si el emulador elegido es un motor de fangames (Navia XP…), lo abre su proveedor (MotoresFangames.kt),
+        // que revisa instalación, versión, permisos, ruta y carpeta antes de mandar la orden verificada.
+        val motor = MotoresFangames.porRegla(op?.comando?.emulador)
+            ?: if (op == null && consola.id == Consolas.RPGMAKER) MotoresFangames.para(consola.id).firstOrNull() else null
+        if (motor != null && consola.id in motor.plataformas) return lanzarFangame(ctx, motor, juego, displayId, raiz)
         if (op?.paquete == "dev.lemon.lemon_emulator" && consola.id != "switch") {
             return "Project Lemon está seleccionado para ${juego.titulo}, pero únicamente ejecuta juegos compatibles de Nintendo Switch. Puedes elegir otro emulador en Ajustes del juego."
         }
@@ -410,8 +415,6 @@ object Lanzador {
                     return lanzarApp(ctx, pkg, juego.titulo, displayId)
                 }
                 op != null -> construir(ctx, op, juego, consola, rom, raiz)
-                consola.id == Consolas.RPGMAKER ->
-                    return "Para abrir ${juego.titulo} necesitas instalar Navia XP. Descárgala desde github.com/ziksanchez/NaviaXP-Updates (o en Ajustes › Emuladores al día)."
                 consola.comandos.isEmpty() || juego.esCarpeta || juego.tipo in setOf("ps3", "ps4", "psvita") ->
                     return instaladoSinPantalla(ctx, consola)?.let { app ->
                         "Tienes $app, pero esa versión no tiene la pantalla que Díptico usa para abrir juegos. Actualiza $app."
@@ -465,6 +468,21 @@ object Lanzador {
             }
         }
         return "No pude abrir ${juego.titulo}"
+    }
+
+    /** Abre un fangame con su motor. null = salió bien; si no, el mensaje (con la solución) para mostrar. */
+    private fun lanzarFangame(ctx: Context, motor: MotorFangames, juego: Juego, displayId: Int?, raiz: Uri?): String? {
+        val orden = try {
+            MotoresFangames.preparar(ctx, motor, juego.titulo, juego.uri, juego.docId, raiz)
+        } catch (f: FallaMotor) {
+            return f.mensaje
+        }
+        return try {
+            ctx.startActivity(orden, opcionesPantalla(displayId))
+            null
+        } catch (e: Exception) {
+            MotoresFangames.alFallar(motor, juego.titulo, e).mensaje
+        }
     }
 
     private fun opcionesPantalla(displayId: Int?): Bundle {

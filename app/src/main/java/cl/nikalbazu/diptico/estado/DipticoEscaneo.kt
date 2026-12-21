@@ -34,6 +34,7 @@ object Informes {
         if (consolas.isNotEmpty()) append("\n").append(consolas)
         if (inf.enSubcarpetas > 0) append("\n${inf.enSubcarpetas} estaban dentro de su propia carpeta.")
         if (inf.juntados > 0) append("\nJunté ${inf.juntados} ${if (inf.juntados == 1) "versión repetida" else "versiones repetidas"} (quedan en la ficha del juego).")
+        if (inf.fangamesRepetidos.isNotEmpty()) append("\nFangames que parecen repetidos (en dos carpetas): ${inf.fangamesRepetidos.take(4).joinToString()}. Revisa si sobra una copia.")
         if (fallas > 0) append("\nNo pude leer $fallas de tus $carpetas carpetas: elígelas otra vez en Carpetas de juegos.")
         if (inf.sinConsola.isNotEmpty()) append("\nCarpetas sin nombre de consola: ${inf.sinConsola.take(4).joinToString()}. Renómbralas (por ejemplo «ps2») o elige su consola en Carpetas de juegos.")
         if (inf.totalOmitidos > 0) append("\nDejé fuera ${inf.totalOmitidos} ${if (inf.totalOmitidos == 1) "archivo" else "archivos"}:")
