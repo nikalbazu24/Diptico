@@ -74,7 +74,12 @@ import cl.nikalbazu.diptico.estado.*
 /** El lienzo de Bisagra: colores teñidos, efecto del tema atrás y adelante, y las piezas encima. */
 @Composable
 private fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, fondo: @Composable BoxScope.(GeoBis) -> Unit, encima: @Composable BoxScope.(GeoBis) -> Unit) {
-    val base = remember(Estilo.tema, e.oscuro) { evolucionaBis(Estilo.tema, e.oscuro) }
+    // «Universo» le presta al tema el color del juego: aquí se parte de los colores propios del tema, y el juego
+    // tiñe después según «Bisagra con el color del juego».
+    val base = remember(Estilo.tema, e.oscuro) {
+        val propio = Diptico.temaPorId(e, Estilo.tema.id)
+        evolucionaBis(if (propio != null) Estilo.tema.copy(acento = propio.acento, acento2 = propio.acento2) else Estilo.tema, e.oscuro)
+    }
     val meta = remember(base, color, e.extra.bisColor) { tinteBis(base, color, Estilo.tema.id, e.extra.bisColor) }
     val ms = duracionMovimiento(260)
     val f by animateColorAsState(meta.fondo, tween(ms), label = "bis-f")
@@ -212,8 +217,8 @@ fun BisagraArriba(e: Estado) {
         val t by animateFloatAsState(if (girada) 1f else 0f, tween(duracionMovimiento(620), easing = LENTO), label = "girada")
         if (j != null) {
             // La caja, centrada en el costado derecho; al darse vuelta crece y se corre al centro.
-            val lado = minOf(h * (.76f + .12f * t), w * .44f)
-            val cx = w * (.795f - .13f * t); val cy = h * .5f
+            val lado = minOf(h * (.76f + .06f * t), w * .44f)
+            val cx = w * (.795f - .015f * t); val cy = h * .5f
             Box(Modifier.offset(esc.d(cx - lado / 2f), esc.d(cy - lado / 2f)).size(esc.d(lado))) { CajaFlotanteCV(e, j, girada) }
         }
         PestanaYoBis(e, geo)
@@ -392,7 +397,7 @@ private fun RielBis(e: Estado, modifier: Modifier) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     val ids = e.pestanas
-    val sel = ids.indexOf(e.consolaSel).coerceAtLeast(0)
+    val sel = ids.indexOf(e.consolaSel)
     val lista = rememberLazyListState()
     LaunchedEffect(sel) { lista.animateScrollToItem((sel - 1).coerceAtLeast(0)) }
     Row(modifier.fillMaxWidth().height(esc.d(96)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
@@ -421,7 +426,7 @@ private fun BoxScope.BarraDippoBis(e: Estado, geo: GeoBis, frase: String, conOpc
         if (e.extra.dippoInicio) Box(Modifier.size(esc.d(112)).anclaRecorrido("dippo").clickable(interactionSource = remember { MutableInteractionSource() }, indication = null,
             onClickLabel = "Hablar con DIPPO") { Diptico.abrirAsistente() }, contentAlignment = Alignment.Center) { cl.nikalbazu.diptico.bisa.AvatarBisa(104f * esc.factor) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
-            TX(frase, 31f, lineas = if (e.extra.dock) 1 else 3, interlineado = 38f, traducir = true)
+            TX(frase, if (e.extra.dock) 29f else 31f, lineas = if (e.extra.dock) 2 else 3, interlineado = if (e.extra.dock) 34f else 38f, traducir = true)
             if (e.extra.dock) FilaDock(e, 62f, Modifier.anclaRecorrido("apps"), conCajon = false)
         }
         Row(Modifier.anclaRecorrido("barra-juegos"), horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {

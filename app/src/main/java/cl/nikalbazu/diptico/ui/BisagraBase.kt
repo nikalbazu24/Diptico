@@ -164,6 +164,8 @@ internal fun paletaBis(p: Paleta, t: Tema, oscuro: Boolean): Paleta {
 fun plenoBis(k: Color): Color {
     val h = FloatArray(3)
     android.graphics.Color.RGBToHSV((k.red * 255).toInt(), (k.green * 255).toInt(), (k.blue * 255).toInt(), h)
+    // Un amarillo oscurecido se ve verde oliva: se lleva a ámbar.
+    if (h[1] > .12f && h[0] in 40f..72f) h[0] = 34f
     if (h[1] > .12f) h[1] = (h[1] * 1.7f).coerceIn(.62f, .92f)
     h[2] = h[2].coerceIn(.5f, .82f)
     var c = Color(android.graphics.Color.HSVToColor(h))

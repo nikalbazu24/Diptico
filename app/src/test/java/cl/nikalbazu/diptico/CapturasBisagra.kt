@@ -73,7 +73,8 @@ class CapturasBisagra {
         )
     }
 
-    private fun foto(nombre: String, e: Estado, rol: Rol, tema: String = "esmeralda", mi: Int = if (rol == Rol.INFERIOR) 1 else 0) {
+    private fun foto(nombre: String, e0: Estado, rol: Rol, tema: String = "esmeralda", mi: Int = if (rol == Rol.INFERIOR) 1 else 0) {
+        val e = e0.copy(tema = tema, colorUniverso = 0L, temaFestivo = false)
         Diptico.iniciar(ApplicationProvider.getApplicationContext())
         Diptico.fijarParaPrueba(e)
         Estilo.tema = todos().first { it.id == tema }
