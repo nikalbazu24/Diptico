@@ -368,7 +368,7 @@ internal class PintorBis(private val c: Lapiz) {
         c.caja(0.0, 0.0, W, H, c.deg(0.0, 0.0, 0.0, H, 0.0, al(0x0a0838, if (ar) .87 else .33), .7, al(0x2a1f7a, if (ar) .53 else .27), 1.0, al(0x5a3fb0, .27)))
         for (i in 0 until if (ar) 90 else 26) c.punto(az(i + 3) * W, az(i + 6) * H * (if (ar) .7 else 1.0), .7 + az(i) * 1.5, al(0xffffff, .25 + .75 * abs(sin(t * (.5 + az(i)) + i))))
         if (ar) {
-            lunaLlena(W * .52, H * .27, 74.0); val u = (t % 7) / .9
+            lunaLlena(W * .56, H * .27, 74.0); val u = (t % 7) / .9
             if (u < 1) { val x = W * (.98 - u * .5); val y = H * (.04 + u * .3); c.nuevo(); c.m(x, y); c.l(x + 120, y - 43); c.raya(al(0xffffff, 1 - u * .7), 2.5) }
             for (i in 0..2) nube((az(i) * W + t * (5 + i * 4)) % (W + 260) - 130, H * (.3 + i * .17), 20.0 + i * 9, intArrayOf(al(0x6a5bd4, .27), al(0x8a7bf0, .23), al(0x4a3fae, .4))[i])
         } else { c.mezcla(PANTALLA); for (j in 0 until 26) { val w = (90 - j * 1.6) * (.55 + .45 * sin(t * 1.3 + j * 1.7)); c.ovalo(W * .62 + sin(t + j) * 9, 20 + j * H * .75 / 26, max(8.0, w), 3.2, al(0xffeeb8, .34 * (1 - j / 30.0))) }; c.mezcla(null) }
@@ -496,7 +496,7 @@ internal class PintorBis(private val c: Lapiz) {
     // ——— Salón: neón en los bordes ———
     private fun lucesA() {
         c.caja(0.0, 0.0, W, H, al(0x12042c, .8)); val y0 = if (ar) H * .5 else 0.0
-        if (ar) { val x = W * .62; val r = 120.0; c.nuevo(); c.arco(x, y0, r, r, PI, PI); c.cierra(); c.llena(c.deg(0.0, y0 - r, 0.0, y0, 0.0, 0xffd23e.o, 1.0, 0xff3ea5.o)); for (i in 0 until 6) c.caja(x - r, y0 - 8 - i * 17, r * 2, 8.0 - i, 0x12042c.o) }
+        if (ar) { val x = W * .62; val r = 120.0; c.nuevo(); c.arco(x, y0, r, r, PI, PI); c.cierra(); c.llena(c.deg(0.0, y0 - r, 0.0, y0, 0.0, 0xffd23e.o, 1.0, 0xff3ea5.o)); for (i in 0 until 6) { val yy = 8 + i * 17.0; val m = kotlin.math.sqrt(max(0.0, r * r - (yy - 8 + i) * (yy - 8 + i))) + 1; c.caja(x - m, y0 - yy, m * 2, 8.0 - i, 0x1a0a38.o) } }
         val h = (if (ar) H else H * .8) - y0
         for (i in 0 until 12) { val u = ((i + (t * .8) % 1) / 12).pow(2.2); val y = y0 + u * h; c.linea(0.0, y, W, y, al(0xff3ea5, if (ar) u * .9 + .1 else (1 - u) * .6), 2.0) }
         for (i in -14..14) c.linea(W / 2 + i * (if (ar) 16 else 80) - st.v * 20, y0, W / 2 + i * (if (ar) 100 else 20) - st.v * 20, y0 + h, al(0x2be9ff, .65), 2.0)
@@ -679,7 +679,7 @@ internal class PintorBis(private val c: Lapiz) {
     }
     private fun lunarA() {
         velo(al(0x3a0410, .87), al(0x8c101c, .67))
-        if (ar) { c.halo(W * .52, H * .3, 230.0, 0xffc93c, .4); c.punto(W * .52, H * .3, 70.0, 0xffdf8a.o); c.redondo = true; for (i in 0 until 4) nubeC((az(i) * W + t * (6 + i * 2)) % (W + 240) - 120, H * (.16 + .17 * i), 19.0 + i * 3, al(0xffc93c, .75)); c.redondo = false; dragon(); return }
+        if (ar) { c.halo(W * .56, H * .3, 230.0, 0xffc93c, .4); c.punto(W * .56, H * .3, 70.0, 0xffdf8a.o); c.redondo = true; for (i in 0 until 4) nubeC((az(i) * W + t * (6 + i * 2)) % (W + 240) - 120, H * (.16 + .17 * i), 19.0 + i * 3, al(0xffc93c, .75)); c.redondo = false; dragon(); return }
         for (j in 0 until 4) { val q = t * .2 + j / 4.0; val u = q % 1; c.aroOvalo(W * az(floor(q).toInt() * 3 + j), H * (.5 + .3 * az(j)), u * 80 + .1, u * 24 + .1, al(0xffc93c, (1 - u) * .5), 1.8) }
         for (i in 0 until 4) { val d = if (i % 2 == 1) 1.0 else -1.0; val q = (t * (13 + i * 4) + i * 190) % (W + 140); c.en(if (d > 0) q - 70 else W + 70 - q, H * (.55 + .075 * i) + sin(t + i) * 8, 0.0, d, 1.0) {
             val s = sin(t * 4 + i) * 5; c.nuevo(); c.m(-20.0, 0.0); c.q(-36.0, -12 + s, -48.0, -10 + s); c.q(-40.0, s, -48.0, 10 + s); c.q(-36.0, 10 + s, -20.0, 0.0); c.llena(0xffe3d0.o); c.ovalo(0.0, s * .2, 26.0, 9.0, 0xfff4ea.o)
