@@ -216,7 +216,7 @@
         android:banner="@drawable/banner_tv"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/app_name"
+        android:label="${nombreApp}"
         android:resizeableActivity="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.Diptico">

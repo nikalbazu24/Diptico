@@ -2,7 +2,7 @@ name: Construir APK
 
 on:
   push:
-    branches: ['main', 'feat/fangames-naviaxp-widgets']
+    branches: ['main', 'feat/fangames-naviaxp-widgets', 'diseno/bisagra']
     # Cambios solo de textos, imágenes del README o plantillas de GitHub no crean una versión nueva.
     paths-ignore:
       - "**.md"
@@ -29,6 +29,8 @@ jobs:
       contents: write
     env:
       DIPTICO_REPORTES_URL: ${{ vars.DIPTICO_REPORTES_URL }}
+      # Rama del rediseño Bisagra: app de prueba con otro identificador, se instala al lado de Díptico y no publica nada.
+      DIPTICO_PRUEBA: ${{ github.ref == 'refs/heads/diseno/bisagra' && 'bisagra' || '' }}
       # Candidata puntual autorizada, solo artefactos. No fusionar esta rama ni publicar Releases.
       FIRMAR: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/fangames-naviaxp-widgets') }}
     outputs:
@@ -75,6 +77,8 @@ jobs:
             nombre="3.2.0-rc.$GITHUB_RUN_NUMBER"
           elif [[ "$FIRMAR" == "true" ]]; then
             nombre="3.1.0-rc.$GITHUB_RUN_NUMBER"
+          elif [[ "$DIPTICO_PRUEBA" == "bisagra" ]]; then
+            nombre="3.3.0-prueba.$GITHUB_RUN_NUMBER"
           else
             nombre="1.0-beta.$GITHUB_RUN_NUMBER"
           fi

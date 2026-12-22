@@ -7,6 +7,8 @@ plugins {
 }
 
 val numero = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+// Rediseño Bisagra: la app de prueba lleva otro identificador, así se instala al lado de la oficial y no toca sus datos.
+val pruebaBisagra = System.getenv("DIPTICO_PRUEBA") == "bisagra"
 val rutaFirma = System.getenv("DIPTICO_KEYSTORE")
 val versionBase = if (rutaFirma.isNullOrBlank()) "1.0" else "1.1"
 val nombrePublicacion = System.getenv("DIPTICO_VERSION_NAME")?.trim().orEmpty()
@@ -49,6 +51,8 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = numero
+        if (pruebaBisagra) applicationIdSuffix = ".bisagra"
+        buildConfigField("boolean", "PRUEBA_BISAGRA", "$pruebaBisagra")
         versionName = nombrePublicacion.ifEmpty { "$versionBase-beta.$numero" }
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
         buildConfigField("String", "DISCORD_APP", "\"$discordApp\"")
@@ -57,6 +61,7 @@ android {
         buildConfigField("String", "MOTOR_IA_SHA256", "\"$motorIASha\"")
         buildConfigField("long", "MOTOR_IA_TAMANO", "${motorIA.length()}L")
         // Para volver de «Autorizar» en Discord a Díptico (discord-<Application ID>:/authorize/callback).
+        manifestPlaceholders["nombreApp"] = if (pruebaBisagra) "Díptico Bisagra" else "@string/app_name"
         manifestPlaceholders["discordEsquema"] = "discord-$discordApp"
         if (conKitDiscord) externalNativeBuild { cmake { arguments += "-DKIT=${carpetaKitDiscord.absolutePath}" } }
         // La Thor (y casi todas las consolas Android) es arm64: así el APK no carga librerías que no usa.
@@ -64,6 +69,13 @@ android {
     }
 
     signingConfigs {
+        // Firma fija de la app de prueba (la misma clave de depuración del repositorio): permite actualizar una prueba sobre otra.
+        if (pruebaBisagra) create("prueba") {
+            storeFile = file("diptico-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (!rutaFirma.isNullOrBlank()) create("publica") {
             storeFile = file(rutaFirma)
             storePassword = requireNotNull(System.getenv("DIPTICO_STORE_PASSWORD"))
@@ -78,7 +90,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("publica") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("publica") ?: signingConfigs.findByName("prueba") ?: signingConfigs.getByName("debug")
         }
     }
 

@@ -64,6 +64,8 @@ object Actualizador {
 
     /** Busca en GitHub la versión más nueva. null si no hay una más nueva que esta (o no hay internet). */
     fun buscar(ctx: Context): VersionNueva? {
+        // La app de prueba de Bisagra no se cambia por la oficial.
+        if (cl.nikalbazu.diptico.BuildConfig.PRUEBA_BISAGRA) return null
         val c = URL("https://api.github.com/repos/$REPO/releases?per_page=100").openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
