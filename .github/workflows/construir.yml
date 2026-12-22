@@ -172,6 +172,12 @@ jobs:
         if: github.ref == 'refs/heads/feat/fangames-naviaxp-widgets'
         run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas.personalizacion_*" --tests "cl.nikalbazu.diptico.Capturas.widgets_fijos_*" --tests "cl.nikalbazu.diptico.Capturas.identidad_*" --no-daemon
 
+      # Rama de prueba de Bisagra: sus fotos van dentro del mismo paquete que el APK.
+      - name: Sacar fotos de Bisagra
+        if: success() && github.ref == 'refs/heads/diseno/bisagra'
+        continue-on-error: true
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.CapturasBisagra" --no-daemon
+
       - name: Juntar las fotos
         if: always()
         run: |

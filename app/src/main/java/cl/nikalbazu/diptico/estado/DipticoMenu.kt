@@ -503,6 +503,24 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 almacen.guardarBool("cargaJuego", v)
                 actualizar { it.copy(extra = it.extra.copy(cargaJuego = v)) }
             }
+            lista += Opcion(
+                "Diseño Bisagra", if (e.extra.bisagra) "Sí" else "No", Icono.PANTALLAS,
+                "El diseño nuevo de Díptico, en prueba: arriba todo se apoya en la unión de las dos pantallas y abajo todo cuelga de ella. Apágalo y vuelve el de siempre, con todo lo tuyo igual.",
+            ) {
+                val v = !estado.value.extra.bisagra
+                almacen.guardarBool("bisagra", v)
+                actualizar { it.copy(extra = it.extra.copy(bisagra = v)) }
+            }
+            if (e.extra.bisagra) {
+                val l = listOf("auto", "si", "mezcla", "no")
+                val nombres = listOf("Según el tema", "Sí", "Mezclados", "No")
+                fun poner(v: String) { almacen.guardarTexto("bisColor", v); actualizar { it.copy(extra = it.extra.copy(bisColor = v)) } }
+                val i = l.indexOf(e.extra.bisColor).coerceAtLeast(0)
+                lista += Opcion(
+                    "Bisagra con el color del juego", nombres[i], Icono.PALETA,
+                    "Las hojas y botones toman el color de la portada o de la consola. «Según el tema» lo hace con los temas de Díptico y deja los demás con sus propios colores.",
+                ) { poner(l[(l.indexOf(estado.value.extra.bisColor) + 1).mod(l.size)]) }.conLista(nombres, i) { n -> poner(l[n]) }
+            }
             lista += Opcion("Modo", if (e.oscuro) "Oscuro" else "Claro", Icono.TEMA, "Esmeralda y Marfil alternan entre oscuro y claro. Los demás temas conservan su propio estilo.") { alternarTema() }
             lista += Opcion(
                 "Fluidez", nombreFluidez(e.fluidez) + if (e.fluidez == "auto") " (${nombreFluidez(e.fluidezDetectada).lowercase()})" else "", Icono.CHISPA,

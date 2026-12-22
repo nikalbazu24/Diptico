@@ -123,6 +123,7 @@ Díptico usa **Kotlin y Jetpack Compose**. GitHub Actions ejecuta pruebas, compi
 - Portadas de [libretro-thumbnails](https://github.com/libretro-thumbnails) e íconos de [retroarch-assets](https://github.com/libretro/retroarch-assets).
 - Tiny5, fuente del tema Mundo de bloques, bajo SIL Open Font License 1.1.
 - Kalam, Press Start 2P y Josefin Sans (temas Recortes, Salón Recreativo y Constelación), bajo SIL Open Font License 1.1.
+- Anybody, Hanken Grotesk, Bungee, Londrina Solid, Poiret One, Fraunces, Pixelify Sans y JetBrains Mono (diseño Bisagra), bajo SIL Open Font License 1.1.
 - Historia de los juegos de Wikipedia.
 
 Hecho en Chile por [@Nikalbazu24](https://github.com/Nikalbazu24).

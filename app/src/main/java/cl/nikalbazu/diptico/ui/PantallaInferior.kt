@@ -112,8 +112,8 @@ fun PantallaInferior(e: Estado, miDisplay: Int) {
                 s != null && s.displayId != miDisplay && !s.dosPantallas -> EnJuego(e)
                 // Un solo diseño (Colección viva): Tu espacio, las carpetas o la colección de la consola elegida.
                 e.inicio == "widgets" -> EspacioAbajoCV(e)
-                e.enSistemas -> CarpetasAbajoCV(e)
-                else -> ColeccionAbajo(e)
+                e.enSistemas -> if (bisagraActiva(e)) BisagraConsolasAbajo(e) else CarpetasAbajoCV(e)
+                else -> if (bisagraActiva(e)) BisagraAbajo(e) else ColeccionAbajo(e)
             }
         }
         Paneles(e, conAyuda = false)

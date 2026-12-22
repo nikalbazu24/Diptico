@@ -60,6 +60,8 @@ object Estilo {
     var efectosCompletos by mutableStateOf(true)
     /** Accesibilidad: alto contraste (letras secundarias y bordes más marcados). */
     var contraste by mutableStateOf(false)
+    /** El diseño Bisagra está prendido: las ventanas usan su letra y sus colores. */
+    var bisagra by mutableStateOf(false)
 }
 
 /** La paleta con alto contraste: lo tenue se acerca a la letra principal y las líneas se notan más. */
@@ -228,9 +230,9 @@ internal fun fuenteTema(tipo: String, base: FontFamily = FredokaBase): FontFamil
     else -> base
 }
 
-val Fredoka: FontFamily get() = fuenteTema(Estilo.tema.fuente, FredokaBase)
+val Fredoka: FontFamily get() = fuenteTema(Estilo.tema.fuente, if (Estilo.bisagra) AnybodyVentana else FredokaBase)
 /** Las letras de títulos de los temas nuevos son solo para títulos: el texto largo sigue en Nunito para leerse bien. */
-val Nunito: FontFamily get() = Estilo.tema.fuente.let { if (it in setOf("mano", "arcade", "fina")) NunitoBase else fuenteTema(it, NunitoBase) }
+val Nunito: FontFamily get() = Estilo.tema.fuente.let { if (it in setOf("mano", "arcade", "fina")) (if (Estilo.bisagra) HankenBis else NunitoBase) else fuenteTema(it, if (Estilo.bisagra) HankenBis else NunitoBase) }
 
 /** Alto del lienzo de diseño, en unidades. Toda pantalla mide 400 de alto; el ancho depende de su forma. */
 const val ALTO_DISENO = 400f
@@ -260,7 +262,7 @@ val LocalPaleta = staticCompositionLocalOf { PaletaOscura }
  */
 @Composable
 fun Lienzo(oscuro: Boolean, modifier: Modifier = Modifier, tamTexto: Float = 1f, zoom: Float = 1f, contenido: @Composable () -> Unit) {
-    val paleta = paletaDe(Estilo.tema, oscuro).let { if (Estilo.contraste) conContraste(it) else it }
+    val paleta = paletaDe(Estilo.tema, oscuro).let { if (Estilo.bisagra) paletaBis(it, Estilo.tema, oscuro) else it }.let { if (Estilo.contraste) conContraste(it) else it }
     BoxWithConstraints(modifier.background(paleta.fondo)) {
         val alto = if (maxHeight.value > 0f) maxHeight.value else 1f
         // En pantallas verticales (un teléfono) manda el ancho, para que nada quede fuera.
@@ -311,7 +313,7 @@ fun Texto(
 ) {
     val esc = LocalEscala.current
     // La letra de 8 bits es muy ancha y la de mano muy alta: se ajustan para que entren donde entra Fredoka.
-    val tam = tam * when (familia) { Arcade -> 0.6f; Mano -> 1.04f; Fina -> 1.06f; else -> 1f }
+    val tam = tam * when (familia) { AnybodyVentana -> 0.84f; Arcade -> 0.6f; Mano -> 1.04f; Fina -> 1.06f; else -> 1f }
     // Lee el idioma (estado de Compose) para que todo se redibuje al cambiarlo.
     val idioma = cl.nikalbazu.diptico.estado.Idioma.actual
     if (LocalTextoWidget.current && lineas <= 4) {

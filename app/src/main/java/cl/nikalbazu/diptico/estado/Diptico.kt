@@ -105,7 +105,7 @@ object Diptico {
         // Carpetas grandes y ordenadas (las del recorrido): la vista por defecto, una vez a todos.
         if (!almacen.bool("carpetasGrandes1", false)) {
             almacen.guardarBool("carpetasGrandes1", true)
-            almacen.guardarTexto("vistaCarpetasCV", "grande")
+            almacen.guardarTexto("vistaCarpetasCV", if (cl.nikalbazu.diptico.BuildConfig.PRUEBA_BISAGRA) "lomos" else "grande")
         }
         val vistaConsolas = "carpetas"
         if (vistaConsolas != vistaGuardada) almacen.guardarTexto("vistaConsolas", vistaConsolas)
@@ -205,7 +205,7 @@ object Diptico {
                 vistaColeccion = almacen.texto("vistaColeccion", "estante"),
                 colorConsola = almacen.bool("colorConsola", false),
                 musicaCompleta = cl.nikalbazu.diptico.audio.MusicaCompleta.lista(app),
-                vistaCarpetasCV = almacen.texto("vistaCarpetasCV", "grande"),
+                vistaCarpetasCV = almacen.texto("vistaCarpetasCV", if (cl.nikalbazu.diptico.BuildConfig.PRUEBA_BISAGRA) "lomos" else "grande"),
                 juegosCarpeta = almacen.texto("juegosCarpeta", "ultimos"),
                 cuantosCarpeta = (almacen.texto("cuantosCarpeta", "4").toIntOrNull() ?: 4).coerceIn(1, 5),
                 columnasIconoCV = (almacen.texto("columnasIconoCV", "4").toIntOrNull() ?: 4).coerceIn(2, 6),
@@ -242,6 +242,8 @@ object Diptico {
                 duraciones = CuantoDura.leer(almacen.texto("duraciones")),
                 caras = CarasGuardadas.leer(almacen.texto("carasCaja2")),
                 bandaCaja = almacen.bool("bandaCaja", true),
+                bisagra = almacen.bool("bisagra", cl.nikalbazu.diptico.BuildConfig.PRUEBA_BISAGRA),
+                bisColor = almacen.texto("bisColor", "auto"),
                 fondoDifuminado = almacen.bool("fondoDifuminado", true),
                 equipoTipo = Equipos.detectar(app, Pantallas.inferior(app) != null).let { q -> almacen.texto("equipoTipo", "auto").takeIf { it != "auto" } ?: q.tipo },
                 equipoNombre = runCatching { Equipos.detectar(app, Pantallas.inferior(app) != null).nombre }.getOrDefault(""),

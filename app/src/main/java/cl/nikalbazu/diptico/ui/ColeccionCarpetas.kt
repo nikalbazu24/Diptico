@@ -465,7 +465,7 @@ private fun BotonPestanaCV(icono: Icono, nombre: String, on: Boolean, modifier: 
 
 /** Colecciones: por ahora, tus favoritos y lo jugado hace poco como carpetas especiales. */
 @Composable
-private fun ColeccionesCV(e: Estado, modifier: Modifier) {
+internal fun ColeccionesCV(e: Estado, modifier: Modifier) {
     val esc = LocalEscala.current
     val col = LocalColeccion.current
     val favoritos = e.juegos.filter { e.datos[it.clave]?.favorito == true }

@@ -55,6 +55,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
 private fun RaizContenido(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol) {
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("Raiz ${rol}") }
     val cv = coleccionVivaActiva(e)
+    // El diseño Bisagra también presta su letra y sus colores a las demás ventanas.
+    androidx.compose.runtime.SideEffect { if (Estilo.bisagra != e.extra.bisagra) Estilo.bisagra = e.extra.bisagra }
     androidx.compose.runtime.SideEffect { if (Estilo.decorEnFondo != cv) Estilo.decorEnFondo = cv }
     val barra = e.configurado && rol != Rol.INFERIOR && !coleccionVivaActiva(e) && !nuevoDisenoDosPantallas(e) && !(rol == Rol.UNICA && disenoUnicoNuevo(e))
     val esc = LocalEscala.current
@@ -123,7 +125,7 @@ private fun RaizContenido(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol) {
                         "inicio" -> if (rol == Rol.UNICA) InicioDeslizable(
                             e, portada = { if (e.enSistemas) CarpetasUnicaCV(e) else ColeccionUnica(e) }, widgets = { PantallaInicio(e) },
                         ) else InicioDeslizable(
-                            e, portada = { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }, widgets = { PantallaInicio(e) },
+                            e, portada = { PortadaArriba(e) }, widgets = { PantallaInicio(e) },
                         )
                         "unica" -> PantallaUnica(e)
                         "ficha" -> PantallaSuperior(e.copy(juegoSel = e.fichaFijada, consolaSel = "todo"))

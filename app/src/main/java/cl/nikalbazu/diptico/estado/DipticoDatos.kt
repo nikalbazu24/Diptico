@@ -526,6 +526,9 @@ data class EstadoExtra(
     val caras: Map<String, CarasGuardadas> = emptyMap(),
     /** Las cajas llevan arriba la franja con el logo (o el nombre) de su consola, como las cajas de verdad. */
     val bandaCaja: Boolean = true,
+    /** Diseño Bisagra (en prueba) y cómo se tiñe con el juego: "auto", "si", "mezcla" o "no". */
+    val bisagra: Boolean = false,
+    val bisColor: String = "auto",
     /** Con la caja 3D arriba, el arte de fondo va con un leve desenfoque (así la caja destaca). */
     val fondoDifuminado: Boolean = true,
     /** Qué equipo es (dual/portatil/telefono/tablet/tele), detectado al abrir o elegido en «Tu equipo». */

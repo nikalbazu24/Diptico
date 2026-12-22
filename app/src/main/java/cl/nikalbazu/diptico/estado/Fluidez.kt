@@ -55,6 +55,7 @@ object Fluidez {
         if (e.panel == Panel.NINGUNO && !e.enSistemas) add("vista=${e.extra.vistaColeccion}")
         if (e.panel == Panel.NINGUNO && e.enSistemas) add("carpetas=${e.extra.vistaCarpetasCV}")
         if (e.inicio == "widgets") add("widgets")
+        if (e.extra.bisagra) add("bisagra")
         if (e.carpetaEnVentana) add("carpeta-abierta")
         if (e.extra.portada == "cajas") add("cajas3d")
         if (e.sesion != null) add("jugando")

@@ -122,7 +122,7 @@ fun PantallaSuperior(e: Estado) {
         },
         // Sin juego abierto ni ficha fijada, la portada es la de Colección viva (la misma que sin ventanas encima).
         portada = {
-            if (e.sesion == null && e.fichaFijada == null) { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }
+            if (e.sesion == null && e.fichaFijada == null) { PortadaArriba(e) }
             else Caratulas(e)
         },
         widgets = { PantallaInicio(e) },

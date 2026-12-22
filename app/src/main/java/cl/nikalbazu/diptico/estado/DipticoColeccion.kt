@@ -128,7 +128,9 @@ fun Diptico.elegirVistaColeccion(v: String) {
 }
 
 val VISTAS_CARPETAS_CV = listOf("grande", "icono", "diptico", "repisa", "carpeta")
-fun nombreVistaCarpetas(v: String) = when (v) { "grande" -> "Grandes"; "icono" -> "Ícono"; "repisa" -> "Repisa"; "carpeta" -> "Carpeta"; else -> "Díptico" }
+/** Con Bisagra se suma la vista «Lomos». */
+fun vistasCarpetas(e: Estado) = if (e.extra.bisagra) listOf("lomos") + VISTAS_CARPETAS_CV else VISTAS_CARPETAS_CV
+fun nombreVistaCarpetas(v: String) = when (v) { "lomos" -> "Lomos"; "grande" -> "Grandes"; "icono" -> "Ícono"; "repisa" -> "Repisa"; "carpeta" -> "Carpeta"; else -> "Díptico" }
 
 fun Diptico.elegirVistaCarpetas(v: String) {
     almacen.guardarTexto("vistaCarpetasCV", v)
@@ -136,8 +138,8 @@ fun Diptico.elegirVistaCarpetas(v: String) {
 }
 
 fun Diptico.siguienteVistaCarpetas() {
-    val i = VISTAS_CARPETAS_CV.indexOf(estado.value.extra.vistaCarpetasCV)
-    elegirVistaCarpetas(VISTAS_CARPETAS_CV[(i + 1) % VISTAS_CARPETAS_CV.size])
+    val l = vistasCarpetas(estado.value)
+    elegirVistaCarpetas(l[(l.indexOf(estado.value.extra.vistaCarpetasCV) + 1) % l.size])
 }
 
 /** Columnas de la rejilla de carpetas según la vista (para que la cruceta suba y baje bien). */
