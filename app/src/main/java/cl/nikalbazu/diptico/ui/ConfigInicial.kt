@@ -56,9 +56,9 @@ import androidx.compose.ui.unit.dp
  *  - Con una pantalla: las dos mitades lado a lado.
  */
 
-private data class DichoPaso(val texto: String, val nota: String, val cara: CaraDippo)
+internal data class DichoPaso(val texto: String, val nota: String, val cara: CaraDippo)
 
-private fun dichoDe(e: Estado): DichoPaso = when (e.pasoTuto) {
+internal fun dichoDe(e: Estado): DichoPaso = when (e.pasoTuto) {
     PasoTuto.PANTALLAS -> DichoPaso("Veo que tu consola tiene dos pantallas. ¿Cómo quieres usar Díptico?",
         "Si hoy eliges dos y mañana prefieres una sola, se cambia en Ajustes › Pantallas › Modo de pantallas.", CaraDippo.NORMAL)
     PasoTuto.BIENVENIDA -> DichoPaso("¡Hola! Soy DIPPO, el que vive en tu Díptico. ¿Cómo te llamo?",
@@ -250,12 +250,12 @@ fun LogoAnimado(tam: Float, modifier: Modifier = Modifier) {
     }
 }
 
-private fun tituloPaso(p: PasoTuto) = when (p) {
+internal fun tituloPaso(p: PasoTuto) = when (p) {
     PasoTuto.PANTALLAS -> "Tus pantallas"; PasoTuto.BIENVENIDA -> "Tú"; PasoTuto.CARPETA -> "Tus juegos"; PasoTuto.EMULADORES -> "Para jugar"; PasoTuto.CUENTAS -> "Tus cuentas"
     PasoTuto.APARIENCIA -> "Tu estilo"; else -> "¡Todo listo!"
 }
 
-private fun subtituloPaso(e: Estado) = when (e.pasoTuto) {
+internal fun subtituloPaso(e: Estado) = when (e.pasoTuto) {
     PasoTuto.PANTALLAS -> "Dos pantallas o una sola. Después se puede cambiar."
     PasoTuto.BIENVENIDA -> "Cómo te llamas y cómo te ves. Todo se cambia después."
     PasoTuto.CARPETA -> "Elige la carpeta donde guardas tus juegos."
@@ -320,7 +320,7 @@ private fun FilaConfig(e: Estado, o: Opcion, elegida: Boolean, onClick: () -> Un
 
 /** Una tira horizontal que se desliza sola para mostrar lo elegido (y se puede deslizar con el dedo). */
 @Composable
-private fun <T> TiraElegible(items: List<T>, elegido: T?, item: @Composable (T, Boolean) -> Unit) {
+internal fun <T> TiraElegible(items: List<T>, elegido: T?, item: @Composable (T, Boolean) -> Unit) {
     val esc = LocalEscala.current
     val estado = androidx.compose.foundation.lazy.rememberLazyListState()
     val i = items.indexOf(elegido).coerceAtLeast(0)
@@ -402,6 +402,9 @@ fun ConfigPantalla(e: Estado, rol: Rol) {
         // como «única» antes de elegir el modo: así nada se repite.
         val dos = e.dosDisponibles && e.modoPantallas == "dos"
         when {
+            // Bisagra: abajo se elige y arriba se ve; con una pantalla, todo junto.
+            e.extra.bisagra && rol == Rol.INFERIOR && dos -> ConfigBisagraAbajo(e)
+            e.extra.bisagra && rol != Rol.INFERIOR -> ConfigBisagraArriba(e, unica = !dos)
             rol == Rol.INFERIOR -> ConfigAbajoCV(e)
             dos -> ConfigArribaCV(e)
             else -> ConfigUnicaCV(e)

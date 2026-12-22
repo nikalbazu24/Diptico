@@ -82,11 +82,26 @@ fun Diptico.moverConfig(d: Int) {
 
 /** ◀▶ en la configuración: cambia la opción de la fila (personaje, color, tema…) sin moverse de ella. */
 fun Diptico.ladoConfig(d: Int) {
-    val o = opcionesTuto().getOrNull(estado.value.indice) ?: return
-    val menos = o.menos ?: return
+    val o = opcionesTuto().getOrNull(estado.value.indice)
+    val menos = o?.menos ?: run { if (estado.value.extra.bisagra) hojearPaso(d); return }
     if (d < 0) menos() else o.accion()
     cl.nikalbazu.diptico.audio.Sonidos.mover()
 }
+
+/** Bisagra: si la fila no se cambia de lado, ◀▶ pasan al lomo vecino (con una pausa, para no saltarse pasos al mantener). */
+private var ultimoHojeo = 0L
+private fun Diptico.hojearPaso(d: Int) {
+    val ahora = android.os.SystemClock.uptimeMillis()
+    val pasos = pasosTuto()
+    val i = pasos.indexOf(estado.value.pasoTuto) + d
+    if (ahora - ultimoHojeo < 350 || i !in pasos.indices) return
+    ultimoHojeo = ahora
+    if (d > 0) siguientePaso() else pasoAnterior()
+}
+
+/** Toca una fila de la configuración: la elige y la usa. */
+internal fun Diptico.tocarConfig(i: Int) { enfocarConfig(i); aceptar() }
+internal fun Diptico.enfocarConfig(i: Int) = actualizar { it.copy(indice = i) }
 
 /** Qué dice el botón fijo de abajo. */
 fun Diptico.textoSiguiente(e: Estado): String = when (e.pasoTuto) {
@@ -320,7 +335,10 @@ fun Diptico.opcionesTuto(): List<Opcion> {
             )
         }
         PasoTuto.CONTROLES -> listOf(Opcion("Continuar", "Cuando quieras", Icono.CHECK) { siguientePaso() })
-        PasoTuto.LISTO -> emptyList()
+        PasoTuto.LISTO -> if (!e.extra.bisagra) emptyList() else listOf(
+            Opcion("Ver el recorrido con DIPPO", "Dos minutos, se puede saltar", Icono.BISA) { terminarConfiguracion(recorrido = true) },
+            Opcion("Entrar a mi colección", "Directo a jugar", Icono.JUGAR) { terminarConfiguracion(recorrido = false) },
+        )
     }
 }
 

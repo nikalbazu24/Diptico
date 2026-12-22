@@ -22,6 +22,7 @@ import cl.nikalbazu.diptico.R
 import cl.nikalbazu.diptico.estado.Diptico
 import cl.nikalbazu.diptico.estado.Tema
 import cl.nikalbazu.diptico.estado.Termica
+import cl.nikalbazu.diptico.estado.temaPorId
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -167,7 +168,8 @@ internal fun EfectoBis(efecto: String, geo: GeoBis, arriba: Boolean, adelante: B
         while (true) withFrameMillis { if (it - ultimo >= 32) { ultimo = it; tiempo = (SystemClock.uptimeMillis() % 7_200_000L) / 1000.0 } }
     }
     val ctx = LocalContext.current
-    val tema = Estilo.tema
+    // «Universo» le cambia el acento al tema con cada juego: los adornos usan siempre los colores propios del tema.
+    val tema = Estilo.tema.let { Diptico.temaPorId(Diptico.estado.value, it.id) ?: it }
     val lapiz = remember { Lapiz() }
     val pintor = remember(efecto, tema) {
         PintorBis(lapiz).apply {

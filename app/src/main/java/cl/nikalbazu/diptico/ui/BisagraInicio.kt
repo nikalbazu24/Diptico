@@ -73,7 +73,7 @@ import cl.nikalbazu.diptico.estado.*
 
 /** El lienzo de Bisagra: colores teñidos, efecto del tema atrás y adelante, y las piezas encima. */
 @Composable
-private fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, fondo: @Composable BoxScope.(GeoBis) -> Unit, encima: @Composable BoxScope.(GeoBis) -> Unit) {
+internal fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, fondo: @Composable BoxScope.(GeoBis) -> Unit, conEfecto: Boolean = true, encima: @Composable BoxScope.(GeoBis) -> Unit) {
     // «Universo» le presta al tema el color del juego: aquí se parte de los colores propios del tema, y el juego
     // tiñe después según «Bisagra con el color del juego».
     val base = remember(Estilo.tema, e.oscuro) {
@@ -88,7 +88,7 @@ private fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, fo
     val b = meta.copy(fondo = f, fondo2 = f2, sup = s)
     val geo = remember { GeoBis() }
     val efecto = remember(Estilo.tema) { efectoBis(Estilo.tema) }
-    val con = Estilo.decoraciones && efecto != null
+    val con = conEfecto && Estilo.decoraciones && efecto != null
     LecturasBis(if (con) efecto else null)
     LienzoBoceto(ancho, 1080f) {
         CompositionLocalProvider(LocalBis provides b, LocalColeccion provides coleccionBis(b)) {
@@ -96,7 +96,7 @@ private fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, fo
             geo.escala = with(LocalDensity.current) { esc.d(1f).toPx() }
             Box(Modifier.fillMaxSize().onGloballyPositioned { geo.raiz = it }.pantallaVerde(con && efecto == "lcd").background(b.fondo)) {
                 Box(Modifier.fillMaxSize().filtroBis(if (con) efecto else null)) { fondo(geo) }
-                if (con) EfectoBis(efecto!!, geo, arriba, adelante = false) else FondoTemaCV()
+                if (con) EfectoBis(efecto!!, geo, arriba, adelante = false) else if (conEfecto) FondoTemaCV()
                 encima(geo)
             }
         }
@@ -110,7 +110,7 @@ private fun coleccionBis(b: ColorBis) = ColoresColeccion(
 
 /** La línea de la bisagra: dónde vas (o cuánto llevas). */
 @Composable
-private fun BoxScope.FiloBis(desde: Float, ancho: Float, arriba: Boolean) {
+internal fun BoxScope.FiloBis(desde: Float, ancho: Float, arriba: Boolean) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     val x by animateFloatAsState(desde.coerceIn(0f, 1f), tween(160), label = "filo-x")
@@ -173,7 +173,7 @@ private fun BoxScope.HerramientasBis(e: Estado, conRecargar: Boolean) {
  * en su borde, pero nunca tapa lo que se lee.
  */
 @Composable
-private fun BoxScope.HojaBis(ancho: Float, radio: Float, geo: GeoBis, efecto: @Composable () -> Unit, contenido: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+internal fun BoxScope.HojaBis(ancho: Float, radio: Float, geo: GeoBis, efecto: @Composable () -> Unit, contenido: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     val d = LocalDensity.current
@@ -269,7 +269,33 @@ private fun avanceBis(e: Estado, j: Juego): Int? {
 
 // ———————————————————————————— biblioteca, abajo ————————————————————————————
 
-private const val MARGEN = 56f
+internal const val MARGEN = 56f
+
+/** Alto que queda para los lomos entre la unión y la fila de consolas. */
+internal fun altoLomos(alto: Float) = alto - ALTO_BARRA - 24f - 96f - 24f - 14f
+
+/** Las medidas de una fila de lomos: cuáles se ven y dónde va cada uno. La introducción usa las mismas para llegar justo. */
+internal class MedidasLomos(val abierto: Float, val canto: Float, val hueco: Float, val n: Int, val primero: Int, val sel: Int, val total: Int, private val alto: (Int) -> Float) {
+    val visibles get() = primero..(primero + n).coerceAtMost(total - 1)
+    fun lugar(i: Int) = LugarLomo((i - primero) * (canto + hueco) + if (i > sel) abierto - canto else 0f, if (i == sel) abierto else canto, alto(kotlin.math.abs(i - sel)), i == sel)
+}
+internal fun medidasJuegos(w: Float, altoMax: Float, sel: Int, total: Int): MedidasLomos {
+    val h = minOf(altoMax, 760f)
+    // La portada abierta es 3:4; el resto del ancho se reparte en partes iguales.
+    val abierto = minOf(h * .75f, w * .5f)
+    val n = ((w - abierto) / 112f).toInt().coerceIn(3, 14)
+    return MedidasLomos(abierto, (w - abierto) / n - 12f, 12f, n, (sel - 2).coerceIn(0, (total - n - 1).coerceAtLeast(0)), sel, total) { d ->
+        if (d == 0) abierto / .75f else h * .86f - 18f * (d - 1).coerceAtMost(4)
+    }
+}
+internal fun medidasConsolas(w: Float, altoMax: Float, sel: Int, total: Int): MedidasLomos {
+    val h = minOf(altoMax, 760f)
+    val abierto = minOf(456f, w * .5f)
+    val n = (total - 1).coerceIn(1, ((w - abierto) / 88f).toInt().coerceAtLeast(1))
+    return MedidasLomos(abierto, ((w - abierto) / n - 12f).coerceAtMost(150f), 12f, n, (sel - n / 2).coerceIn(0, (total - n - 1).coerceAtLeast(0)), sel, total) { d ->
+        if (d == 0) h * .96f else h * .77f - 20f * (d - 1).coerceAtMost(4)
+    }
+}
 
 @Composable
 fun BisagraAbajo(e: Estado) {
@@ -333,21 +359,16 @@ private fun LomosBis(e: Estado, geo: GeoBis, modifier: Modifier) {
         }
     }) {
         val w = maxWidth.value / esc.factor
-        val h = minOf(maxHeight.value / esc.factor, 760f)
-        // La portada abierta es 3:4; el resto del ancho se reparte en partes iguales.
-        val abierto = minOf(h * .75f, w * .5f)
-        val n = ((w - abierto) / 112f).toInt().coerceIn(3, 14)
-        val hueco = 12f
-        val canto = (w - abierto) / n - hueco
-        val primero = (sel - 2).coerceIn(0, (lista.size - n - 1).coerceAtLeast(0))
+        val m = medidasJuegos(w, maxHeight.value / esc.factor, sel, lista.size)
+        val abierto = m.abierto; val canto = m.canto; val n = m.n; val primero = m.primero
         val desde = (primero - 3).coerceAtLeast(0)
         val hasta = (primero + n + 3).coerceAtMost(lista.size - 1)
         androidx.compose.runtime.SideEffect { geo.quedan(lista.subList(primero, (primero + n + 1).coerceIn(primero, lista.size.coerceAtLeast(primero))).map { "l" + it.clave }); Teclas.columnasCuadricula = 1 }
         for (i in desde..hasta) {
             val j = lista[i]
             val d = i - sel
-            val x = (i - primero) * (canto + hueco) + if (d > 0) abierto - canto else 0f
-            val alto = if (d == 0) abierto / .75f else h * .86f - 18f * (kotlin.math.abs(d) - 1).coerceAtMost(4)
+            val x = m.lugar(i).x
+            val alto = m.lugar(i).alto
             key(j.clave) { LomoBis(j, d == 0, x, if (d == 0) abierto else canto, alto, canto, geo, i < primero || i > primero + n) }
         }
     }
@@ -380,12 +401,12 @@ private fun LomoBis(j: Juego, elegido: Boolean, x: Float, ancho: Float, alto: Fl
 
 /** El texto de canto: el nombre de arriba hacia abajo y la sigla al pie. */
 @Composable
-private fun BoxScope.CantoBis(titulo: String, pie: String, ancho: Float, alto: Float, px: Float = 35f) {
+internal fun BoxScope.CantoBis(titulo: String, pie: String, ancho: Float, alto: Float, px: Float = 35f, color: Color = Color.White) {
     val esc = LocalEscala.current
     val largo = alto - if (pie.isEmpty()) 60f else 112f
     Box(Modifier.align(Alignment.TopCenter).padding(top = esc.d(30)).size(esc.d(ancho), esc.d(largo)), contentAlignment = Alignment.Center) {
         Box(Modifier.requiredSize(esc.d(largo), esc.d(ancho)).graphicsLayer { rotationZ = 90f }.padding(horizontal = esc.d(2)), contentAlignment = Alignment.CenterStart) {
-            TX(titulo, px, Modifier.fillMaxWidth(), color = Color.White, peso = FontWeight.Bold, lineas = if (ancho > 78f) 2 else 1, interlineado = px * 1.05f, traducir = false)
+            TX(titulo, px, Modifier.fillMaxWidth(), color = color, peso = FontWeight.Bold, lineas = if (ancho > 78f) 2 else 1, interlineado = px * 1.05f, traducir = false)
         }
     }
     if (pie.isNotEmpty()) TX(pie, 23f, Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(20), start = esc.d(4), end = esc.d(4)), color = Color.White.copy(alpha = .88f), peso = FontWeight.Bold, traducir = false)
@@ -539,12 +560,8 @@ private fun LomosConsolaBis(e: Estado, ids: List<String>, sel: Int, geo: GeoBis,
     androidx.compose.runtime.SideEffect { Teclas.carrilesCarpetas = ids.size.coerceAtLeast(1) }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.anclaRecorrido("carpetas")) {
         val w = maxWidth.value / esc.factor
-        val h = minOf(maxHeight.value / esc.factor, 760f)
-        val abierto = minOf(456f, w * .5f)
-        val hueco = 12f
-        val n = (ids.size - 1).coerceIn(1, ((w - abierto) / 88f).toInt().coerceAtLeast(1))
-        val canto = ((w - abierto) / n - hueco).coerceAtMost(150f)
-        val primero = (sel - n / 2).coerceIn(0, (ids.size - n - 1).coerceAtLeast(0))
+        val m = medidasConsolas(w, maxHeight.value / esc.factor, sel, ids.size)
+        val abierto = m.abierto; val canto = m.canto; val n = m.n; val primero = m.primero
         androidx.compose.runtime.SideEffect { geo.quedan(ids.drop(primero).take(n + 1).map { "k$it" }) }
         ids.forEachIndexed { i, id ->
             val c = Consolas.porId(id) ?: return@forEachIndexed
@@ -554,9 +571,9 @@ private fun LomosConsolaBis(e: Estado, ids: List<String>, sel: Int, geo: GeoBis,
             val fuera = i < primero || i > primero + n
             key(id) {
                 val ms = duracionMovimiento(170)
-                val ax by animateFloatAsState((i - primero) * (canto + hueco) + if (d > 0) abierto - canto else 0f, tween(ms, easing = LENTO), label = "kx")
+                val ax by animateFloatAsState(m.lugar(i).x, tween(ms, easing = LENTO), label = "kx")
                 val aw by animateFloatAsState(if (on) abierto else canto, tween(ms, easing = LENTO), label = "kw")
-                val alto = if (on) h * .96f else h * .77f - 20f * (kotlin.math.abs(d) - 1).coerceAtMost(4)
+                val alto = m.lugar(i).alto
                 val ah by animateFloatAsState(alto, tween(ms, easing = LENTO), label = "kh")
                 val r = if (on) 120f else 40f
                 Box(Modifier.offset(esc.d(ax), 0.dp).size(esc.d(aw), esc.d(ah)).graphicsLayer { alpha = if (fuera) 0f else 1f }.clip(formaD(r, false)).background(plenoBis(c.color))

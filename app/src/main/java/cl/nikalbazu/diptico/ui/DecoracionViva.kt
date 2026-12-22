@@ -52,6 +52,8 @@ object Vivo {
     @Volatile var pruebaQuieto: Float? = null
     @Volatile var pruebaHora: Float? = null
     @Volatile var pruebaRacha: Int? = null
+    /** Milisegundos fijos de la introducción de Bisagra. */
+    @Volatile var pruebaIntro: Float? = null
 
     /** Fase de la luna (0 = nueva, 0,5 = llena) para una fecha, con el mes sinódico medio. */
     fun faseLuna(fecha: LocalDateTime = LocalDateTime.now(ZoneOffset.UTC)): Float {

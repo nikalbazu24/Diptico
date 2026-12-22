@@ -22,6 +22,10 @@ import cl.nikalbazu.diptico.estado.Panel
 import cl.nikalbazu.diptico.estado.Seccion
 import cl.nikalbazu.diptico.estado.Tema
 import cl.nikalbazu.diptico.estado.Temas
+import cl.nikalbazu.diptico.estado.opcionesTuto
+import cl.nikalbazu.diptico.estado.pasoAnterior
+import cl.nikalbazu.diptico.estado.pasosTuto
+import cl.nikalbazu.diptico.estado.siguientePaso
 import cl.nikalbazu.diptico.ui.Estilo
 import cl.nikalbazu.diptico.ui.Lienzo
 import cl.nikalbazu.diptico.ui.Raiz
@@ -115,11 +119,61 @@ class CapturasBisagra {
     @Test fun a20() = foto("a_ajustes", base().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true), Rol.SUPERIOR)
     @Test fun a21() = foto("a_widgets", base().copy(inicio = "widgets"), Rol.SUPERIOR)
 
-    private fun config(p: cl.nikalbazu.diptico.estado.PasoTuto) = base().copy(configurado = false, pasoTuto = p, modoElegido = false, modoPantallas = "una_negra")
-    @Test fun c00() = foto("c_intro", base().copy(intro = true), Rol.SUPERIOR)
-    @Test fun c01() = foto("c_bienvenida", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA), Rol.UNICA)
-    @Test fun c02() = foto("c_carpeta", config(cl.nikalbazu.diptico.estado.PasoTuto.CARPETA).copy(tieneCarpeta = false, juegos = emptyList()), Rol.UNICA)
-    @Test fun c03() = foto("c_emuladores", config(cl.nikalbazu.diptico.estado.PasoTuto.EMULADORES), Rol.UNICA)
+    private fun config(p: cl.nikalbazu.diptico.estado.PasoTuto, una: Boolean = false) = base().copy(configurado = false, pasoTuto = p, nombre = "Nico", modoElegido = true, modoPantallas = if (una) "una_negra" else "dos")
+    private fun intro(n: String, e: Estado, rol: Rol, ms: Float) {
+        cl.nikalbazu.diptico.ui.Vivo.pruebaIntro = ms
+        try { foto("i_${n}_${ms.toInt()}", e.copy(intro = true, nombre = "Nico"), rol) } finally { cl.nikalbazu.diptico.ui.Vivo.pruebaIntro = null }
+    }
+    private fun primera() = config(cl.nikalbazu.diptico.estado.PasoTuto.PANTALLAS)
+    @Test fun c0a() = foto("c_0a", config(cl.nikalbazu.diptico.estado.PasoTuto.PANTALLAS), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO) @Test fun c0b() = foto("c_0b", config(cl.nikalbazu.diptico.estado.PasoTuto.PANTALLAS), Rol.INFERIOR)
+    @Test fun c0u() = foto("c_0u", config(cl.nikalbazu.diptico.estado.PasoTuto.PANTALLAS, una = true), Rol.UNICA)
+    @Test fun c1a() = foto("c_1a", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO) @Test fun c1b() = foto("c_1b", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA), Rol.INFERIOR)
+    @Test fun c1u() = foto("c_1u", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA, una = true), Rol.UNICA)
+    @Test fun c2a() = foto("c_2a", config(cl.nikalbazu.diptico.estado.PasoTuto.CARPETA), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO) @Test fun c2b() = foto("c_2b", config(cl.nikalbazu.diptico.estado.PasoTuto.CARPETA), Rol.INFERIOR)
+    @Test fun c2u() = foto("c_2u", config(cl.nikalbazu.diptico.estado.PasoTuto.CARPETA, una = true), Rol.UNICA)
+    @Test fun c3a() = foto("c_3a", config(cl.nikalbazu.diptico.estado.PasoTuto.EMULADORES), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO) @Test fun c3b() = foto("c_3b", config(cl.nikalbazu.diptico.estado.PasoTuto.EMULADORES), Rol.INFERIOR)
+    @Test fun c3u() = foto("c_3u", config(cl.nikalbazu.diptico.estado.PasoTuto.EMULADORES, una = true), Rol.UNICA)
+    @Test fun c4a() = foto("c_4a", config(cl.nikalbazu.diptico.estado.PasoTuto.APARIENCIA), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO) @Test fun c4b() = foto("c_4b", config(cl.nikalbazu.diptico.estado.PasoTuto.APARIENCIA), Rol.INFERIOR)
+    @Test fun c4u() = foto("c_4u", config(cl.nikalbazu.diptico.estado.PasoTuto.APARIENCIA, una = true), Rol.UNICA)
+    @Test fun c5a() = foto("c_5a", config(cl.nikalbazu.diptico.estado.PasoTuto.LISTO), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO) @Test fun c5b() = foto("c_5b", config(cl.nikalbazu.diptico.estado.PasoTuto.LISTO), Rol.INFERIOR)
+    @Test fun c5u() = foto("c_5u", config(cl.nikalbazu.diptico.estado.PasoTuto.LISTO, una = true), Rol.UNICA)
+    @Test fun c6() = foto("c_2vacio", config(cl.nikalbazu.diptico.estado.PasoTuto.CARPETA).copy(tieneCarpeta = false, juegos = emptyList()), Rol.SUPERIOR)
+    @Test fun c7() = foto("c_4nieve", config(cl.nikalbazu.diptico.estado.PasoTuto.APARIENCIA), Rol.SUPERIOR, temaCon("nieve_viva"))
+    @Test fun i400a() = intro("a", primera(), Rol.SUPERIOR, 400f)
+    @Config(qualifiers = ABAJO) @Test fun i400b() = intro("b", primera(), Rol.INFERIOR, 400f)
+    @Test fun i1000a() = intro("a", primera(), Rol.SUPERIOR, 1000f)
+    @Config(qualifiers = ABAJO) @Test fun i1000b() = intro("b", primera(), Rol.INFERIOR, 1000f)
+    @Test fun i2600a() = intro("a", primera(), Rol.SUPERIOR, 2600f)
+    @Config(qualifiers = ABAJO) @Test fun i2600b() = intro("b", primera(), Rol.INFERIOR, 2600f)
+    @Test fun i3500a() = intro("a", primera(), Rol.SUPERIOR, 3500f)
+    @Config(qualifiers = ABAJO) @Test fun i3500b() = intro("b", primera(), Rol.INFERIOR, 3500f)
+    @Test fun i4090a() = intro("a", primera(), Rol.SUPERIOR, 4090f)
+    @Config(qualifiers = ABAJO) @Test fun i4090b() = intro("b", primera(), Rol.INFERIOR, 4090f)
+    @Test fun j3500a() = intro("ja", base(), Rol.SUPERIOR, 3500f)
+    @Config(qualifiers = ABAJO) @Test fun j3500b() = intro("jb", base(), Rol.INFERIOR, 3500f)
+    @Test fun j4090a() = intro("ja", base(), Rol.SUPERIOR, 4090f)
+    @Config(qualifiers = ABAJO) @Test fun j4090b() = intro("jb", base(), Rol.INFERIOR, 4090f)
+    @Test fun j4400a() = intro("ja", base(), Rol.SUPERIOR, 4400f)
+    @Config(qualifiers = ABAJO) @Test fun j4400b() = intro("jb", base(), Rol.INFERIOR, 4400f)
+    @Config(qualifiers = ABAJO) @Test fun k1() = intro("kb", consolas(), Rol.INFERIOR, 4090f)
+    @Test fun k2() = intro("u", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA, una = true), Rol.UNICA, 2600f)
+    @Test fun k3() = intro("u", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA, una = true), Rol.UNICA, 3450f)
+    /** Recorre la configuración entera con los botones: ningún paso se cae ni se salta. */
+    @Test fun recorrerConfig() {
+        foto("c_recorrida", primera(), Rol.SUPERIOR)
+        val vistos = mutableListOf(Diptico.estado.value.pasoTuto)
+        repeat(5) { regla.runOnUiThread { Diptico.siguientePaso() }; regla.mainClock.advanceTimeBy(600); vistos += Diptico.estado.value.pasoTuto }
+        org.junit.Assert.assertEquals(Diptico.pasosTuto(), vistos)
+        org.junit.Assert.assertEquals(2, Diptico.opcionesTuto().size)
+        repeat(5) { regla.runOnUiThread { Diptico.pasoAnterior() }; regla.mainClock.advanceTimeBy(600) }
+        org.junit.Assert.assertEquals(cl.nikalbazu.diptico.estado.PasoTuto.PANTALLAS, Diptico.estado.value.pasoTuto)
+    }
 
     @Config(qualifiers = ABAJO) @Test fun b00() = abajo("esmeralda", "esmeralda")
     @Config(qualifiers = ABAJO) @Test fun b01() = foto("b_marfil", base().copy(oscuro = false), Rol.INFERIOR, "marfil")
