@@ -617,8 +617,9 @@ private fun matrizBis(ef: String): ColorMatrix? {
 private fun Modifier.pantallaVerde(si: Boolean): Modifier {
     if (!si) return this
     if (android.os.Build.VERSION.SDK_INT >= 33) {
-        val efecto = remember { VerdeBis.crear() }
-        return this.graphicsLayer { renderEffect = efecto }
+        // Si el equipo no acepta el filtro, se usa el teñido simple de abajo: nunca se cae por un tema.
+        val efecto = remember { runCatching { VerdeBis.crear() }.getOrNull() }
+        if (efecto != null) return this.graphicsLayer { renderEffect = efecto }
     }
     val paint = remember { Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(.26f, .43f, .08f, 0f, 12f, .3f, .5f, .09f, 0f, 34f, .1f, .16f, .03f, 0f, 14f, 0f, 0f, 0f, 1f, 0f))) } }
     return this.drawWithContent {
