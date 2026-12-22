@@ -215,6 +215,26 @@ jobs:
               "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$f" --input "$f" --jq .name
           done
 
+      # Bisagra: APK de prueba y fotos en un BORRADOR privado (autorizado por Nicolás el 22 dic 2026). No se publica.
+      - name: Guardar la prueba de Bisagra en un borrador privado
+        if: success() && github.ref == 'refs/heads/diseno/bisagra'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="prueba-bisagra"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$tag\" and .draft) | .id][0] // empty")
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+              -f name="Prueba de Bisagra (privada)" -f body="No es una versión publicada." -F draft=true --jq .id)
+          fi
+          for a in $(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" --jq '.[].id'); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$a"; done
+          for f in "Diptico-v$DIPTICO_VERSION_NAME.apk" Capturas-*.zip; do
+            [ -f "$f" ] || continue
+            gh api -X POST -H "Content-Type: application/octet-stream" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$f" --input "$f" --jq .name
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

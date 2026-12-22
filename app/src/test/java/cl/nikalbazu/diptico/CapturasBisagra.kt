@@ -114,6 +114,12 @@ class CapturasBisagra {
     @Test fun a20() = foto("a_ajustes", base().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true), Rol.SUPERIOR)
     @Test fun a21() = foto("a_widgets", base().copy(inicio = "widgets"), Rol.SUPERIOR)
 
+    private fun config(p: cl.nikalbazu.diptico.estado.PasoTuto) = base().copy(configurado = false, pasoTuto = p, modoElegido = false, modoPantallas = "una_negra")
+    @Test fun c00() = foto("c_intro", base().copy(intro = true), Rol.SUPERIOR)
+    @Test fun c01() = foto("c_bienvenida", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA), Rol.UNICA)
+    @Test fun c02() = foto("c_carpeta", config(cl.nikalbazu.diptico.estado.PasoTuto.CARPETA).copy(tieneCarpeta = false, juegos = emptyList()), Rol.UNICA)
+    @Test fun c03() = foto("c_emuladores", config(cl.nikalbazu.diptico.estado.PasoTuto.EMULADORES), Rol.UNICA)
+
     @Config(qualifiers = ABAJO) @Test fun b00() = abajo("esmeralda", "esmeralda")
     @Config(qualifiers = ABAJO) @Test fun b01() = foto("b_marfil", base().copy(oscuro = false), Rol.INFERIOR, "marfil")
     @Config(qualifiers = ABAJO) @Test fun b02() = abajo("nieve", temaCon("nieve_viva"))
