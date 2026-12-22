@@ -258,10 +258,11 @@ internal fun tituloPaso(p: PasoTuto) = when (p) {
 internal fun subtituloPaso(e: Estado) = when (e.pasoTuto) {
     PasoTuto.PANTALLAS -> "Dos pantallas o una sola. Después se puede cambiar."
     PasoTuto.BIENVENIDA -> "Cómo te llamas y cómo te ves. Todo se cambia después."
-    PasoTuto.CARPETA -> "Elige la carpeta donde guardas tus juegos."
+    PasoTuto.CARPETA -> if (e.extra.bisagra && e.tieneCarpeta && e.juegos.isNotEmpty() && !e.escaneando) "Las portadas se bajan solas mientras sigues." else "Elige la carpeta donde guardas tus juegos."
     PasoTuto.EMULADORES -> "Con qué se abre cada consola. ◀ ▶ cambia el emulador."
     PasoTuto.CUENTAS -> "Discord, RetroAchievements, SteamGridDB, TheGamesDB, ScreenScraper… Todo opcional."
     PasoTuto.APARIENCIA -> "El tema, lo que va detrás de cada consola y el sonido."
+    PasoTuto.LISTO -> if (e.extra.bisagra) "Ya puedes entrar a tu colección." else "Ahora DIPPO te muestra cómo se usa. Toma dos minutos."
     else -> "Ahora DIPPO te muestra cómo se usa. Toma dos minutos."
 }
 
@@ -405,6 +406,7 @@ fun ConfigPantalla(e: Estado, rol: Rol) {
             // Bisagra: abajo se elige y arriba se ve; con una pantalla, todo junto.
             e.extra.bisagra && rol == Rol.INFERIOR && dos -> ConfigBisagraAbajo(e)
             e.extra.bisagra && rol != Rol.INFERIOR -> ConfigBisagraArriba(e, unica = !dos)
+            e.extra.bisagra -> Box(Modifier.fillMaxSize().background(Color.Black))
             rol == Rol.INFERIOR -> ConfigAbajoCV(e)
             dos -> ConfigArribaCV(e)
             else -> ConfigUnicaCV(e)

@@ -93,6 +93,7 @@ private var ultimoHojeo = 0L
 private fun Diptico.hojearPaso(d: Int) {
     val ahora = android.os.SystemClock.uptimeMillis()
     val pasos = pasosTuto()
+    if (estado.value.pasoTuto == PasoTuto.EMULADORES && estado.value.indice < opcionesTuto().size) return
     val i = pasos.indexOf(estado.value.pasoTuto) + d
     if (ahora - ultimoHojeo < 350 || i !in pasos.indices) return
     ultimoHojeo = ahora
@@ -228,6 +229,7 @@ fun Diptico.opcionesTuto(): List<Opcion> {
                     if (listo) nombreEmulador(c) else "Instalar: ${c.sugerido}",
                     Icono.EMULADOR,
                     activa = listo,
+                    menos = if (listo && e.extra.bisagra) ({ ciclarEmulador(c) }) else null,
                 ) {
                     if (emuladorListo(c)) {
                         ciclarEmulador(c)

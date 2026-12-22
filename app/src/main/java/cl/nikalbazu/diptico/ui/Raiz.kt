@@ -178,8 +178,10 @@ private fun RaizContenido(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol) {
                 // Ventana de pregunta (reporte de fallas, desinstalar…): en la pantalla del estante, encima de todo.
                 if ((if (tienda) !arribaFisica || rol == Rol.UNICA else delEstante) && e.dialogo != null) VentanaDialogo(e)
                 // En modo una pantalla, la de abajo no muestra la animación.
-                val sinIntro = rol == Rol.INFERIOR && rolIntro == Rol.INFERIOR && e.unaPantalla
-                if (e.intro && !sinIntro) { if (e.extra.bisagra) IntroBisagra(rolIntro) else Intro(rolIntro) }
+                // La primera vez aún no se eligió el modo, pero con Bisagra la introducción ya usa las dos pantallas.
+                val primeraEnDos = e.extra.bisagra && !e.configurado && e.dosDisponibles && (e.modoPantallas == "dos" || !e.modoElegido)
+                val sinIntro = rol == Rol.INFERIOR && rolIntro == Rol.INFERIOR && e.unaPantalla && !primeraEnDos
+                if (e.intro && !sinIntro) { if (e.extra.bisagra) IntroBisagra(e, if (primeraEnDos && rolIntro == Rol.UNICA) Rol.SUPERIOR else rolIntro) else Intro(rolIntro) }
             }
             if (barra && !(e.relojGrande && rol != Rol.INFERIOR)) BarraSistema(e, Modifier.align(Alignment.TopCenter),
                 estilo = if (miPantalla == android.view.Display.DEFAULT_DISPLAY) e.extra.estiloBarraArriba else e.extra.estiloBarraAbajo)

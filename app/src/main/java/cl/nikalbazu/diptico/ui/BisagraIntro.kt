@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameMillis
@@ -83,7 +85,7 @@ private fun llegada(e: Estado, ancho: Float, alto: Float): LlegadaLomos? {
 }
 
 @Composable
-fun IntroBisagra(rol: Rol) {
+fun IntroBisagra(e: Estado, rol: Rol) {
     val inicio = remember { Diptico.inicioIntro() }
     val reloj = remember { mutableFloatStateOf(Vivo.pruebaIntro ?: 0f) }
     LaunchedEffect(inicio) {
@@ -95,8 +97,9 @@ fun IntroBisagra(rol: Rol) {
         }
         Diptico.terminarIntro()
     }
-    val e = remember { Diptico.estado.value }
-    val b = remember { evolucionaBis(Estilo.tema, e.oscuro) }
+    val b = remember(Estilo.tema, e.oscuro) { evolucionaBis(Estilo.tema, e.oscuro) }
+    // Se pregunta dos veces adónde se llega: al partir y justo antes de cambiar, cuando ya se leyeron las portadas.
+    val yaCasi by remember { derivedStateOf { reloj.floatValue > 2950f } }
     Box(
         Modifier.fillMaxSize().graphicsLayer { alpha = 1f - sal(tr(reloj.floatValue, 4100f, DURA)) }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { Diptico.terminarIntro() },
@@ -106,7 +109,7 @@ fun IntroBisagra(rol: Rol) {
             val w = anchoLienzo(); val h = altoLienzo()
             val unica = rol == Rol.UNICA
             // Las dos pantallas llegan a la misma conclusión: se pregunta siempre por la de abajo.
-            val fin = remember { if (unica) null else llegada(e, if (rol == Rol.INFERIOR) w else 1240f, h) }
+            val fin = remember(yaCasi, e.pasoTuto, e.configurado, e.dosDisponibles, w, h) { if (unica) null else llegada(e, if (rol == Rol.INFERIOR) w else 1240f, h) }
             val hojaAncho = if (e.configurado) minOf(w * if (e.enSistemas) .5f else .59f, if (e.enSistemas) 1040f else 1240f) else minOf(w * .5f, 900f)
             val hojaAlto = if (e.configurado) 440f else 420f
             val campo = if (e.configurado) b.fondo2 else campoPaso(e.pasoTuto, b.oscuro)
@@ -114,7 +117,9 @@ fun IntroBisagra(rol: Rol) {
             val uy = when (rol) { Rol.SUPERIOR -> h; Rol.INFERIOR -> 0f; else -> h * .5f }
             val esD = if (unica) .62f else 1f
             val dx = if (unica) w / 2f - 650f else w / 2f - D_ANCHO / 2f
-            fun vuelve(t: Float) = if (fin == null) ida(tr(t, 3050f, 3800f)) else 0f
+            fun vuelve(t: Float) = if (fin == null) ida(tr(t, 3450f, 4100f)) else 0f
+            // Las mitades se guardan en la unión antes de que se cierre el marfil.
+            fun guarda(t: Float) = if (fin == null) ida(tr(t, 3000f, 3500f)) else 0f
             fun cambia(t: Float) = if (fin != null) ida(tr(t, 3050f, 4050f)) else 0f
             Canvas(Modifier.fillMaxSize()) {
                 val t = reloj.floatValue; val u = esc.d(1f).toPx()
@@ -134,7 +139,7 @@ fun IntroBisagra(rol: Rol) {
             }
             Canvas(Modifier.fillMaxSize()) {
                 val t = reloj.floatValue; val u = esc.d(1f).toPx()
-                val d = reb(tr(t, 850f, 1500f)) * (1f - vuelve(t)); val m = cambia(t)
+                val d = reb(tr(t, 850f, 1500f)) * (1f - guarda(t)); val m = cambia(t)
                 val linea = 14f
                 if (t >= 850f && d > 0f) {
                     if (rol != Rol.INFERIOR) {
@@ -176,9 +181,12 @@ fun IntroBisagra(rol: Rol) {
                 // La línea de la unión: primero la luz, después el filo.
                 val crece = sal(tr(t, 60f, 520f)) * (1f - vuelve(t)); val brillo = 1f - sal(tr(t, 430f, 1050f))
                 val y = when (rol) { Rol.SUPERIOR -> h - linea; Rol.INFERIOR -> 0f; else -> uy - linea / 2 }
+                // Con una pantalla, la línea se acorta al ancho de la D para no cruzar el nombre.
+                val corta = if (unica) sal(tr(t, 1050f, 1350f)) else 0f
+                val xl = mix(w / 2 - w / 2 * crece, dx, corta); val wl = mix(w * crece, D_ANCHO * esD * (1f - guarda(t)), corta)
                 if (crece > 0f) {
                     if (brillo > 0f) for (q in 1..4) drawRoundRect(CORAL.copy(alpha = .14f * brillo), Offset((w / 2 - w / 2 * crece - q * 10) * u, (y - q * 14) * u), Size((w * crece + q * 20) * u, (linea + q * 28) * u), CornerRadius(q * 16 * u))
-                    drawRect(mezBis(CORAL, b.sup, m), Offset((w / 2 - w / 2 * crece) * u, y * u), Size(w * crece * u, linea * u))
+                    drawRect(mezBis(CORAL, b.sup, m), Offset(xl * u, y * u), Size(wl * u, linea * u))
                 }
             }
             if (rol != Rol.INFERIOR) {

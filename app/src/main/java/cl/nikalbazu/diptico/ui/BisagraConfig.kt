@@ -123,7 +123,7 @@ fun ConfigBisagraArriba(e: Estado, unica: Boolean) {
             TX("Paso ${pasos.indexOf(e.pasoTuto) + 1} de ${pasos.size}", 31f, color = b.oro, peso = FontWeight.Bold)
             TituloAjustado(Idioma.t(tituloVivo(e)), if (unica) 76f else 88f, 40f, 2, Modifier.fillMaxWidth().padding(vertical = esc.d(12)))
             TX(subtituloPaso(e), if (unica) 28f else 32f, color = b.texto, lineas = 3, interlineado = if (unica) 35f else 40f)
-            if (!unica) TX(dichoDe(e).nota, 27f, Modifier.padding(top = esc.d(10)), color = b.tenue, lineas = 3, interlineado = 34f)
+            if (!unica && !(e.pasoTuto == PasoTuto.CARPETA && e.juegos.isNotEmpty())) TX(dichoDe(e).nota, 27f, Modifier.padding(top = esc.d(10)), color = b.tenue, lineas = 3, interlineado = 34f)
         }
         val pasos = Diptico.pasosTuto(e)
         if (unica) Box(Modifier.align(Alignment.TopEnd).size(esc.d(panel), esc.d(h))) { PanelPasos(e, panel, h) }
@@ -266,7 +266,8 @@ private fun BoxScope.BarraConfig(e: Estado, pasos: List<PasoTuto>, sel: Int) {
     Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(esc.d(196)).background(b.fondo2).padding(horizontal = esc.d(MARGEN_PASOS)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(22))) {
         cl.nikalbazu.diptico.bisa.AvatarBisa(108f * esc.factor, cara = d.cara)
-        TX(d.texto, 28f, Modifier.weight(1f), lineas = 4, interlineado = 34f, traducir = true)
+        val conNombre = e.pasoTuto == PasoTuto.BIENVENIDA && e.nombre.isNotBlank()
+        TX(if (conNombre) "¡Mucho gusto, ${e.nombre}! ¿Con qué cara te presento?" else d.texto, 28f, Modifier.weight(1f), lineas = 4, interlineado = 34f, traducir = true)
         if (sel > 0) Box(Modifier.size(esc.d(72)).clip(CircleShape).clickable { Diptico.pasoAnterior() }, contentAlignment = Alignment.Center) { TeclaBis("B", tam = 50f) }
         Row(Modifier.height(esc.d(88)).clip(RoundedCornerShape(topStart = esc.d(8), topEnd = esc.d(8), bottomEnd = esc.d(40), bottomStart = esc.d(8))).background(if (enSiguiente) b.texto else b.acento)
             .clickable { Diptico.siguientePaso() }.testTag("config-siguiente").padding(start = esc.d(20), end = esc.d(32)),

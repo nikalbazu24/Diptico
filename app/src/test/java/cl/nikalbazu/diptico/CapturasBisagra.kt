@@ -149,7 +149,7 @@ class CapturasBisagra {
     @Config(qualifiers = ABAJO) @Test fun i400b() = intro("b", primera(), Rol.INFERIOR, 400f)
     @Test fun i1000a() = intro("a", primera(), Rol.SUPERIOR, 1000f)
     @Config(qualifiers = ABAJO) @Test fun i1000b() = intro("b", primera(), Rol.INFERIOR, 1000f)
-    @Test fun i2600a() = intro("a", primera(), Rol.SUPERIOR, 2600f)
+    @Test fun i2600a() = intro("a", primera(), Rol.UNICA, 2600f)
     @Config(qualifiers = ABAJO) @Test fun i2600b() = intro("b", primera(), Rol.INFERIOR, 2600f)
     @Test fun i3500a() = intro("a", primera(), Rol.SUPERIOR, 3500f)
     @Config(qualifiers = ABAJO) @Test fun i3500b() = intro("b", primera(), Rol.INFERIOR, 3500f)
@@ -163,7 +163,9 @@ class CapturasBisagra {
     @Config(qualifiers = ABAJO) @Test fun j4400b() = intro("jb", base(), Rol.INFERIOR, 4400f)
     @Config(qualifiers = ABAJO) @Test fun k1() = intro("kb", consolas(), Rol.INFERIOR, 4090f)
     @Test fun k2() = intro("u", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA, una = true), Rol.UNICA, 2600f)
-    @Test fun k3() = intro("u", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA, una = true), Rol.UNICA, 3450f)
+    @Test fun k3() = intro("u", config(cl.nikalbazu.diptico.estado.PasoTuto.BIENVENIDA, una = true), Rol.UNICA, 3700f)
+    @Test fun k4() = intro("w", base().copy(inicio = "widgets"), Rol.SUPERIOR, 3700f)
+    @Config(qualifiers = ABAJO) @Test fun k5() = intro("wb", base().copy(inicio = "widgets"), Rol.INFERIOR, 2600f)
     /** Recorre la configuración entera con los botones: ningún paso se cae ni se salta. */
     @Test fun recorrerConfig() {
         foto("c_recorrida", primera(), Rol.SUPERIOR)
