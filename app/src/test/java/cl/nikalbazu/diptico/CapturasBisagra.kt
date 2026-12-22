@@ -251,9 +251,9 @@ class CapturasBisagra {
     @Test fun u50() = intro("us", una(), Rol.UNICA, 3500f)
     @Test fun u51() = intro("us", una(), Rol.UNICA, 4090f)
     @Test fun u52() = intro("uc", consolasUna(), Rol.UNICA, 3700f)
-    @Test @Config(qualifiers = "w914dp-h411dp-xxhdpi") fun u60() = u("telefono")
-    @Test @Config(qualifiers = "w914dp-h411dp-xxhdpi") fun u61() = u("telefono_ajustes", una().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true))
-    @Test @Config(qualifiers = "w914dp-h411dp-xxhdpi") fun u62() = u("telefono_perfil", x(una()) { it.copy(perfilEn = 0) })
+    @Test @Config(qualifiers = "w914dp-h411dp-land-420dpi") fun u60() = u("telefono")
+    @Test @Config(qualifiers = "w914dp-h411dp-land-420dpi") fun u61() = u("telefono_ajustes", una().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true))
+    @Test @Config(qualifiers = "w914dp-h411dp-land-420dpi") fun u62() = u("telefono_perfil", x(una()) { it.copy(perfilEn = 0) })
     // Las mismas ventanas, con las dos pantallas de la Thor.
     @Test fun t00() = foto("t_perfil", x(base()) { it.copy(perfilEn = 0) }, Rol.SUPERIOR)
     @Test fun t01() = foto("t_personalizar", consolas().copy(panel = Panel.EDITAR_CONSOLA, consolaEditando = "psx"), Rol.SUPERIOR)

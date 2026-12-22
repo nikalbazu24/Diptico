@@ -62,8 +62,8 @@ class FangamesNaviaWidgetsTest {
         assertEquals("redondeada", Diptico.leerWidgets("""[{"tipo":"reloj","x":0,"y":0,"an":1,"al":1,"forma":"estrella"}]""").first().forma)
     }
 
-    @Test fun seisFormasDeRisshoConSusNombres() {
-        assertEquals(listOf("Redondeada", "Redonda", "Píldora", "Gota", "Hoja", "Recta"), FormasWidget.NOMBRES)
+    @Test fun lasFormasConSusNombres() {
+        assertEquals(listOf("Redondeada", "Redonda", "Píldora", "Gota", "Hoja", "Recta", "Bisagra"), FormasWidget.NOMBRES)
         assertEquals(8, FormasWidget.COLORES_RISSHO.size)
         assertEquals(listOf("Número", "Anillo", "Barra", "Barras"), Widgets.variantes("tiempo"))
         assertEquals(listOf("Barra", "Anillo", "Número"), Widgets.variantes("bateria"))

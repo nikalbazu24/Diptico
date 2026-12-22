@@ -51,7 +51,6 @@ import cl.nikalbazu.diptico.estado.*
  * la bisagra y la elegida se abre como hoja. Por dentro usan las mismas opciones de siempre ([Opcion]): solo cambia cómo se ven.
  */
 
-internal val TINTA_BIS = Color(0xFF15110E)
 private val COLORES_LOMO = listOf(0xFFFF5C4D, 0xFFFF9F1C, 0xFFFFD02E, 0xFF2FD982, 0xFF18C8D0, 0xFF3D9BFF, 0xFF8F78FF, 0xFFD964EE, 0xFFFF6FAE).map { Color(it) }
 internal fun colorLomo(i: Int) = COLORES_LOMO[i.mod(COLORES_LOMO.size)]
 internal fun tintaDe(k: Color) = if (k.luminance() > .2f) TINTA_BIS else Color.White
