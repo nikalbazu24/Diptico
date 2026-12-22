@@ -59,17 +59,19 @@ import cl.nikalbazu.diptico.estado.*
 internal fun EncabezadoEspacioCV(e: Estado) {
     val esc = LocalEscala.current
     val p = LocalPaleta.current
+    val bis = bisagraActiva(e)
+    val forma = if (bis) RoundedCornerShape(esc.d(2), esc.d(2), esc.d(14), esc.d(2)) else RoundedCornerShape(50)
     @Composable
     fun Pildora(t: String, on: Boolean, desc: String? = null, accion: (() -> Unit)?) {
-        Box(Modifier.clip(RoundedCornerShape(50)).background(if (on) p.tinta else p.tinta.copy(alpha = 0.08f))
-            .border(esc.d(1), p.tinta.copy(alpha = if (on) 0f else 0.14f), RoundedCornerShape(50))
+        Box(Modifier.clip(forma).background(if (on) p.tinta else p.tinta.copy(alpha = 0.08f))
+            .border(esc.d(1), p.tinta.copy(alpha = if (on || bis) 0f else 0.14f), forma)
             .then(if (accion != null) Modifier.clickable(onClickLabel = desc, onClick = accion) else Modifier).padding(horizontal = esc.d(14), vertical = esc.d(7))) {
             Texto(t, 13.5f, color = if (on) p.fondo else p.tinta, lineas = 1)
         }
     }
     Row(Modifier.fillMaxWidth().anclaRecorrido("espacio").testTag("encabezado-espacio"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(6))) {
         // Las dos páginas de la tira, con la pista de los gatillos.
-        Row(Modifier.clip(RoundedCornerShape(50)).background(p.tinta.copy(alpha = 0.06f)).padding(esc.d(3)), horizontalArrangement = Arrangement.spacedBy(esc.d(2))) {
+        Row(Modifier.clip(forma).background(p.tinta.copy(alpha = 0.06f)).padding(esc.d(3)), horizontalArrangement = Arrangement.spacedBy(esc.d(2))) {
             Pildora("Inicio", false, "Volver al inicio") { Diptico.fijarInicio("heroe") }
             Pildora("Tu espacio", true, "Página siguiente", if (e.paginas > 1) ({ Diptico.irAPagina((e.paginaInicio + 1) % e.paginas) }) else null)
         }

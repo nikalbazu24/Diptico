@@ -96,6 +96,10 @@ fun colorSeccion(s: Seccion): Color = if (cl.nikalbazu.diptico.estado.Temas.iden
     Seccion.G_PERFIL, Seccion.PERFIL -> Color(0xFFFF7A59)
 }
 
+/** Las ventanas flotantes: redondas, o rectas con una sola curva si el diseño es Bisagra. */
+@Composable
+internal fun formaVentana(): androidx.compose.foundation.shape.RoundedCornerShape = LocalEscala.current.let { if (Estilo.bisagra) RoundedCornerShape(it.d(3), it.d(3), it.d(46), it.d(3)) else RoundedCornerShape(it.d(24)) }
+
 private fun tintaSobre(c: Color) = tintaLegibleSobre(c, Color.White)
 
 /**
@@ -104,6 +108,7 @@ private fun tintaSobre(c: Color) = tintaLegibleSobre(c, Color.White)
  */
 @Composable
 fun PanelMenu(e: Estado, conAyuda: Boolean) {
+    if (bisagraActiva(e)) { AjustesBis(e, conAyuda); return }
     androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("Menú") }
     val p = LocalPaleta.current
     val esc = LocalEscala.current
@@ -146,7 +151,7 @@ fun PanelMenu(e: Estado, conAyuda: Boolean) {
 
 /** La ventana de «Más opciones…»: las mismas filas del menú; ↑ ↓ eligen, A o → cambian, ← al revés, B vuelve. */
 @Composable
-private fun VentanaSubOpciones(e: Estado) {
+internal fun VentanaSubOpciones(e: Estado) {
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val fila = Diptico.opcionesSeccion(e.seccion).getOrNull(e.extra.subOpcion) ?: return
@@ -162,8 +167,8 @@ private fun VentanaSubOpciones(e: Estado) {
     ) {
         Column(
             Modifier.widthIn(max = esc.d(520)).fillMaxWidth(0.9f).heightIn(max = esc.d(560)).fillMaxHeight(0.86f)
-                .shadow(esc.d(18), RoundedCornerShape(esc.d(24))).clip(RoundedCornerShape(esc.d(24))).background(p.fondo2)
-                .border(esc.d(1.5f), color.copy(alpha = 0.5f), RoundedCornerShape(esc.d(24)))
+                .shadow(esc.d(18), formaVentana()).clip(formaVentana()).background(p.fondo2)
+                .border(esc.d(1.5f), color.copy(alpha = 0.5f), formaVentana())
                 .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
                 .padding(vertical = esc.d(14))
                 .testTag("ventana-sub-opciones"),
@@ -214,8 +219,8 @@ internal fun VentanaDesplegable(e: Estado) {
     ) {
         Column(
             Modifier.widthIn(max = esc.d(460)).fillMaxWidth(0.86f).heightIn(max = esc.d(520))
-                .shadow(esc.d(18), RoundedCornerShape(esc.d(24))).clip(RoundedCornerShape(esc.d(24))).background(p.fondo2)
-                .border(esc.d(1.5f), color.copy(alpha = 0.5f), RoundedCornerShape(esc.d(24)))
+                .shadow(esc.d(18), formaVentana()).clip(formaVentana()).background(p.fondo2)
+                .border(esc.d(1.5f), color.copy(alpha = 0.5f), formaVentana())
                 .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
                 .padding(vertical = esc.d(14)),
         ) {

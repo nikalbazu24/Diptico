@@ -123,7 +123,7 @@ private fun RaizContenido(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol) {
                         "tiendaControles" -> ControlesTiendaTemas(e)
                         // Colección viva: la portada y los widgets son dos páginas que se deslizan con el dedo.
                         "inicio" -> if (rol == Rol.UNICA) InicioDeslizable(
-                            e, portada = { if (e.enSistemas) CarpetasUnicaCV(e) else ColeccionUnica(e) }, widgets = { PantallaInicio(e) },
+                            e, portada = { if (bisagraActiva(e)) BisagraUnica(e) else if (e.enSistemas) CarpetasUnicaCV(e) else ColeccionUnica(e) }, widgets = { PantallaInicio(e) },
                         ) else InicioDeslizable(
                             e, portada = { PortadaArriba(e) }, widgets = { PantallaInicio(e) },
                         )
@@ -203,6 +203,8 @@ private fun RaizContenido(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol) {
             ) { if (e.recorrido) RecorridoDippo(e, rol) else if (rol == Rol.INFERIOR) NovedadesCompania(e) else TourNovedades(e) }
             // Centro de Switch 2 y ports nativos: abajo la lista, arriba el detalle.
             CentroNativos(e, rol)
+            // El menú de DIPPO (mantenerlo apretado o mantener L3), en la pantalla donde se elige.
+            if (rol != Rol.SUPERIOR) MenuDippoBis(e, rol == Rol.UNICA)
             // La caja 3D de un juego: dónde se busca y cómo crearla con DIPPO.
             PantallaCaja(e, rol)
             // Iniciando sesión con Discord: el QR va encima de todo (en las dos pantallas, para encontrarlo donde mires).

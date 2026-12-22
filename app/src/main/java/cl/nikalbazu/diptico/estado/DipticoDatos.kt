@@ -175,8 +175,8 @@ data class Widget(
  */
 object FormasWidget {
     const val POR_DEFECTO = "redondeada"
-    val TODAS = listOf("redondeada", "redonda", "pildora", "gota", "hoja", "recta")
-    val NOMBRES = listOf("Redondeada", "Redonda", "Píldora", "Gota", "Hoja", "Recta")
+    val TODAS = listOf("redondeada", "redonda", "pildora", "gota", "hoja", "recta", "bisagra")
+    val NOMBRES = listOf("Redondeada", "Redonda", "Píldora", "Gota", "Hoja", "Recta", "Bisagra")
 
     fun normal(f: String?): String = f?.lowercase()?.takeIf { it in TODAS } ?: POR_DEFECTO
     fun nombre(f: String?): String = NOMBRES[TODAS.indexOf(normal(f))]
@@ -529,6 +529,10 @@ data class EstadoExtra(
     /** Diseño Bisagra (en prueba) y cómo se tiñe con el juego: "auto", "si", "mezcla" o "no". */
     val bisagra: Boolean = false,
     val bisColor: String = "auto",
+    /** Bisagra: qué sección del perfil se ve (0 resumen, 1 logros, 2 RetroAchievements, 3 recompensas), la fila marcada, y la opción marcada del menú de DIPPO (-1 = cerrado). */
+    val perfilSec: Int = 0,
+    val perfilSel: Int = 0,
+    val menuDippo: Int = -1,
     /** Con la caja 3D arriba, el arte de fondo va con un leve desenfoque (así la caja destaca). */
     val fondoDifuminado: Boolean = true,
     /** Qué equipo es (dual/portatil/telefono/tablet/tele), detectado al abrir o elegido en «Tu equipo». */

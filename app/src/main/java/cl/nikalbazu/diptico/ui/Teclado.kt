@@ -59,6 +59,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 
@@ -161,7 +162,7 @@ fun TecladoDiptico(e: Estado) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Black.copy(alpha = 0.25f), 0.45f to p.fondo.copy(alpha = 0.9f))).then(if (e.textoSeparado) Modifier.sinCerrar() else Modifier))
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.78f)
-                .clip(RoundedCornerShape(topStart = esc.d(22), topEnd = esc.d(22))).background(p.fondo2.copy(alpha = 0.98f)).sinCerrar()
+                .then(if (Estilo.bisagra) Modifier.filoTeclado() else Modifier.clip(RoundedCornerShape(topStart = esc.d(22), topEnd = esc.d(22)))).background(p.fondo2.copy(alpha = 0.98f)).sinCerrar()
                 .padding(horizontal = esc.d(8), vertical = esc.d(6)),
         ) {
             // Lo que se escribe, con su título al lado.
@@ -172,7 +173,7 @@ fun TecladoDiptico(e: Estado) {
             Spacer(Modifier.height(esc.d(3)))
             TextoEscrito(
                 e.borrador.takeLast(300), "Toca las letras, usa la cruceta o el micrófono para dictar", 17f, 30f,
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(20))).background(p.superficie)
+                Modifier.fillMaxWidth().clip(formaTecla(20f)).background(p.superficie)
                     .padding(horizontal = esc.d(14), vertical = esc.d(5)),
                 cursor = e.cursor - maxOf(0, e.borrador.length - 300).let { if (e.cursor < 0) 0 else it },
                 seleccion = (maxOf(0, e.borrador.length - 300)).let { base -> if (sel.isEmpty()) sel else (sel.first - base).coerceAtLeast(0) until (sel.last + 1 - base) },
@@ -196,6 +197,21 @@ fun TecladoDiptico(e: Estado) {
     }
 }
 
+/** Con Bisagra el teclado cuelga de la línea de la bisagra, y cada tecla tiene su esquina de D. */
+@Composable
+private fun Modifier.filoTeclado(): Modifier {
+    val g = LocalEscala.current.d(5)
+    val b = evolucionaBis(Estilo.tema, Estilo.tema.base != "claro")
+    return this.drawWithContent {
+        drawContent()
+        drawRect(b.sup, size = androidx.compose.ui.geometry.Size(size.width, g.toPx()))
+        ARCO_BIS.forEachIndexed { i, k -> drawRect(k, androidx.compose.ui.geometry.Offset(size.width * i / 4f, 0f), androidx.compose.ui.geometry.Size(size.width / 4f, g.toPx())) }
+    }.padding(top = g)
+}
+
+@Composable
+private fun formaTecla(r: Float): RoundedCornerShape = LocalEscala.current.let { if (Estilo.bisagra) RoundedCornerShape(it.d(1), it.d(1), it.d(r * 1.4f), it.d(1)) else RoundedCornerShape(it.d(r)) }
+
 /** La franja de arriba: palabras sugeridas como en Gboard, o las herramientas de edición. */
 @Composable
 private fun FranjaTeclado(e: Estado, fila: List<String>, modifier: Modifier) {
@@ -216,7 +232,7 @@ private fun FranjaTeclado(e: Estado, fila: List<String>, modifier: Modifier) {
                 t.startsWith("»") -> {
                     if (c > 1) Box(Modifier.width(esc.d(1)).fillMaxHeight(0.5f).background(p.linea))
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().padding(horizontal = esc.d(2)).clip(RoundedCornerShape(esc.d(10)))
+                        Modifier.weight(1f).fillMaxHeight().padding(horizontal = esc.d(2)).clip(formaTecla(10f))
                             .then(if (activa) Modifier.fondoBoton(Uva) else Modifier)
                             .clickable { Diptico.pulsarTecla(0, c, dedo = true) },
                         contentAlignment = Alignment.Center,
@@ -229,7 +245,7 @@ private fun FranjaTeclado(e: Estado, fila: List<String>, modifier: Modifier) {
                     val icono = when (t) { "Copiar", "Cortar" -> Icono.COPIAR; "Pegar" -> Icono.PEGAR; else -> null }
                     val marcada = t == "Selec." && e.ancla != null
                     Row(
-                        Modifier.weight(1f).fillMaxHeight().padding(horizontal = esc.d(2)).clip(RoundedCornerShape(esc.d(10)))
+                        Modifier.weight(1f).fillMaxHeight().padding(horizontal = esc.d(2)).clip(formaTecla(10f))
                             .then(if (activa) Modifier.fondoBoton(Uva) else Modifier.background(if (marcada) Sol.copy(alpha = 0.5f) else p.superficie.copy(alpha = 0.6f)))
                             .clickable { Diptico.pulsarTecla(0, c, dedo = true) },
                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
@@ -269,9 +285,9 @@ private fun RowScope.Tecla(e: Estado, t: String, f: Int, c: Int) {
     BoxWithConstraints(Modifier.weight(peso).fillMaxHeight().zIndex(if (apretada) 2f else 0f)) {
         val alto = maxHeight
         Box(
-            Modifier.fillMaxSize().shadow(esc.d(1), RoundedCornerShape(esc.d(8))).clip(RoundedCornerShape(esc.d(8)))
+            Modifier.fillMaxSize().then(if (Estilo.bisagra) Modifier else Modifier.shadow(esc.d(1), RoundedCornerShape(esc.d(8)))).clip(formaTecla(8f))
                 .then(if (activa) Modifier.fondoBoton(Uva) else Modifier.background(fondo))
-                .then(if (activa) Modifier.border(esc.d(2), Color.White, RoundedCornerShape(esc.d(8))) else Modifier)
+                .then(if (activa) Modifier.border(esc.d(2), Color.White, formaTecla(8f)) else Modifier)
                 .combinedClickable(
                     interactionSource = toque, indication = null,
                     onLongClick = {

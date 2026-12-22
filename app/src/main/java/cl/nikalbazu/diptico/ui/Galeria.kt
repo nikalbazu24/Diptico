@@ -54,6 +54,7 @@ fun PanelGaleria(e: Estado, conPrevia: Boolean = false) {
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val items = remember(e) { Diptico.itemsGaleria(e) }
+    if (bisagraActiva(e) && e.galeria == "temas") { TemasBis(e, items, conPrevia); return }
     val pestanas = Diptico.pestanasGaleria(e.galeria)
     val seleccion = items.getOrNull(e.indice)?.takeIf { conPrevia && it.tema != null }
     val vistaLateral = seleccion != null && !esc.angosta
@@ -726,7 +727,7 @@ private fun TarjetaCaja(e: Estado, it: Diptico.ItemGaleria, activo: Boolean, alP
 
 /** La vista previa de un widget de la tienda: el widget de verdad, con tus datos, en su tamaño. */
 @Composable
-private fun PreviaWidgetTienda(e: Estado, item: Diptico.ItemGaleria) {
+internal fun PreviaWidgetTienda(e: Estado, item: Diptico.ItemGaleria) {
     val esc = LocalEscala.current
     val w = e.widgets.firstOrNull { it.tipo == item.id } ?: cl.nikalbazu.diptico.estado.Widget(item.id, 0, 0, 3, 2)
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {

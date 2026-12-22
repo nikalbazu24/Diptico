@@ -666,7 +666,7 @@ internal fun TeclaHombro(t: String, onClick: () -> Unit) {
 
 /** El estante 3D: la elegida al centro con anillo blanco; las vecinas más chicas, giradas ±48° mostrando el lomo. */
 @Composable
-fun RejillaCV(e: Estado, columnas: Int, modifier: Modifier, insetInferior: Float = 0f) {
+fun RejillaCV(e: Estado, columnas: Int, modifier: Modifier, insetInferior: Float = 0f, aspecto: Float = 1f) {
     val esc = LocalEscala.current
     val col = LocalColeccion.current
     val estado = rememberLazyGridState()
@@ -676,16 +676,17 @@ fun RejillaCV(e: Estado, columnas: Int, modifier: Modifier, insetInferior: Float
         verticalArrangement = Arrangement.spacedBy(esc.d(18)), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = esc.d(insetInferior))) {
         // Cada celda recibe solo su juego y si está elegida: al mover la selección se redibujan dos, no todas.
         val sel = e.indiceSel
-        itemsIndexed(e.visibles, key = { _, j -> j.clave }) { i, j -> CeldaRejillaCV(j, i == sel) }
+        itemsIndexed(e.visibles, key = { _, j -> j.clave }) { i, j -> CeldaRejillaCV(j, i == sel, aspecto) }
     }
 }
 
 @Composable
-private fun CeldaRejillaCV(j: Juego, elegido: Boolean) {
+private fun CeldaRejillaCV(j: Juego, elegido: Boolean, aspecto: Float) {
     val esc = LocalEscala.current
     val col = LocalColeccion.current
-    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(redondo(14f))
-        .then(if (elegido) Modifier.border(esc.d(4), col.elegido, redondo(14f)) else Modifier)
+    val forma = if (aspecto == 1f) redondo(14f) else formaD(36f, false)
+    Box(Modifier.fillMaxWidth().aspectRatio(aspecto).clip(forma)
+        .then(if (elegido) Modifier.border(esc.d(if (aspecto == 1f) 4 else 9), col.elegido, forma) else Modifier)
         .clickable { if (elegido) Diptico.jugar() else Diptico.elegirJuego(j.clave) }) {
         ArteJuego(j, preferirArte = false, maxLado = 360, modifier = Modifier.fillMaxSize())
     }
@@ -723,7 +724,7 @@ private fun FilaListaCV(j: Juego, elegido: Boolean, tiempo: Long) {
 
 /** La barra de abajo: vistas · dock de apps · Colecciones · opciones del juego · ajustes. */
 @Composable
-fun CarreteCV(e: Estado, j: Juego, modifier: Modifier, compacto: Boolean = false) {
+fun CarreteCV(e: Estado, j: Juego, modifier: Modifier, compacto: Boolean = false, pistas: Boolean = true) {
     val esc = LocalEscala.current
     val col = LocalColeccion.current
     val imgs = imagenesCarrete(e, j)
@@ -757,7 +758,7 @@ fun CarreteCV(e: Estado, j: Juego, modifier: Modifier, compacto: Boolean = false
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(bottom = esc.d(8)), horizontalArrangement = Arrangement.SpaceBetween) {
+        if (pistas) Row(Modifier.fillMaxWidth().padding(bottom = esc.d(8)), horizontalArrangement = Arrangement.SpaceBetween) {
             PistaTecla("◀ ▶", "Recorrer", 20f); PistaTecla("Y", "Buscar", 20f); PistaTecla("B", "Volver", 20f)
         }
     }

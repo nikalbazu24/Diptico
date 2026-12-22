@@ -62,7 +62,7 @@ internal fun Diptico.cargarPerfil(): Perfil {
 
 /** Abre la tarjeta de tu perfil en [pantalla]; crece desde el punto ([ox], [oy]) = fracción del ancho y del alto donde está tu foto. */
 fun Diptico.abrirPerfil(pantalla: Int = android.view.Display.DEFAULT_DISPLAY, ox: Float = 0.92f, oy: Float = 0.07f) {
-    actualizar { it.copy(extra = it.extra.copy(perfilEn = pantalla, perfilOx = ox.coerceIn(0f, 1f), perfilOy = oy.coerceIn(0f, 1f), amigosEn = -1)) }
+    actualizar { it.copy(extra = it.extra.copy(perfilEn = pantalla, perfilSec = 0, perfilSel = 0, perfilOx = ox.coerceIn(0f, 1f), perfilOy = oy.coerceIn(0f, 1f), amigosEn = -1)) }
 }
 
 /** La tarjeta pasa a [pantalla] (al editar con dos pantallas, se queda arriba). */

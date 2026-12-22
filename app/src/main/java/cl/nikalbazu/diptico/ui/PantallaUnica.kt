@@ -32,6 +32,7 @@ fun PantallaUnica(e: Estado) {
             else -> Box(Modifier.fillMaxSize().difuminar(e)) {
                 when {
                     e.inicio == "widgets" || e.editandoWidgets -> PantallaInicio(e)
+                    bisagraActiva(e) -> BisagraUnica(e)
                     e.enSistemas -> CarpetasUnicaCV(e)
                     else -> ColeccionUnica(e)
                 }

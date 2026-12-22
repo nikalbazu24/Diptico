@@ -70,11 +70,12 @@ fun MenuWidgetCV(e: Estado, controles: List<Control>, lateral: Boolean) {
                 }
             }
             // Pestañas
-            if (pestanas != null) Row(Modifier.fillMaxWidth().clip(CircleShape).background(col.texto.copy(alpha = .05f)).padding(esc.d(6)),
+            val forma = if (Estilo.bisagra) formaD(24f, false) else CircleShape
+            if (pestanas != null) Row(Modifier.fillMaxWidth().clip(forma).background(col.texto.copy(alpha = .05f)).padding(esc.d(6)),
                 horizontalArrangement = Arrangement.spacedBy(esc.d(6))) {
                 pestanas.elecciones.forEachIndexed { k, n ->
                     val on = k == pestanas.elegida
-                    Box(Modifier.weight(1f).height(esc.d(62)).clip(CircleShape).background(if (on) col.elegido else Color.Transparent)
+                    Box(Modifier.weight(1f).height(esc.d(62)).clip(forma).background(if (on) col.elegido else Color.Transparent)
                         .clickable { pestanas.elegir?.invoke(k) }, contentAlignment = Alignment.Center) {
                         TB(n, 20f, color = if (on) col.enElegido else col.texto, peso = FontWeight.ExtraBold)
                     }
@@ -110,14 +111,15 @@ private fun Redondo(t: String, desc: String, accion: () -> Unit) {
 private fun FilaControl(c: Control, foco: Boolean, elegir: () -> Unit) {
     val esc = LocalEscala.current
     val col = LocalColeccion.current
-    val forma = RoundedCornerShape(esc.d(26))
+    val forma = if (Estilo.bisagra) formaD(30f, false) else RoundedCornerShape(esc.d(26))
     val marco = Modifier.fillMaxWidth().clip(forma)
         .background(if (foco) col.texto.copy(alpha = .10f) else col.texto.copy(alpha = .04f))
         .then(if (foco) Modifier.border(3.dp, col.texto, forma) else Modifier.border(1.dp, col.borde, forma))
     @Composable
     fun Chip(n: String, sel: Boolean, accion: () -> Unit) {
-        Box(Modifier.height(esc.d(54)).clip(CircleShape).background(if (sel) col.elegido else col.texto.copy(alpha = .06f))
-            .border(1.dp, col.borde, CircleShape).clickable { elegir(); accion() }.padding(horizontal = esc.d(20)), contentAlignment = Alignment.Center) {
+        val fc = if (Estilo.bisagra) formaD(20f, false) else CircleShape
+        Box(Modifier.height(esc.d(54)).clip(fc).background(if (sel) col.elegido else col.texto.copy(alpha = .06f))
+            .border(1.dp, col.borde, fc).clickable { elegir(); accion() }.padding(horizontal = esc.d(20)), contentAlignment = Alignment.Center) {
             TB(n, 19f, color = if (sel) col.enElegido else col.texto, peso = FontWeight.ExtraBold)
         }
     }

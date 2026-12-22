@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -73,7 +74,7 @@ import cl.nikalbazu.diptico.estado.*
 
 /** El lienzo de Bisagra: colores teñidos, efecto del tema atrás y adelante, y las piezas encima. */
 @Composable
-internal fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, fondo: @Composable BoxScope.(GeoBis) -> Unit, conEfecto: Boolean = true, encima: @Composable BoxScope.(GeoBis) -> Unit) {
+internal fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, fondo: @Composable BoxScope.(GeoBis) -> Unit, conEfecto: Boolean = true, union: Float? = null, encima: @Composable BoxScope.(GeoBis) -> Unit) {
     // «Universo» le presta al tema el color del juego: aquí se parte de los colores propios del tema, y el juego
     // tiñe después según «Bisagra con el color del juego».
     val base = remember(Estilo.tema, e.oscuro) {
@@ -95,8 +96,19 @@ internal fun MarcoBis(e: Estado, ancho: Float, color: Color?, arriba: Boolean, f
             val esc = LocalEscala.current
             geo.escala = with(LocalDensity.current) { esc.d(1f).toPx() }
             Box(Modifier.fillMaxSize().onGloballyPositioned { geo.raiz = it }.pantallaVerde(con && efecto == "lcd").background(b.fondo)) {
-                Box(Modifier.fillMaxSize().filtroBis(if (con) efecto else null)) { fondo(geo) }
-                if (con) EfectoBis(efecto!!, geo, arriba, adelante = false) else if (conEfecto) FondoTemaCV()
+                if (union != null) {
+                    // Una pantalla: el arte y el paisaje del tema viven sobre la bisagra; debajo cuelgan los lomos.
+                    val paisaje = maxOf(union, altoLienzo() * UNION_UNA)
+                    Box(Modifier.fillMaxWidth().height(esc.d(union)).clipToBounds()) {
+                        Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().height(esc.d(altoLienzo())).filtroBis(if (con) efecto else null)) { fondo(geo) }
+                        Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().height(esc.d(paisaje))) {
+                            if (con) EfectoBis(efecto!!, geo, true, adelante = false, union = paisaje) else if (conEfecto) FondoTemaCV()
+                        }
+                    }
+                } else {
+                    Box(Modifier.fillMaxSize().filtroBis(if (con) efecto else null)) { fondo(geo) }
+                    if (con) EfectoBis(efecto!!, geo, arriba, adelante = false) else if (conEfecto) FondoTemaCV()
+                }
                 encima(geo)
             }
         }
@@ -110,13 +122,13 @@ private fun coleccionBis(b: ColorBis) = ColoresColeccion(
 
 /** La línea de la bisagra: dónde vas (o cuánto llevas). */
 @Composable
-internal fun BoxScope.FiloBis(desde: Float, ancho: Float, arriba: Boolean) {
+internal fun BoxScope.FiloBis(desde: Float, ancho: Float, arriba: Boolean, y: Float? = null) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     val x by animateFloatAsState(desde.coerceIn(0f, 1f), tween(160), label = "filo-x")
     val w by animateFloatAsState(ancho.coerceIn(0f, 1f), tween(160), label = "filo-w")
     val propio = efectoBis(Estilo.tema) in EFECTOS_NUEVOS && Estilo.decoraciones
-    androidx.compose.foundation.Canvas(Modifier.align(if (arriba) Alignment.BottomCenter else Alignment.TopCenter).fillMaxWidth().height(esc.d(14))) {
+    androidx.compose.foundation.Canvas(Modifier.align(if (arriba && y == null) Alignment.BottomCenter else Alignment.TopCenter).offset(y = esc.d(y ?: 0f)).fillMaxWidth().height(esc.d(14))) {
         drawRect(b.sup)
         val x0 = size.width * x; val lw = size.width * w
         if (propio) drawRect(Brush.horizontalGradient(listOf(b.acento, b.oro), x0, x0 + lw.coerceAtLeast(1f)), androidx.compose.ui.geometry.Offset(x0, 0f), androidx.compose.ui.geometry.Size(lw, size.height))
@@ -126,30 +138,32 @@ internal fun BoxScope.FiloBis(desde: Float, ancho: Float, arriba: Boolean) {
 
 /** La pestaña de arriba a la izquierda: tu foto, la hora, la fecha, la batería y tus logros. */
 @Composable
-private fun BoxScope.PestanaYoBis(e: Estado, geo: GeoBis) {
+internal fun BoxScope.PestanaYoBis(e: Estado, geo: GeoBis, chica: Boolean = false) {
+    val z = if (chica) .78f else 1f
     val esc = LocalEscala.current
     val b = LocalBis.current
     val hora = rememberHora()
     val bateria = rememberBateria()
     val cargando = rememberCargando()
+    val pantalla = pantallaActual()
     val fecha = remember(hora) {
         java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", java.util.Locale("es"))).replaceFirstChar { it.uppercase() }
     }
     Row(
-        Modifier.align(Alignment.TopStart).height(esc.d(148)).clip(formaD(120f, false)).background(b.hoja)
-            .geoBis(geo, "yo", cuelga = true, radio = radioRealBis(120f)).padding(start = esc.d(48), end = esc.d(70)),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(28)),
+        Modifier.align(Alignment.TopStart).height(esc.d(148 * z)).clip(formaD(120f * z, false)).background(b.hoja)
+            .geoBis(geo, "yo", cuelga = true, radio = radioRealBis(120f * z)).padding(start = esc.d(48), end = esc.d(70)),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(28 * z)),
     ) {
-        Box(Modifier.anclaRecorrido("perfil")) { BotonPerfil(104f) }
+        Box(Modifier.anclaRecorrido("perfil")) { BotonPerfil(104f * z) }
         Column(Modifier.clickable { Diptico.alternarReloj() }.testTag("hora-bateria-cv")) {
-            TituloBis(hora, 54f)
-            TX(fecha, 27f, color = b.tenue)
+            TituloBis(hora, 54f * z)
+            TX(fecha, if (chica) 25f else 27f, color = b.tenue)
         }
         if (bateria in 0..100) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
             PilaDibujo(bateria, 34f, cargando)
             TX("$bateria %", 32f, peso = FontWeight.Bold, traducir = false)
         }
-        Row(Modifier.height(esc.d(74)).clip(formaD(30f, false)).background(b.oro).clickable(onClickLabel = "Tus logros") { Diptico.abrirGaleria("logros_dippo") }
+        Row(Modifier.height(esc.d(74)).clip(formaD(30f, false)).background(b.oro).clickable(onClickLabel = "Tus logros") { Diptico.abrirPerfil(pantalla, .2f, .07f); Diptico.irSeccionPerfil(1) }
             .padding(horizontal = esc.d(22)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12))) {
             IconoBis(IcoBis.COPA, 44f, b.enOro, b.oro)
             val n = remember(e.datos, e.juegos) { runCatching { Diptico.logrosDippoGanados() }.getOrDefault(0) }
@@ -160,7 +174,7 @@ private fun BoxScope.PestanaYoBis(e: Estado, geo: GeoBis) {
 
 /** Arriba a la derecha: lo que no tiene botón en el mando (tus widgets y volver a leer la carpeta). */
 @Composable
-private fun BoxScope.HerramientasBis(e: Estado, conRecargar: Boolean) {
+internal fun BoxScope.HerramientasBis(e: Estado, conRecargar: Boolean) {
     val esc = LocalEscala.current
     Row(Modifier.align(Alignment.TopEnd).padding(end = esc.d(28), top = esc.d(18)), horizontalArrangement = Arrangement.spacedBy(esc.d(12)), verticalAlignment = Alignment.CenterVertically) {
         if (conRecargar) BotonRecargarJuegos(e, 58f)
@@ -173,16 +187,16 @@ private fun BoxScope.HerramientasBis(e: Estado, conRecargar: Boolean) {
  * en su borde, pero nunca tapa lo que se lee.
  */
 @Composable
-internal fun BoxScope.HojaBis(ancho: Float, radio: Float, geo: GeoBis, efecto: @Composable () -> Unit, contenido: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+internal fun BoxScope.HojaBis(ancho: Float, radio: Float, geo: GeoBis, base: Float = 14f, chica: Boolean = false, efecto: @Composable () -> Unit, contenido: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     val d = LocalDensity.current
     var alto by remember { mutableStateOf(0.dp) }
-    Box(Modifier.align(Alignment.BottomStart).padding(bottom = esc.d(14)).size(esc.d(ancho), alto).clip(formaD(radio, true)).background(b.hoja)
+    Box(Modifier.align(Alignment.BottomStart).padding(bottom = esc.d(base)).size(esc.d(ancho), alto).clip(formaD(radio, true)).background(b.hoja)
         .geoBis(geo, "hoja", cuelga = false, radio = radioRealBis(radio)))
     efecto()
-    Column(Modifier.align(Alignment.BottomStart).padding(bottom = esc.d(14)).width(esc.d(ancho)).onSizeChanged { alto = with(d) { it.height.toDp() } }
-        .padding(start = esc.d(72), end = esc.d(96), top = esc.d(48), bottom = esc.d(44)), content = contenido)
+    Column(Modifier.align(Alignment.BottomStart).padding(bottom = esc.d(base)).width(esc.d(ancho)).onSizeChanged { alto = with(d) { it.height.toDp() } }
+        .padding(start = esc.d(if (chica) MARGEN else 72f), end = esc.d(96), top = esc.d(if (chica) 32 else 48), bottom = esc.d(if (chica) 28 else 44)), content = contenido)
 }
 
 private val LENTO = FastOutSlowInEasing
@@ -223,7 +237,7 @@ fun BisagraArriba(e: Estado) {
         }
         PestanaYoBis(e, geo)
         val efecto: @Composable () -> Unit = { CapaDelanteBis(geo, true) }
-        HojaBis(minOf(w * .59f, 1240f), 190f, geo, efecto) {
+        HojaBis(minOf(w * .59f, 1240f), 190f, geo, efecto = efecto) {
             if (j == null) {
                 TituloBis("Aún no hay juegos aquí", 76f, traducir = true)
                 TX("Elige tu carpeta de juegos en Ajustes › Biblioteca.", 32f, Modifier.padding(top = esc.d(16)), color = b.tenue)
@@ -249,7 +263,7 @@ fun BisagraArriba(e: Estado) {
                 } else {
                     BotonBis("A", if ((d?.tiempo ?: 0L) > 0) "Continuar" else "Jugar") { Diptico.jugar() }
                     PistaBis("X", "Ficha") { Diptico.girarCaja(true) }
-                    PistaBis("Y", "Editar caja") { Diptico.abrirCajaJuego(j.clave) }
+                    PistaBis("Y", "Opciones") { Diptico.abrirRapido() }
                     Spacer(Modifier.weight(1f))
                     TX(if ((d?.tiempo ?: 0L) > 0) formatoTiempo(d!!.tiempo) else "Sin jugar", 30f, color = b.tenue)
                 }
@@ -261,7 +275,7 @@ fun BisagraArriba(e: Estado) {
 }
 
 /** Cuánto llevas del juego (0–100), si se sabe cuánto dura. */
-private fun avanceBis(e: Estado, j: Juego): Int? {
+internal fun avanceBis(e: Estado, j: Juego): Int? {
     val d = e.extra.duraciones[j.clave]?.takeIf { it.tiene && it.principal > 0f } ?: return null
     val jugado = (e.datos[j.clave]?.tiempo ?: 0L) / 3600f
     return ((jugado / d.principal) * 100).toInt().coerceIn(0, 100).takeIf { it > 0 }
@@ -326,7 +340,7 @@ fun BisagraAbajo(e: Estado) {
     }
 }
 
-private fun fraseBis(e: Estado, j: Juego?): String {
+internal fun fraseBis(e: Estado, j: Juego?): String {
     if (j == null) return "Elige un juego y te cuento lo que sé."
     val d = e.datos[j.clave]
     val dur = e.extra.duraciones[j.clave]
@@ -345,7 +359,7 @@ private const val ALTO_BARRA = 196f
  * de margen a margen: nunca queda uno cortado en el borde.
  */
 @Composable
-private fun LomosBis(e: Estado, geo: GeoBis, modifier: Modifier) {
+internal fun LomosBis(e: Estado, geo: GeoBis, modifier: Modifier, una: Boolean = false) {
     val esc = LocalEscala.current
     val lista = e.visibles
     val sel = e.indiceSel
@@ -359,7 +373,7 @@ private fun LomosBis(e: Estado, geo: GeoBis, modifier: Modifier) {
         }
     }) {
         val w = maxWidth.value / esc.factor
-        val m = medidasJuegos(w, maxHeight.value / esc.factor, sel, lista.size)
+        val m = if (una) medidasUna(w, maxHeight.value / esc.factor, sel, lista.size) else medidasJuegos(w, maxHeight.value / esc.factor, sel, lista.size)
         val abierto = m.abierto; val canto = m.canto; val n = m.n; val primero = m.primero
         val desde = (primero - 3).coerceAtLeast(0)
         val hasta = (primero + n + 3).coerceAtMost(lista.size - 1)
@@ -369,13 +383,13 @@ private fun LomosBis(e: Estado, geo: GeoBis, modifier: Modifier) {
             val d = i - sel
             val x = m.lugar(i).x
             val alto = m.lugar(i).alto
-            key(j.clave) { LomoBis(j, d == 0, x, if (d == 0) abierto else canto, alto, canto, geo, i < primero || i > primero + n) }
+            key(j.clave) { LomoBis(j, d == 0, x, if (d == 0) abierto else canto, alto, canto, geo, i < primero || i > primero + n, una) }
         }
     }
 }
 
 @Composable
-private fun LomoBis(j: Juego, elegido: Boolean, x: Float, ancho: Float, alto: Float, canto: Float, geo: GeoBis, fuera: Boolean) {
+private fun LomoBis(j: Juego, elegido: Boolean, x: Float, ancho: Float, alto: Float, canto: Float, geo: GeoBis, fuera: Boolean, una: Boolean = false) {
     val esc = LocalEscala.current
     val c = Consolas.porId(j.consolaId)
     val color = rememberColorJuego(j, c)
@@ -383,7 +397,7 @@ private fun LomoBis(j: Juego, elegido: Boolean, x: Float, ancho: Float, alto: Fl
     val ax by animateFloatAsState(x, tween(ms, easing = LENTO), label = "lx")
     val aw by animateFloatAsState(ancho, tween(ms, easing = LENTO), label = "lw")
     val ah by animateFloatAsState(alto, tween(ms, easing = LENTO), label = "lh")
-    val r = if (elegido) 120f else 40f
+    val r = if (elegido) (if (una) 90f else 120f) else if (una) 30f else 40f
     Box(
         Modifier.offset(esc.d(ax), 0.dp).size(esc.d(aw), esc.d(ah)).graphicsLayer { alpha = if (fuera) 0f else 1f }
             .clip(formaD(r, false)).background(color)
@@ -393,28 +407,28 @@ private fun LomoBis(j: Juego, elegido: Boolean, x: Float, ancho: Float, alto: Fl
             },
     ) {
         if (elegido) {
-            if (j.portada != null || j.arte != null) ArteJuego(j, preferirArte = false, maxLado = 640, modifier = Modifier.fillMaxSize())
+            if (j.portada != null || j.arte != null) ArteJuego(j, preferirArte = una, maxLado = 640, modifier = Modifier.fillMaxSize())
             else TituloAjustado(j.titulo, 60f, 30f, 5, Modifier.align(Alignment.BottomStart).padding(esc.d(36)), color = Color.White)
-        } else CantoBis(j.titulo, c?.nombre ?: "", canto, alto)
+        } else CantoBis(j.titulo, c?.nombre ?: "", canto, alto, if (una) 27f else 35f, chico = una)
     }
 }
 
 /** El texto de canto: el nombre de arriba hacia abajo y la sigla al pie. */
 @Composable
-internal fun BoxScope.CantoBis(titulo: String, pie: String, ancho: Float, alto: Float, px: Float = 35f, color: Color = Color.White) {
+internal fun BoxScope.CantoBis(titulo: String, pie: String, ancho: Float, alto: Float, px: Float = 35f, color: Color = Color.White, chico: Boolean = false) {
     val esc = LocalEscala.current
-    val largo = alto - if (pie.isEmpty()) 60f else 112f
-    Box(Modifier.align(Alignment.TopCenter).padding(top = esc.d(30)).size(esc.d(ancho), esc.d(largo)), contentAlignment = Alignment.Center) {
+    val largo = alto - if (chico) (if (pie.isEmpty()) 40f else 74f) else if (pie.isEmpty()) 60f else 112f
+    Box(Modifier.align(Alignment.TopCenter).padding(top = esc.d(if (chico) 18 else 30)).size(esc.d(ancho), esc.d(largo)), contentAlignment = Alignment.Center) {
         Box(Modifier.requiredSize(esc.d(largo), esc.d(ancho)).graphicsLayer { rotationZ = 90f }.padding(horizontal = esc.d(2)), contentAlignment = Alignment.CenterStart) {
             TX(titulo, px, Modifier.fillMaxWidth(), color = color, peso = FontWeight.Bold, lineas = if (ancho > 78f) 2 else 1, interlineado = px * 1.05f, traducir = false)
         }
     }
-    if (pie.isNotEmpty()) TX(pie, 23f, Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(20), start = esc.d(4), end = esc.d(4)), color = Color.White.copy(alpha = .88f), peso = FontWeight.Bold, traducir = false)
+    if (pie.isNotEmpty()) TX(pie, if (chico) 21f else 23f, Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(if (chico) 14 else 20), start = esc.d(4), end = esc.d(4)), color = Color.White.copy(alpha = .88f), peso = FontWeight.Bold, traducir = false)
 }
 
 /** L1 · las consolas · R1. */
 @Composable
-private fun RielBis(e: Estado, modifier: Modifier) {
+internal fun RielBis(e: Estado, modifier: Modifier, chico: Boolean = false) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     val ids = e.pestanas
@@ -427,8 +441,8 @@ private fun RielBis(e: Estado, modifier: Modifier) {
             itemsIndexed(ids, key = { _, id -> id }) { i, id ->
                 val on = i == sel
                 Box(Modifier.height(esc.d(76)).clip(formaD(32f, false)).background(if (on) b.acento else Color.Transparent).clickable { Diptico.elegirConsola(id) }
-                    .padding(horizontal = esc.d(24)), contentAlignment = Alignment.Center) {
-                    TX(Consolas.porId(id)?.nombre ?: "Todo", 34f, color = if (on) b.enAcento else b.tenue, peso = FontWeight.Bold, traducir = false)
+                    .padding(horizontal = esc.d(if (chico) 17 else 24)), contentAlignment = Alignment.Center) {
+                    TX(Consolas.porId(id)?.nombre ?: "Todo", if (chico) 31f else 34f, color = if (on) b.enAcento else b.tenue, peso = FontWeight.Bold, traducir = false)
                 }
             }
         }
@@ -438,14 +452,13 @@ private fun RielBis(e: Estado, modifier: Modifier) {
 
 /** La barra de DIPPO: él, lo que te dice (o tus apps fijadas) y los accesos. */
 @Composable
-private fun BoxScope.BarraDippoBis(e: Estado, geo: GeoBis, frase: String, conOpciones: Boolean) {
+internal fun BoxScope.BarraDippoBis(e: Estado, geo: GeoBis, frase: String, conOpciones: Boolean) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(esc.d(ALTO_BARRA)).background(b.barra)
         .geoBis(geo, "barra", cuelga = false, radio = 0f, base = true).padding(horizontal = esc.d(MARGEN)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(22))) {
-        if (e.extra.dippoInicio) Box(Modifier.size(esc.d(112)).anclaRecorrido("dippo").clickable(interactionSource = remember { MutableInteractionSource() }, indication = null,
-            onClickLabel = "Hablar con DIPPO") { Diptico.abrirAsistente() }, contentAlignment = Alignment.Center) { cl.nikalbazu.diptico.bisa.AvatarBisa(104f * esc.factor) }
+        if (e.extra.dippoInicio) DippoBis(112f)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
             TX(frase, if (e.extra.dock) 29f else 31f, lineas = if (e.extra.dock) 2 else 3, interlineado = if (e.extra.dock) 34f else 38f, traducir = true)
             if (e.extra.dock) FilaDock(e, 62f, Modifier.anclaRecorrido("apps"), conCajon = false)
@@ -485,7 +498,7 @@ fun BisagraConsolasArriba(e: Estado) {
             Box(Modifier.offset(esc.d(w * .755f - lado / 2f), esc.d(h * .5f - lado / 2f)).size(esc.d(lado))) { Consola3D(c, Modifier.fillMaxSize()) }
         }
         PestanaYoBis(e, geo)
-        HojaBis(minOf(w * .5f, 1040f), 190f, geo, { CapaDelanteBis(geo, true) }) {
+        HojaBis(minOf(w * .5f, 1040f), 190f, geo, efecto = { CapaDelanteBis(geo, true) }) {
             if (c == null) { TituloBis("Aún no hay consolas", 76f, traducir = true); return@HojaBis }
             val f = HistoriaConsolas.de(c.id)
             val juegos = e.juegosPorConsola[c.id].orEmpty()
@@ -554,13 +567,13 @@ fun BisagraConsolasAbajo(e: Estado) {
 
 /** Las consolas de canto: la elegida se abre con tres de sus juegos. */
 @Composable
-private fun LomosConsolaBis(e: Estado, ids: List<String>, sel: Int, geo: GeoBis, modifier: Modifier) {
+internal fun LomosConsolaBis(e: Estado, ids: List<String>, sel: Int, geo: GeoBis, modifier: Modifier, una: Boolean = false) {
     val esc = LocalEscala.current
     // En esta vista la cruceta solo va de lado: todas las consolas están en una fila.
     androidx.compose.runtime.SideEffect { Teclas.carrilesCarpetas = ids.size.coerceAtLeast(1) }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.anclaRecorrido("carpetas")) {
         val w = maxWidth.value / esc.factor
-        val m = medidasConsolas(w, maxHeight.value / esc.factor, sel, ids.size)
+        val m = if (una) medidasUna(w, maxHeight.value / esc.factor, sel, ids.size) else medidasConsolas(w, maxHeight.value / esc.factor, sel, ids.size)
         val abierto = m.abierto; val canto = m.canto; val n = m.n; val primero = m.primero
         androidx.compose.runtime.SideEffect { geo.quedan(ids.drop(primero).take(n + 1).map { "k$it" }) }
         ids.forEachIndexed { i, id ->
@@ -575,11 +588,19 @@ private fun LomosConsolaBis(e: Estado, ids: List<String>, sel: Int, geo: GeoBis,
                 val aw by animateFloatAsState(if (on) abierto else canto, tween(ms, easing = LENTO), label = "kw")
                 val alto = m.lugar(i).alto
                 val ah by animateFloatAsState(alto, tween(ms, easing = LENTO), label = "kh")
-                val r = if (on) 120f else 40f
+                val r = if (on) (if (una) 90f else 120f) else if (una) 30f else 40f
                 Box(Modifier.offset(esc.d(ax), 0.dp).size(esc.d(aw), esc.d(ah)).graphicsLayer { alpha = if (fuera) 0f else 1f }.clip(formaD(r, false)).background(plenoBis(c.color))
                     .then(if (fuera) Modifier else Modifier.geoBis(geo, "k$id", cuelga = true, radio = radioRealBis(r), elegido = on))
                     .clickable(enabled = !fuera) { if (on) Diptico.entrarConsolaCV(id) else Diptico.elegirConsola(id) }.testTag("carpeta-lomo-$id")) {
-                    if (on) Column(Modifier.requiredWidth(esc.d(abierto)).fillMaxHeight().padding(esc.d(44)), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
+                    if (on && una) Column(Modifier.requiredWidth(esc.d(abierto)).fillMaxHeight().padding(start = esc.d(34), end = esc.d(34), top = esc.d(24), bottom = esc.d(26)), verticalArrangement = Arrangement.spacedBy(esc.d(6))) {
+                        TituloAjustado(c.nombre, 56f, 34f, 1, Modifier.fillMaxWidth(), color = Color.White)
+                        TX(cuantosJuegos(e.juegosPorConsola[id]?.size ?: 0), 27f, color = Color.White, peso = FontWeight.Bold)
+                        Row(Modifier.weight(1f).padding(top = esc.d(8)), horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
+                            juegosJuntoAlIcono(e, id, e.extra.juegosCarpeta, 4).forEach { j ->
+                                Box(Modifier.fillMaxHeight().width(esc.d(94))) { ArteJuego(j, preferirArte = false, maxLado = 240, modifier = Modifier.fillMaxSize().clipToBounds()) }
+                            }
+                        }
+                    } else if (on) Column(Modifier.requiredWidth(esc.d(abierto)).fillMaxHeight().padding(esc.d(44)), verticalArrangement = Arrangement.spacedBy(esc.d(12))) {
                         TituloAjustado(c.nombre, 80f, 40f, 1, Modifier.fillMaxWidth(), color = Color.White)
                         TX(cuantosJuegos(e.juegosPorConsola[id]?.size ?: 0), 30f, color = Color.White, peso = FontWeight.Bold)
                         Spacer(Modifier.height(esc.d(10)))
@@ -590,7 +611,7 @@ private fun LomosConsolaBis(e: Estado, ids: List<String>, sel: Int, geo: GeoBis,
                             }
                         }
                         Spacer(Modifier.height(esc.d(30)))
-                    } else CantoBis(c.bonito, "", canto, alto, 37f)
+                    } else CantoBis(c.bonito, "", canto, alto, if (una) 30f else 37f, chico = una)
                 }
             }
         }

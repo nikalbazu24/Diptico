@@ -118,7 +118,7 @@ fun ConfigBisagraArriba(e: Estado, unica: Boolean) {
                     .let { ent -> androidx.compose.animation.ContentTransform(ent, androidx.compose.animation.fadeOut(tween(120))) }
             }, label = "escena",
         ) { p -> Box(Modifier.fillMaxSize()) { Escena(e, p, lado, muestra, unica) } }
-        HojaBis(if (unica) libre - 24f else minOf(w * .5f, 900f), if (unica) 120f else 190f, geo, { if (estilo) CapaDelanteBis(geo, true) }) {
+        HojaBis(if (unica) libre - 24f else minOf(w * .5f, 900f), if (unica) 120f else 190f, geo, efecto = { if (estilo) CapaDelanteBis(geo, true) }) {
             val pasos = Diptico.pasosTuto(e)
             TX("Paso ${pasos.indexOf(e.pasoTuto) + 1} de ${pasos.size}", 31f, color = b.oro, peso = FontWeight.Bold)
             TituloAjustado(Idioma.t(tituloVivo(e)), if (unica) 76f else 88f, 40f, 2, Modifier.fillMaxWidth().padding(vertical = esc.d(12)))

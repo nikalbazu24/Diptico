@@ -204,8 +204,9 @@ fun PanelPerfil(e: Estado, miPantalla: Int, rol: Rol = Rol.SUPERIOR) {
                     alpha = (t * 2.2f).coerceIn(0f, 1f)
                     transformOrigin = TransformOrigin(ox, oy)
                 }
-                .padding(horizontal = esc.d(if (esc.angosta) 12 else 40), vertical = esc.d(if (esc.angosta) 12 else 26)),
+                .then(if (bisagraActiva(e)) Modifier else Modifier.padding(horizontal = esc.d(if (esc.angosta) 12 else 40), vertical = esc.d(if (esc.angosta) 12 else 26))),
         ) {
+            if (bisagraActiva(e)) { Box(Modifier.fillMaxSize().sinCerrar().testTag("panel-perfil")) { PerfilBis(ev, editando = ed != null) }; return@Box }
             val forma = RoundedCornerShape(esc.d(28))
             Box(
                 Modifier.fillMaxSize().clip(forma)

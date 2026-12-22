@@ -155,7 +155,9 @@ fun Modifier.en(esc: Escala, x: Float, y: Float): Modifier = this.offset(esc.d(x
 @Composable
 fun Modifier.vidrio(radioPx: Float, fuerte: Boolean = false): Modifier {
     val c = LocalColeccion.current
-    val forma = redondo(radioPx)
+    val e = LocalEscala.current
+    // Con Bisagra, el vidrio de las ventanas de siempre también lleva una sola esquina curva.
+    val forma = if (Estilo.bisagra) RoundedCornerShape(e.d(4), e.d(4), e.d(radioPx * 1.2f), e.d(4)) else redondo(radioPx)
     return this.clip(forma).background(if (fuerte) c.vidrioFuerte else c.vidrio).border(BorderStroke(1.dp, c.borde), forma)
 }
 

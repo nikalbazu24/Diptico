@@ -60,7 +60,22 @@ private fun ida(x: Float) = if (x < .5f) 4f * x * x * x else 1f - (2f - 2f * x).
 private fun mix(a: Float, b: Float, p: Float) = a + (b - a) * p
 
 /** En qué se convierte la mitad de abajo: el color y el lugar de cada lomo. */
-private class LlegadaLomos(val lomos: List<Pair<Color, LugarLomo>>)
+private class LlegadaLomos(val lomos: List<Pair<Color, LugarLomo>>, val union: Float = 0f)
+
+/** Con una pantalla la D también se vuelve la app: la mitad de arriba es la hoja y la de abajo, tus lomos. La primera vez, no: tus pasos van al costado. */
+private fun llegadaUna(e: Estado, ancho: Float, alto: Float): LlegadaLomos? {
+    if (!e.configurado || !bisagraActiva(e) || e.inicio == "widgets" || e.partidaEnPausa) return null
+    fun lugares(m: MedidasLomos, color: (Int) -> Color) = LlegadaLomos(m.visibles.map { i -> color(i) to m.lugar(i).let { LugarLomo(it.x + MARGEN, it.ancho, it.alto, it.elegido) } }, alto * UNION_UNA)
+    if (e.enSistemas) {
+        if (e.extra.vistaCarpetasCV != "lomos" || e.extra.pestanaCarpetas != 0) return null
+        val ids = e.pestanas.filter { it != "todo" }
+        if (ids.size < 2) return null
+        return lugares(medidasUna(ancho - 2 * MARGEN, altoLomosUna(alto), ids.indexOf(e.consolaSel).coerceAtLeast(0), ids.size)) { plenoBis(Consolas.porId(ids[it])?.color ?: GRIS) }
+    }
+    val l = e.visibles
+    if (l.size < 2 || e.extra.vistaColeccion in setOf("cuadricula", "lista") || e.extra.cajaGirada) return null
+    return lugares(medidasUna(ancho - 2 * MARGEN, altoLomosUna(alto), e.indiceSel, l.size)) { i -> ColoresJuegoBis.enMemoria(l[i].portada ?: l[i].arte) ?: plenoBis(Consolas.porId(l[i].consolaId)?.color ?: GRIS) }
+}
 
 private fun llegada(e: Estado, ancho: Float, alto: Float): LlegadaLomos? {
     if (!e.configurado) {
@@ -109,12 +124,14 @@ fun IntroBisagra(e: Estado, rol: Rol) {
             val w = anchoLienzo(); val h = altoLienzo()
             val unica = rol == Rol.UNICA
             // Las dos pantallas llegan a la misma conclusión: se pregunta siempre por la de abajo.
-            val fin = remember(yaCasi, e.pasoTuto, e.configurado, e.dosDisponibles, w, h) { if (unica) null else llegada(e, if (rol == Rol.INFERIOR) w else 1240f, h) }
-            val hojaAncho = if (e.configurado) minOf(w * if (e.enSistemas) .5f else .59f, if (e.enSistemas) 1040f else 1240f) else minOf(w * .5f, 900f)
-            val hojaAlto = if (e.configurado) 440f else 420f
+            val fin = remember(yaCasi, e.pasoTuto, e.configurado, e.dosDisponibles, w, h) { if (unica) llegadaUna(e, w, h) else llegada(e, if (rol == Rol.INFERIOR) w else 1240f, h) }
+            val hojaAncho = if (unica) hojaUna(w) else if (e.configurado) minOf(w * if (e.enSistemas) .5f else .59f, if (e.enSistemas) 1040f else 1240f) else minOf(w * .5f, 900f)
+            val hojaAlto = if (unica) h * UNION_UNA * .66f else if (e.configurado) 440f else 420f
             val campo = if (e.configurado) b.fondo2 else campoPaso(e.pasoTuto, b.oscuro)
             // La unión: abajo en la pantalla de arriba, arriba en la de abajo y al medio si hay una sola.
             val uy = when (rol) { Rol.SUPERIOR -> h; Rol.INFERIOR -> 0f; else -> h * .5f }
+            // Con una pantalla la unión parte al medio y viaja hasta donde queda la bisagra de tus lomos.
+            fun uyDe(t: Float) = if (unica && fin != null) mix(uy, fin.union + 7f, ida(tr(t, 3050f, 4050f))) else uy
             val esD = if (unica) .62f else 1f
             val dx = if (unica) w / 2f - 650f else w / 2f - D_ANCHO / 2f
             fun vuelve(t: Float) = if (fin == null) ida(tr(t, 3450f, 4100f)) else 0f
@@ -140,7 +157,7 @@ fun IntroBisagra(e: Estado, rol: Rol) {
             Canvas(Modifier.fillMaxSize()) {
                 val t = reloj.floatValue; val u = esc.d(1f).toPx()
                 val d = reb(tr(t, 850f, 1500f)) * (1f - guarda(t)); val m = cambia(t)
-                val linea = 14f
+                val linea = 14f; val uy = uyDe(t)
                 if (t >= 850f && d > 0f) {
                     if (rol != Rol.INFERIOR) {
                         val an = mix(D_ANCHO * esD, hojaAncho, m); val al = mix(D_ALTO * esD, hojaAlto, m); val x = mix(dx, 0f, m)
@@ -151,27 +168,29 @@ fun IntroBisagra(e: Estado, rol: Rol) {
                         drawPath(Path().apply { addRoundRect(RoundRect(x * u, y * u, (x + an) * u, (y + al) * u, topRightCornerRadius = CornerRadius(mix(432f * esD, 190f, m) * u, mix(388f * esD, 190f, m) * u))) }, mezBis(NEGRO, b.fondo, m))
                         drawContext.canvas.restore()
                     }
-                    if (unica) {
+                    if (unica && fin == null) {
                         val y = uy + linea / 2; val al = D_ALTO * esD
                         drawContext.canvas.save(); drawContext.canvas.clipRect(0f, y * u, size.width, size.height)
                         drawPath(Path().apply { val y1 = y - (1f - d) * (al + 60f); addRoundRect(RoundRect(dx * u, y1 * u, (dx + D_ANCHO * esD) * u, (y1 + al) * u, bottomRightCornerRadius = CornerRadius(432f * esD * u, 388f * esD * u))) }, GRIS)
                         drawContext.canvas.restore()
                     }
-                    if (rol == Rol.INFERIOR) {
-                        drawContext.canvas.save(); drawContext.canvas.clipRect(0f, linea * u, size.width, size.height)
+                    if (rol == Rol.INFERIOR || unica && fin != null) {
+                        val techo = if (unica) uy + linea / 2 else linea
+                        val dAncho = D_ANCHO * esD; val dAlto = D_ALTO * esD
+                        drawContext.canvas.save(); drawContext.canvas.clipRect(0f, techo * u, size.width, size.height)
                         val l = fin?.lomos ?: listOf(GRIS to LugarLomo(0f, 0f, 0f, true)); val n = l.size
-                        val sube = -(1f - d) * (D_ALTO + 60f)
+                        val sube = -(1f - d) * (dAlto + 60f)
                         l.forEachIndexed { i, (k, g) ->
                             val mi = if (fin == null) 0f else ida(tr(t, 3000f + i * 60f, 3750f + i * 60f))
-                            val x = mix(dx + i * D_ANCHO / n, g.x, mi); val an = mix(D_ANCHO / n + 1.5f, g.ancho, mi); val rr = if (g.elegido) 120f else 40f
-                            val p = Path(); p.moveTo(x * u, (linea + sube) * u); p.lineTo((x + an) * u, (linea + sube) * u)
+                            val x = mix(dx + i * dAncho / n, g.x, mi); val an = mix(dAncho / n + 1.5f, g.ancho, mi); val rr = if (g.elegido) (if (unica) 90f else 120f) else if (unica) 30f else 40f
+                            val p = Path(); p.moveTo(x * u, (techo + sube) * u); p.lineTo((x + an) * u, (techo + sube) * u)
                             for (q in 18 downTo 0) {
                                 val s = 1f - (1f - q / 18f).pow(2)
                                 val dU = (i + s) / n
-                                val corte = D_ALTO * if (dU <= .52f) 1f else 1f - .98f * (1f - sqrt(maxOf(0f, 1f - ((dU - .52f) / .48f).pow(2))))
+                                val corte = dAlto * if (dU <= .52f) 1f else 1f - .98f * (1f - sqrt(maxOf(0f, 1f - ((dU - .52f) / .48f).pow(2))))
                                 val falta = s * g.ancho - (g.ancho - rr)
                                 val largo = g.alto - if (falta > 0f) rr - sqrt(maxOf(0f, rr * rr - falta * falta)) else 0f
-                                p.lineTo((x + s * an) * u, (linea + sube + mix(corte, largo, mi)) * u)
+                                p.lineTo((x + s * an) * u, (techo + sube + mix(corte, largo, mi)) * u)
                             }
                             p.close(); drawPath(p, mezBis(GRIS, k, mi))
                         }
@@ -183,7 +202,7 @@ fun IntroBisagra(e: Estado, rol: Rol) {
                 val y = when (rol) { Rol.SUPERIOR -> h - linea; Rol.INFERIOR -> 0f; else -> uy - linea / 2 }
                 // Con una pantalla, la línea se acorta al ancho de la D para no cruzar el nombre.
                 val corta = if (unica) sal(tr(t, 1050f, 1350f)) else 0f
-                val xl = mix(w / 2 - w / 2 * crece, dx, corta); val wl = mix(w * crece, D_ANCHO * esD * (1f - guarda(t)), corta)
+                val xl = mix(mix(w / 2 - w / 2 * crece, dx, corta), 0f, m); val wl = mix(mix(w * crece, D_ANCHO * esD * (1f - guarda(t)), corta), w, m)
                 if (crece > 0f) {
                     if (brillo > 0f) for (q in 1..4) drawRoundRect(CORAL.copy(alpha = .14f * brillo), Offset((w / 2 - w / 2 * crece - q * 10) * u, (y - q * 14) * u), Size((w * crece + q * 20) * u, (linea + q * 28) * u), CornerRadius(q * 16 * u))
                     drawRect(mezBis(CORAL, b.sup, m), Offset(xl * u, y * u), Size(wl * u, linea * u))

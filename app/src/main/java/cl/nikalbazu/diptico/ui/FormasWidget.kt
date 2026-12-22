@@ -21,7 +21,7 @@ import cl.nikalbazu.diptico.estado.Widget
 import kotlin.math.min
 
 /**
- * Las seis geometrías de los widgets, con las mismas proporciones que Rissho (`FormaPieza` en nikalbazu24/Rissho):
+ * Las geometrías de los widgets: las seis de Rissho, con las mismas proporciones que Rissho (`FormaPieza` en nikalbazu24/Rissho):
  * todas se calculan sobre el lado menor del widget, así se ven iguales en un widget chico o en uno grande.
  */
 data class FormaWidget(val forma: String) : Shape {
@@ -37,6 +37,8 @@ data class FormaWidget(val forma: String) : Shape {
                 RoundRect(r, CornerRadius(0.62f * w, 0.48f * h), CornerRadius(0.38f * w, 0.58f * h), CornerRadius(0.54f * w, 0.42f * h), CornerRadius(0.46f * w, 0.52f * h)),
             )
             "hoja" -> Outline.Rounded(RoundRect(r, CornerRadius(md * 0.5f), CornerRadius(md * 0.1f), CornerRadius(md * 0.5f), CornerRadius(md * 0.1f)))
+            // La D de Bisagra: tres esquinas rectas y una curva grande arriba a la derecha.
+            "bisagra" -> Outline.Rounded(RoundRect(r, CornerRadius(md * 0.03f), CornerRadius(md * 0.5f), CornerRadius(md * 0.03f), CornerRadius(md * 0.03f)))
             "recta" -> Outline.Rounded(RoundRect(r, CornerRadius(md * 0.07f)))
             else -> Outline.Rounded(RoundRect(r, CornerRadius(md * 0.24f)))
         }

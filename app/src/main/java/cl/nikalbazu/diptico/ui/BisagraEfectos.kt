@@ -67,8 +67,8 @@ internal class GeoBis {
     var raiz: LayoutCoordinates? = null
     private val datos = LinkedHashMap<String, Dato>()
     private var version by mutableIntStateOf(0)
-    private var armada: GeoPintor? = null
-    private var armadaEn = ""
+    /** Hay dos lienzos (atrás y adelante) y con una pantalla miden distinto: se guarda uno por medida. */
+    private val armadas = HashMap<String, GeoPintor>()
 
     fun anotar(id: String, co: LayoutCoordinates, cuelga: Boolean, radio: Float, elegido: Boolean, base: Boolean) {
         val r0 = raiz ?: return
@@ -76,20 +76,21 @@ internal class GeoBis {
         val r = r0.localBoundingBoxOf(co, clipBounds = false)
         val antes = datos[id]
         if (antes != null && antes.r == r && antes.elegido == elegido && antes.radio == radio) return
-        datos[id] = Dato(r, cuelga, radio, elegido, base); armada = null; version++
+        datos[id] = Dato(r, cuelga, radio, elegido, base); armadas.clear(); version++
     }
 
     /** Solo siguen existiendo estos lomos (los que salieron de la vista dejan de tener efecto). */
     fun quedan(ids: List<String>) {
         val fuera = datos.keys.filter { (it[0] == 'l' || it[0] == 'k') && it !in ids }
         if (fuera.isEmpty()) return
-        fuera.forEach(datos::remove); armada = null; version++
+        fuera.forEach(datos::remove); armadas.clear(); version++
     }
 
     /** Las piezas en las unidades del pintor ([u] píxeles por unidad). */
-    fun paraPintar(u: Float, alto: Float, arriba: Boolean): GeoPintor {
-        val clave = "$version/$u/$alto"
-        armada?.let { if (armadaEn == clave) return it }
+    fun paraPintar(u: Float, alto: Float, arriba: Boolean, union: Float?): GeoPintor {
+        val clave = "$u/$alto/$union"
+        armadas[clave]?.let { return it }
+        if (armadas.size > 6) armadas.clear()
         val sobre = ArrayList<PiezaBis>(); val cuelgan = ArrayList<PiezaBis>()
         for ((id, d) in datos) {
             val p = pieza(id, d, u)
@@ -98,7 +99,7 @@ internal class GeoBis {
         }
         val h = (alto / u).toDouble()
         val pb = datos.values.firstOrNull { it.base }?.let { (it.r.top / u).toDouble() } ?: h
-        return GeoPintor(sobre, cuelgan, h - 7, pb, if (arriba) 1e4 else pb - 62).also { armada = it; armadaEn = clave }
+        return GeoPintor(sobre, cuelgan, union?.let { it / 2.0 } ?: (h - 7), pb, if (arriba) 1e4 else pb - 62).also { armadas[clave] = it }
     }
 
     private fun pieza(id: String, d: Dato, u: Float): PiezaBis {
@@ -157,9 +158,10 @@ internal fun LecturasBis(efecto: String?) {
     }
 }
 
+/** [union]: con una pantalla, a qué altura está la bisagra (en unidades del boceto). */
 /** Una capa del efecto: el paisaje de atrás o lo que se posa y cuelga adelante. Repinta a 30 cuadros y solo el dibujo. */
 @Composable
-internal fun EfectoBis(efecto: String, geo: GeoBis, arriba: Boolean, adelante: Boolean) {
+internal fun EfectoBis(efecto: String, geo: GeoBis, arriba: Boolean, adelante: Boolean, union: Float? = null) {
     val quieta = Estilo.decorQuieta || !Estilo.efectosCompletos || !LocalMovimiento.current
     var tiempo by remember { mutableDoubleStateOf(12.0) }
     LaunchedEffect(efecto, quieta) {
@@ -186,7 +188,7 @@ internal fun EfectoBis(efecto: String, geo: GeoBis, arriba: Boolean, adelante: B
         val u = geo.escala * 2f
         if (u <= 0f) return@Canvas
         pintor.t = tiempo; pintor.ar = arriba; pintor.W = (size.width / u).toDouble(); pintor.H = (size.height / u).toDouble()
-        pintor.G = geo.paraPintar(u, size.height, arriba)
+        pintor.G = geo.paraPintar(u, size.height, arriba, union)
         if (!quieta) estado.paso(tiempo)
         pintor.st = estado; pintor.hora = Vivo.horaAhora().toDouble()
         drawIntoCanvas { cv ->
@@ -218,7 +220,7 @@ private fun tiempoLento(efecto: String): androidx.compose.runtime.MutableIntStat
 
 /** La capa de adelante, si el tema la tiene. */
 @Composable
-internal fun CapaDelanteBis(geo: GeoBis, arriba: Boolean) {
+internal fun CapaDelanteBis(geo: GeoBis, arriba: Boolean, union: Float? = null) {
     val ef = efectoBis(Estilo.tema) ?: return
-    if (Estilo.decoraciones) EfectoBis(ef, geo, arriba, adelante = true)
+    if (Estilo.decoraciones) EfectoBis(ef, geo, arriba, adelante = true, union = union)
 }

@@ -183,8 +183,8 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             Panel.EDITAR_CONSOLA -> when {
                 !coleccionVivaActiva(e) -> if (conAyuda) PanelEditarConsola(e) else PreviaConsolaEditada(e)
                 e.unaPantalla -> Row(Modifier.fillMaxSize()) {
-                    Box(Modifier.weight(1.05f).fillMaxHeight()) { ConsolaOpcionesCV(e, angosto = true) }
-                    Box(Modifier.weight(0.95f).fillMaxHeight()) { ConsolaVivaCV(e) }
+                    Box(Modifier.weight(if (bisagraActiva(e)) 1.28f else 1.05f).fillMaxHeight()) { ConsolaOpcionesCV(e, angosto = true) }
+                    Box(Modifier.weight(if (bisagraActiva(e)) .72f else 0.95f).fillMaxHeight()) { ConsolaVivaCV(e) }
                 }
                 else -> ConsolaVivaCV(e)
             }

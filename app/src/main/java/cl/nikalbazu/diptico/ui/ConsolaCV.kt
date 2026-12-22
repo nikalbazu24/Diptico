@@ -57,6 +57,7 @@ private val NOTAS_SECCION = mapOf(
 /** Las opciones en dos columnas de mando y una explicación, sin recortar nombres ni valores. */
 @Composable
 fun ConsolaOpcionesCV(e: Estado, angosto: Boolean = false) {
+    if (bisagraActiva(e)) { PersonalizarBis(e, estrecho = angosto); return }
     val opciones = remember(e) { Diptico.opcionesEditarConsola(e) }
     val c = Consolas.porId(e.consolaEditando)
     val grupos = gruposPersonalizar(opciones)

@@ -90,6 +90,8 @@ fun Diptico.moverRapido(dx: Int, dy: Int) {
     val g = (total - 2).coerceAtLeast(0) // cuántos grupos hay: índices 1..g
     val i = e.indice
     val n = when {
+        // Con Bisagra las opciones van en una sola columna.
+        e.extra.bisagra -> (i + dy).coerceIn(0, total - 1)
         // «Mi paso» (0) o «Mover de lugar» (último).
         i == 0 -> if (dy > 0) (if (g > 0) 1 else total - 1) else 0
         i == total - 1 && total > 1 -> if (dy < 0) g.coerceAtLeast(0) else i

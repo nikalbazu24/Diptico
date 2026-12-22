@@ -15,6 +15,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.nikalbazu.diptico.data.DatosJuego
 import cl.nikalbazu.diptico.data.Juego
 import cl.nikalbazu.diptico.estado.Diptico
+import cl.nikalbazu.diptico.estado.abrirMenuDippo
+import cl.nikalbazu.diptico.estado.abrirPerfil
+import cl.nikalbazu.diptico.estado.opcionesDippo
 import cl.nikalbazu.diptico.estado.Estado
 import cl.nikalbazu.diptico.estado.EstadoExtra
 import cl.nikalbazu.diptico.estado.Idioma
@@ -200,4 +203,111 @@ class CapturasBisagra {
     @Config(qualifiers = ABAJO) @Test fun b21() = foto("b_lista", base().copy(vista = "lista").let { it.copy(extra = it.extra.copy(vistaColeccion = "lista")) }, Rol.INFERIOR)
     @Config(qualifiers = ABAJO) @Test fun b22() = foto("b_ajustes", base().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true), Rol.INFERIOR)
     @Config(qualifiers = ABAJO) @Test fun b23() = foto("b_ultimo", base().copy(juegoSel = "nds/12"), Rol.INFERIOR)
+
+    // ———————————————— una sola pantalla (Odin 2 Portal) ————————————————
+    private fun una() = base().copy(modoPantallas = "una_negra", dosDisponibles = false)
+    private fun consolasUna(vista: String = "lomos") = una().copy(enSistemas = true, vistaConsolas = "carpetas", consolaSel = "psx").let { it.copy(extra = it.extra.copy(vistaCarpetasCV = vista)) }
+    private fun u(n: String, e: Estado = una(), tema: String = "esmeralda") = foto("u_$n", e, Rol.UNICA, tema)
+    private fun x(e: Estado, f: (EstadoExtra) -> EstadoExtra) = e.copy(extra = f(e.extra))
+
+    @Test fun u00() = u("juegos")
+    @Test fun u01() = u("marfil", una().copy(oscuro = false), "marfil")
+    @Test fun u02() = u("largo", una().copy(juegoSel = "ps2/5"))
+    @Test fun u03() = u("sin_portada", una().copy(juegoSel = "gba/9"))
+    @Test fun u04() = u("cuadricula", x(una().copy(vista = "cuadricula")) { it.copy(vistaColeccion = "cuadricula") })
+    @Test fun u05() = u("lista", x(una().copy(vista = "lista")) { it.copy(vistaColeccion = "lista") })
+    @Test fun u06() = u("ficha", x(una()) { it.copy(cajaGirada = true) })
+    @Test fun u07() = u("letra_grande", una().copy(tamTexto = 1.3f, juegoSel = "ps2/5"))
+    @Test fun u08() = u("vacia", una().copy(juegos = emptyList(), juegoSel = null))
+    @Test fun u10() = u("consolas", consolasUna())
+    @Test fun u11() = u("c_grande", consolasUna("grande"))
+    @Test fun u12() = u("c_icono", consolasUna("icono"))
+    @Test fun u13() = u("c_diptico", consolasUna("diptico"))
+    @Test fun u14() = u("c_repisa", consolasUna("repisa"))
+    @Test fun u15() = u("c_carpeta", consolasUna("carpeta"))
+    @Test fun u20() = u("nieve", tema = temaCon("nieve_viva"))
+    @Test fun u21() = u("navidad", tema = "fiesta_navidad")
+    @Test fun u22() = u("marea", tema = temaCon("marea_viva"))
+    @Test fun u23() = u("lunar", tema = "fiesta_lunar")
+    @Test fun u24() = u("bosque", tema = temaCon("bosque_vivo"))
+    @Test fun u25() = u("portatil", tema = temaCon("lcd_viva"))
+    @Test fun u26() = u("salon", tema = "salon")
+    @Test fun u27() = u("lava", tema = temaCon("lava_viva"))
+    @Test fun u28() = u("fogata", tema = temaCon("fogata"))
+    @Test fun u29() = u("anionuevo", tema = "fiesta_anionuevo")
+    @Test fun u30() = u("perfil", x(una()) { it.copy(perfilEn = 0) })
+    @Test fun u31() = u("logros", x(una()) { it.copy(perfilEn = 0, perfilSec = 1, perfilSel = 1) })
+    @Test fun u32() = u("retro", x(una()) { it.copy(perfilEn = 0, perfilSec = 2) })
+    @Test fun u33() = u("premios", x(una()) { it.copy(perfilEn = 0, perfilSec = 3, perfilSel = 2) })
+    @Test fun u40() = u("ajustes", una().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true, indice = 1))
+    @Test fun u41() = u("ajustes_final", una().copy(panel = Panel.MENU, seccion = Seccion.G_SISTEMA, enOpciones = false))
+    @Test fun u42() = u("opciones", una().copy(panel = Panel.RAPIDO, indice = 1))
+    @Test fun u43() = u("personalizar", consolasUna().copy(panel = Panel.EDITAR_CONSOLA, consolaEditando = "psx"))
+    @Test fun u44() = u("temas", una().copy(panel = Panel.GALERIA, galeria = "temas", indice = 3))
+    @Test fun u45() = u("teclado", una().copy(panel = Panel.CLAVE, textoPara = "buscar_juego", borrador = "leyenda", tecladoPropio = true))
+    @Test fun u46() = u("dippo", x(una()) { it.copy(menuDippo = 2) })
+    @Test fun u47() = u("dippo_consola", x(consolasUna()) { it.copy(menuDippo = 0) })
+    @Test fun u48() = u("widgets", una().copy(inicio = "widgets"))
+    @Test fun u50() = intro("us", una(), Rol.UNICA, 3500f)
+    @Test fun u51() = intro("us", una(), Rol.UNICA, 4090f)
+    @Test fun u52() = intro("uc", consolasUna(), Rol.UNICA, 3700f)
+    @Test @Config(qualifiers = "w914dp-h411dp-xxhdpi") fun u60() = u("telefono")
+    @Test @Config(qualifiers = "w914dp-h411dp-xxhdpi") fun u61() = u("telefono_ajustes", una().copy(panel = Panel.MENU, seccion = Seccion.G_ESTILO, enOpciones = true))
+    @Test @Config(qualifiers = "w914dp-h411dp-xxhdpi") fun u62() = u("telefono_perfil", x(una()) { it.copy(perfilEn = 0) })
+    // Las mismas ventanas, con las dos pantallas de la Thor.
+    @Test fun t00() = foto("t_perfil", x(base()) { it.copy(perfilEn = 0) }, Rol.SUPERIOR)
+    @Test fun t01() = foto("t_personalizar", consolas().copy(panel = Panel.EDITAR_CONSOLA, consolaEditando = "psx"), Rol.SUPERIOR)
+    @Config(qualifiers = ABAJO) @Test fun t02() = foto("t_opciones", base().copy(panel = Panel.RAPIDO, indice = 1), Rol.INFERIOR)
+    @Config(qualifiers = ABAJO) @Test fun t03() = foto("t_dippo", x(base()) { it.copy(menuDippo = 2) }, Rol.INFERIOR)
+    @Config(qualifiers = ABAJO) @Test fun t04() = foto("t_temas", base().copy(panel = Panel.GALERIA, galeria = "temas", indice = 3), Rol.INFERIOR)
+
+    private fun boton(code: Int, veces: Int = 1) = repeat(veces) {
+        regla.runOnUiThread {
+            val t = android.os.SystemClock.uptimeMillis()
+            cl.nikalbazu.diptico.estado.Teclas.manejar(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, code, 0))
+            cl.nikalbazu.diptico.estado.Teclas.manejar(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_UP, code, 0))
+        }
+        regla.mainClock.advanceTimeBy(120)
+    }
+
+    /** Con el mando, en una pantalla: perfil por secciones, menú de DIPPO, ajustes por lomos y opciones del juego. */
+    @Test fun recorrerConMando() {
+        u("recorrida")
+        val k = android.view.KeyEvent.KEYCODE_BUTTON_A
+        fun ex() = Diptico.estado.value.extra
+        regla.runOnUiThread { Diptico.abrirMenuDippo() }
+        org.junit.Assert.assertEquals(0, ex().menuDippo)
+        val n = Diptico.opcionesDippo(Diptico.estado.value).size
+        boton(android.view.KeyEvent.KEYCODE_DPAD_DOWN, n)
+        org.junit.Assert.assertEquals(n, ex().menuDippo)
+        boton(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        org.junit.Assert.assertEquals(n + 1, ex().menuDippo)
+        val voz = ex().dippoVoz
+        boton(k)
+        org.junit.Assert.assertEquals(!voz, ex().dippoVoz)
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_B)
+        org.junit.Assert.assertEquals(-1, ex().menuDippo)
+        regla.runOnUiThread { Diptico.abrirPerfil(0) }
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_R1)
+        boton(android.view.KeyEvent.KEYCODE_DPAD_DOWN, 3)
+        org.junit.Assert.assertEquals(1, ex().perfilSec); org.junit.Assert.assertEquals(3, ex().perfilSel)
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_L1, 2)
+        org.junit.Assert.assertEquals(3, ex().perfilSec)
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_B)
+        org.junit.Assert.assertEquals(0, ex().perfilSec)
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_B)
+        org.junit.Assert.assertEquals(-1, ex().perfilEn)
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_Y)
+        org.junit.Assert.assertEquals(Panel.RAPIDO, Diptico.estado.value.panel)
+        boton(android.view.KeyEvent.KEYCODE_DPAD_DOWN, 2)
+        org.junit.Assert.assertEquals(2, Diptico.estado.value.indice)
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_B)
+        boton(android.view.KeyEvent.KEYCODE_BUTTON_START)
+        org.junit.Assert.assertEquals(Panel.MENU, Diptico.estado.value.panel)
+        val s = Diptico.estado.value.seccion
+        boton(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        org.junit.Assert.assertNotEquals(s, Diptico.estado.value.seccion)
+        boton(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+        org.junit.Assert.assertTrue(Diptico.estado.value.enOpciones)
+    }
 }

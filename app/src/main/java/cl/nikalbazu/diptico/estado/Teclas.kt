@@ -71,7 +71,7 @@ object Teclas {
             // Una carpeta de Colección viva es navegación principal, no un diálogo modal.
             // «carpetaEnVentana» también es true BAJO Widgets si el usuario abrió una
             // carpeta previamente. Bloquearla aquí filtraba Select y L1/R1 al Home.
-            e.relojGrande || e.extra.carga != null ||
+            e.relojGrande || e.extra.carga != null || e.extra.menuDippo >= 0 ||
             e.extra.emusDescarga != null
 
     fun manejar(ev: KeyEvent): Boolean {
@@ -109,6 +109,25 @@ object Teclas {
             selectLargo = true
             consumidas += code
             Diptico.intercambiar()
+            return true
+        }
+        // El menú de DIPPO: ↑ ↓ eligen, ← → recorren la fila de abajo, A usa y B cierra. Se abre manteniendo L3.
+        if (e.extra.menuDippo >= 0) {
+            if (abajo) when (code) {
+                KeyEvent.KEYCODE_DPAD_UP -> Diptico.moverMenuDippo(0, -1)
+                KeyEvent.KEYCODE_DPAD_DOWN -> Diptico.moverMenuDippo(0, 1)
+                KeyEvent.KEYCODE_DPAD_LEFT -> Diptico.moverMenuDippo(-1, 0)
+                KeyEvent.KEYCODE_DPAD_RIGHT -> Diptico.moverMenuDippo(1, 0)
+            }
+            if (arriba) when {
+                esA(code) -> Diptico.usarMenuDippo()
+                esB(code) || code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_BUTTON_START -> Diptico.cerrarMenuDippo()
+            }
+            return true
+        }
+        if (e.extra.bisagra && code == KeyEvent.KEYCODE_BUTTON_THUMBL && abajo && ev.repeatCount == 10 && e.configurado && !e.intro && e.sesion == null && !e.editandoWidgets && !modalVisible(e)) {
+            consumidas += code
+            Diptico.abrirMenuDippo()
             return true
         }
         // Abriendo un juego con la pantalla de carga: B la cancela; lo demás espera.
@@ -273,6 +292,22 @@ object Teclas {
             return true
         }
         if (e.extra.perfilEn >= 0 && ed == null && !e.conTeclado && !(e.novedades >= 0 && e.recorrido)) {
+            // Con Bisagra el perfil tiene secciones: L1/R1 (o ← →) cambian, ↑ ↓ recorren y A usa lo marcado.
+            if (cl.nikalbazu.diptico.ui.bisagraActiva(e)) {
+                if (abajo) when (code) {
+                    KeyEvent.KEYCODE_DPAD_UP -> Diptico.moverPerfil(-1)
+                    KeyEvent.KEYCODE_DPAD_DOWN -> Diptico.moverPerfil(1)
+                    KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_DPAD_LEFT -> if (ev.repeatCount == 0) Diptico.irSeccionPerfil(e.extra.perfilSec - 1)
+                    KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_DPAD_RIGHT -> if (ev.repeatCount == 0) Diptico.irSeccionPerfil(e.extra.perfilSec + 1)
+                }
+                if (arriba) when {
+                    esB(code) || code == KeyEvent.KEYCODE_BACK -> Diptico.atrasPerfil()
+                    esA(code) -> Diptico.aceptarPerfil()
+                    esY(code) -> Diptico.abrirTuAno(e.extra.perfilEn)
+                    code == KeyEvent.KEYCODE_BUTTON_X -> Diptico.irSeccionPerfil(if (e.extra.perfilSec == 0) 1 else 0)
+                }
+                return true
+            }
             if (arriba && (esB(code) || code == KeyEvent.KEYCODE_BACK)) Diptico.cerrarPerfil()
             else if (arriba && esA(code)) Diptico.editarPerfil()
             else if (arriba && esY(code)) Diptico.abrirTuAno(e.extra.perfilEn)
@@ -1097,6 +1132,15 @@ object Teclas {
         val abajo = ev.action == KeyEvent.ACTION_DOWN
         val arriba = ev.action == KeyEvent.ACTION_UP
         if (abajo) {
+            // Con Bisagra las secciones son lomos, uno al lado del otro: ← → las recorren y ↓ entra a la elegida.
+            if (cl.nikalbazu.diptico.ui.bisagraActiva(e) && !e.enOpciones && e.desplegable < 0 && code in cruceta) {
+                when (code) {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> Diptico.saltarSeccion(-1, envolver = false)
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> Diptico.saltarSeccion(1, envolver = false)
+                    KeyEvent.KEYCODE_DPAD_DOWN -> if (ev.repeatCount == 0) Diptico.columnaMenu(true)
+                }
+                return true
+            }
             when (code) {
                 // Columna de secciones a la izquierda y opciones a la derecha.
                 KeyEvent.KEYCODE_DPAD_UP -> Diptico.moverIndice(-1)

@@ -217,6 +217,7 @@ private fun Chips(opciones: List<String>, actual: String, nombre: (String) -> St
  */
 @Composable
 fun VentanaJuego(e: Estado) {
+    if (bisagraActiva(e)) { OpcionesJuegoBis(e); return }
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val j = e.seleccionado ?: return
