@@ -58,12 +58,12 @@ internal fun hojaUna(w: Float) = minOf(w * .5625f, 1080f)
 internal fun altoLomosUna(h: Float) = h - h * UNION_UNA - BARRA_UNA - 28f
 
 /** Lomos bajitos: el elegido se abre apaisado y muestra su arte; siempre calzan de margen a margen. */
-internal fun medidasUna(w: Float, altoMax: Float, sel: Int, total: Int): MedidasLomos {
+internal fun medidasUna(w: Float, altoMax: Float, sel: Int, total: Int, cantoMax: Float = 110f): MedidasLomos {
     val h = minOf(altoMax, 300f)
     val abierto = minOf(480f, w * .34f)
     val caben = ((w - abierto) / 94f).toInt().coerceAtLeast(1)
     val n = (total - 1).coerceIn(1, minOf(caben, 18))
-    return MedidasLomos(abierto, ((w - abierto) / n - 10f).coerceAtMost(110f), 10f, n, (sel - 3).coerceIn(0, (total - n - 1).coerceAtLeast(0)), sel, total) { d ->
+    return MedidasLomos(abierto, ((w - abierto) / n - 10f).coerceAtMost(cantoMax), 10f, n, (sel - 3).coerceIn(0, (total - n - 1).coerceAtLeast(0)), sel, total) { d ->
         if (d == 0) h else h * .89f - 9f * (d - 1).coerceAtMost(4)
     }
 }
@@ -120,7 +120,7 @@ private fun JuegosUnaBis(e: Estado) {
                 if (!girada) Box(Modifier.offset(esc.d(MARGEN), esc.d(union + 14f)).size(esc.d(w - 2 * MARGEN), esc.d((h - union - BARRA_UNA - 28f).coerceAtLeast(1f))).anclaRecorrido("juegos")) {
                     when (e.extra.vistaColeccion) {
                         "cuadricula" -> RejillaCV(e, (w / 235f).toInt().coerceIn(4, 11), Modifier.fillMaxSize().testTag("cv-vista-cuadricula"), aspecto = .75f)
-                        "lista" -> ListaCV(e, Modifier.fillMaxSize().testTag("cv-vista-lista"))
+                        "lista" -> EnGrande(1.25f) { ListaCV(e, Modifier.fillMaxSize().testTag("cv-vista-lista")) }
                         else -> LomosBis(e, geo, Modifier.fillMaxSize().testTag("cv-vista-estante"), una = true)
                     }
                 }
@@ -304,7 +304,8 @@ private fun ConsolasUnaBis(e: Estado) {
                     when {
                         e.extra.pestanaCarpetas == 1 -> ColeccionesCV(e, Modifier.fillMaxSize().padding(top = esc.d(14)))
                         enLomos -> LomosConsolaBis(e, ids, sel, geo, Modifier.fillMaxSize(), una = true)
-                        else -> RejillaCarpetasCV(e, Modifier.fillMaxSize(), unaPantalla = true)
+                        // Esas vistas se dibujaron para un lienzo con zoom: aquí se agrandan igual, para leerlas bien en 7 pulgadas.
+                        else -> EnGrande(1.4f) { RejillaCarpetasCV(if (e.extra.columnasGrandesCV > 0) e else e.copy(extra = e.extra.copy(columnasGrandesCV = 6)), Modifier.fillMaxSize(), unaPantalla = true) }
                     }
                 }
                 CapaDelanteBis(geo, true, union)

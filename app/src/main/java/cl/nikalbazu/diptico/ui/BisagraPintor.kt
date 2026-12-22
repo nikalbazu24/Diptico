@@ -416,7 +416,7 @@ internal class PintorBis(private val c: Lapiz) {
         val b = MundoBis.bateria
         if (ar) {
             if (b < .3) { ola(G.hb - 30 * (1 - b), 4.0, 0.0, 130.0, G.hb + 6); c.llena(0xf0d49a.o); for (i in 0 until 5) estrella(W * (.62 + i * .085), G.hb - 15, 6.0, intArrayOf(0xff7a59, 0xffffff, 0xffb3a0)[i % 3].o) }
-            else { cresta(G.hb - 9, 6.0, 64.0, t * 22 + st.v * 40); c.llena(0xe9fbff.o)
+            else { c.c.save(); c.c.clipRect(0f, 0f, W.toFloat(), (G.hb + 7).toFloat()); cresta(G.hb - 9, 6.0, 64.0, t * 22 + st.v * 40); c.llena(0xe9fbff.o); c.c.restore()
                 G.sobre.firstOrNull { !it.base }?.let { h -> val x0 = h.x + h.w; val u = (t * .45) % 1; for (i in 0 until 16) { val a = -.2 - az(i) * 1.2; val v = 60 + az(i + 4) * 70; c.punto(x0 + cos(a) * v * u * .8, G.hb - 14 + sin(a) * v * u * 1.6 + u * u * 95, (1.6 + az(i + 9) * 3) * (1 - u * .4), al(0xffffff, (1 - u) * .95)) } } }
         } else {
             arena(); for (e in G.cuelgan) { c.nuevo(); borde(e); c.raya(al(0xbff3ff, .8), 2.0) }

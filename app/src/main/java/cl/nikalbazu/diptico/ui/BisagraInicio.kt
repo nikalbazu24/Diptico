@@ -420,7 +420,7 @@ internal fun BoxScope.CantoBis(titulo: String, pie: String, ancho: Float, alto: 
     val largo = alto - if (chico) (if (pie.isEmpty()) 40f else 74f) else if (pie.isEmpty()) 60f else 112f
     Box(Modifier.align(Alignment.TopCenter).padding(top = esc.d(if (chico) 18 else 30)).size(esc.d(ancho), esc.d(largo)), contentAlignment = Alignment.Center) {
         Box(Modifier.requiredSize(esc.d(largo), esc.d(ancho)).graphicsLayer { rotationZ = 90f }.padding(horizontal = esc.d(2)), contentAlignment = Alignment.CenterStart) {
-            TX(titulo, px, Modifier.fillMaxWidth(), color = color, peso = FontWeight.Bold, lineas = if (ancho > 78f) 2 else 1, interlineado = px * 1.05f, traducir = false)
+            TX(titulo, px, Modifier.fillMaxWidth(), color = color, peso = FontWeight.Bold, lineas = if (ancho > 78f && !(chico && largo < 150f)) 2 else 1, interlineado = px * 1.05f, traducir = false)
         }
     }
     if (pie.isNotEmpty()) TX(pie, if (chico) 21f else 23f, Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(if (chico) 14 else 20), start = esc.d(4), end = esc.d(4)), color = Color.White.copy(alpha = .88f), peso = FontWeight.Bold, traducir = false)
@@ -573,7 +573,7 @@ internal fun LomosConsolaBis(e: Estado, ids: List<String>, sel: Int, geo: GeoBis
     androidx.compose.runtime.SideEffect { Teclas.carrilesCarpetas = ids.size.coerceAtLeast(1) }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.anclaRecorrido("carpetas")) {
         val w = maxWidth.value / esc.factor
-        val m = if (una) medidasUna(w, maxHeight.value / esc.factor, sel, ids.size) else medidasConsolas(w, maxHeight.value / esc.factor, sel, ids.size)
+        val m = if (una) medidasUna(w, maxHeight.value / esc.factor, sel, ids.size, 150f) else medidasConsolas(w, maxHeight.value / esc.factor, sel, ids.size)
         val abierto = m.abierto; val canto = m.canto; val n = m.n; val primero = m.primero
         androidx.compose.runtime.SideEffect { geo.quedan(ids.drop(primero).take(n + 1).map { "k$it" }) }
         ids.forEachIndexed { i, id ->

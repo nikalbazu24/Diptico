@@ -96,3 +96,13 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Motor de MediaPipe fuera del APK: `recursos/motor-ia/` (+ huella en BuildConfig), puente vacío
   `app/src/main/ia-puente/` que Gradle pone en su lugar tras `merge*NativeLibs`, y `estado/MotorIA.kt` lo baja y hace
   `System.load` antes de crear la IA. Si se sube `tasks-genai`, poner el motor nuevo en `recursos/motor-ia/`.
+
+## Rediseño Bisagra (22 dic 2026, Opus, rama `diseno/bisagra`, app de prueba aparte; no fusionar ni publicar sin permiso)
+
+- Interruptor: `e.extra.bisagra` (`bisagraActiva(e)`); apagado, todo sigue como en 3.2. Bocetos: «Bisagra» y «Bisagra en la Odin 2 Portal».
+- Piezas: `ui/BisagraBase.kt` (letra, color, formas), `BisagraInicio.kt` (dos pantallas), `BisagraUnica.kt` (una pantalla: la bisagra es una línea
+  a `UNION_UNA` del alto que sube o baja), `BisagraVentanas.kt` (Ajustes, Personalizar, Opciones, Temas y menú de DIPPO), `BisagraPerfil.kt`,
+  `BisagraConfig.kt`, `BisagraIntro.kt`, `BisagraEfectos.kt` + `BisagraPintor.kt` (15 temas; `union` = altura de la bisagra en una pantalla).
+- Estado: `estado/DipticoBisagra.kt` (`menuDippo`, `perfilSec`, `perfilSel`). Las ventanas usan las mismas `Opcion` de siempre.
+- Mando: mantener L3 = menú de DIPPO; en el perfil L1/R1 secciones; en Ajustes ← → recorre los lomos y ↓ entra. Y en tus juegos = Opciones; en la ficha = Editar caja.
+- Fotos: `CapturasBisagra.kt` (`u_*` = una pantalla, `t_*` = ventanas en la Thor). Quedan en el borrador privado `prueba-bisagra`.

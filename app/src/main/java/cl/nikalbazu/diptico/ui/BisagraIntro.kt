@@ -70,7 +70,7 @@ private fun llegadaUna(e: Estado, ancho: Float, alto: Float): LlegadaLomos? {
         if (e.extra.vistaCarpetasCV != "lomos" || e.extra.pestanaCarpetas != 0) return null
         val ids = e.pestanas.filter { it != "todo" }
         if (ids.size < 2) return null
-        return lugares(medidasUna(ancho - 2 * MARGEN, altoLomosUna(alto), ids.indexOf(e.consolaSel).coerceAtLeast(0), ids.size)) { plenoBis(Consolas.porId(ids[it])?.color ?: GRIS) }
+        return lugares(medidasUna(ancho - 2 * MARGEN, altoLomosUna(alto), ids.indexOf(e.consolaSel).coerceAtLeast(0), ids.size, 150f)) { plenoBis(Consolas.porId(ids[it])?.color ?: GRIS) }
     }
     val l = e.visibles
     if (l.size < 2 || e.extra.vistaColeccion in setOf("cuadricula", "lista") || e.extra.cajaGirada) return null

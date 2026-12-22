@@ -180,7 +180,8 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
         }
 
         // Dos puntitos abajo: dónde estás (se tocan para cambiar).
-        if (!e.editandoWidgets) Row(
+        // En la barra única de Bisagra no hay lugar para ellos: ahí está el botón Widgets (y L2/R2, o deslizar).
+        if (!e.editandoWidgets && !(actual == PORTADA && e.unaPantalla && bisagraActiva(e))) Row(
             Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(6)),
             horizontalArrangement = Arrangement.spacedBy(esc.d(6)), verticalAlignment = Alignment.CenterVertically,
         ) {

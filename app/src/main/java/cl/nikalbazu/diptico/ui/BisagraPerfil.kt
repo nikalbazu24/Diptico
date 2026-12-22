@@ -98,7 +98,7 @@ private fun ColumnScope.ResumenBis(e: Estado, sangria: Modifier) {
     if (fichas.isNotEmpty()) TX(fichas.joinToString("  ·  "), 27f, sangria.padding(top = esc.d(4)), traducir = false)
     Spacer(Modifier.weight(.5f))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(esc.d(24))) {
-        NumeroBis(if (pf.mostrarHoras) horasPerfil(r.segundos) else "Oculto", if (pf.mostrarHoras) "jugadas, en ${r.juegosJugados} juegos distintos" else "horas jugadas", Modifier.weight(1f))
+        NumeroBis(if (pf.mostrarHoras) horasPerfil(r.segundos) else "Oculto", if (pf.mostrarHoras) (if (r.juegosJugados == 1) "jugadas, en un juego" else "jugadas, en ${r.juegosJugados} juegos distintos") else "horas jugadas", Modifier.weight(1f))
         NumeroBis(if (r.masJugado != null && pf.mostrarHoras) horasPerfil(r.masJugadoSeg) else "Tu favorito", r.masJugado?.let { "en ${it.titulo}, tu más jugado" } ?: "Aún nada", Modifier.weight(1f))
         NumeroBis(if (r.racha == 1) "1 día" else "${r.racha} días", if (r.racha > 0) "de racha" else "Juega hoy para empezar tu racha", Modifier.weight(1f))
     }

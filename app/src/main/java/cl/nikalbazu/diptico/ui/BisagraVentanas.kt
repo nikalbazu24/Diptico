@@ -112,15 +112,15 @@ internal fun BoxScope.LomosVentana(
 
 /** Una opción: título, valor y su interruptor. La marcada se pinta entera con [k]. */
 @Composable
-internal fun FilaBis(o: Opcion, activa: Boolean, k: Color, tag: String? = null, alPulsar: () -> Unit) {
+internal fun FilaBis(o: Opcion, activa: Boolean, k: Color, tag: String? = null, corte: Int = 34, alPulsar: () -> Unit) {
     val esc = LocalEscala.current
     val b = LocalBis.current
     if (o.rango != null) { EnGrande { ControlRango(o, k) }; return }
     val tinta = if (activa) tintaDe(k) else b.texto
     val interruptor = o.valor == "Sí" || o.valor == "No"
-    val largo = !interruptor && o.titulo.length + o.valor.length > 40
+    val largo = !interruptor && o.titulo.length + o.valor.length > corte
     Row(Modifier.fillMaxWidth().heightIn(min = esc.d(78)).clip(RoundedCornerShape(esc.d(4), esc.d(4), esc.d(30), esc.d(4))).background(if (activa) k else Color.Transparent)
-        .clickable { alPulsar() }.then(if (tag != null) Modifier.testTag(tag) else Modifier).graphicsLayer { alpha = if (o.apagada) .5f else 1f }.padding(horizontal = esc.d(24), vertical = esc.d(10)),
+        .clickable { alPulsar() }.then(if (tag != null) Modifier.testTag(tag) else Modifier).graphicsLayer { alpha = if (o.apagada) (if (activa) .85f else .55f) else 1f }.padding(horizontal = esc.d(24), vertical = esc.d(10)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
         o.icono?.let { IconoDiptico(it, tinta, 34f, acento = if (activa) tinta else b.acento) }
         Column(Modifier.weight(1f)) {
@@ -248,7 +248,7 @@ internal fun PersonalizarBis(e: Estado, estrecho: Boolean) {
                     val mias = opciones.withIndex().filter { grupoPersonalizar(it.value) == grupos.getOrNull(sel) }
                     LaunchedEffect(e.indice, sel) { mias.indexOfFirst { it.index == e.indice }.takeIf { it >= 0 }?.let { lista.mostrar(it) } }
                     LazyColumn(state = lista, modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(esc.d(4))) {
-                        itemsIndexed(mias) { _, (i, o) -> FilaBis(o, i == e.indice, k) { if (!o.apagada) { if (i == e.indice) Diptico.aceptarPersonalizarConsola() else Diptico.seleccionarOpcionConsola(i) } } }
+                        itemsIndexed(mias) { _, (i, o) -> FilaBis(o, i == e.indice, k, corte = if (estrecho) 20 else 34) { if (!o.apagada) { if (i == e.indice) Diptico.aceptarPersonalizarConsola() else Diptico.seleccionarOpcionConsola(i) } } }
                     }
                 }
                 TX(actual?.ayuda?.ifBlank { "Aprieta A para cambiarlo." }.orEmpty(), 26f, Modifier.fillMaxWidth().padding(start = esc.d(24), top = esc.d(10)), lineas = 3, interlineado = 32f)
@@ -330,7 +330,7 @@ internal fun TemasBis(e: Estado, items: List<Diptico.ItemGaleria>, conPrevia: Bo
             val it0 = items.getOrNull(e.indice)
             val estrecho = w < 1500f
             LomosVentana(items.mapIndexed { i, x -> LomoVentana(x.id + x.nombre, x.nombre + if (x.enUso) " ✓" else "", x.tema?.let { t -> Color(t.acento) } ?: x.color.takeIf { it != 0L }?.let { Color(it) } ?: colorLomo(i), if (x.detalle.startsWith("🔒")) Icono.CLAVE else null) },
-                e.indice, geo, if (estrecho) 560f else 860f, if (estrecho) 620f else 860f, h - if (estrecho) 130f else 150f, h * .6f, { i -> Diptico.actualizar { it.copy(indice = i) } }) {
+                e.indice, geo, if (estrecho) 560f else 940f, if (estrecho) 620f else 940f, h - if (estrecho) 130f else 150f, h * .6f, { i -> Diptico.actualizar { it.copy(indice = i) } }) {
                 if (it0 != null) {
                     val t = it0.tema
                     if (conPrevia) Box(Modifier.fillMaxWidth().weight(1f).padding(end = esc.d(if (estrecho) 0 else 60))) {
