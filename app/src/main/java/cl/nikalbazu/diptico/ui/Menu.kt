@@ -98,7 +98,7 @@ fun colorSeccion(s: Seccion): Color = if (cl.nikalbazu.diptico.estado.Temas.iden
 
 /** Las ventanas flotantes: redondas, o rectas con una sola curva si el diseño es Bisagra. */
 @Composable
-internal fun formaVentana(): androidx.compose.foundation.shape.RoundedCornerShape = LocalEscala.current.let { if (Estilo.bisagra) RoundedCornerShape(it.d(3), it.d(3), it.d(46), it.d(3)) else RoundedCornerShape(it.d(24)) }
+internal fun formaVentana(): androidx.compose.ui.graphics.Shape = LocalEscala.current.let { if (Estilo.bisagra) RoundedCornerShape(it.d(3), it.d(3), it.d(46), it.d(3)) else RoundedCornerShape(it.d(24)) }
 
 private fun tintaSobre(c: Color) = tintaLegibleSobre(c, Color.White)
 

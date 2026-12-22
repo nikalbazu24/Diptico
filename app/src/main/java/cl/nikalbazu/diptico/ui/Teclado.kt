@@ -210,7 +210,7 @@ private fun Modifier.filoTeclado(): Modifier {
 }
 
 @Composable
-private fun formaTecla(r: Float): RoundedCornerShape = LocalEscala.current.let { if (Estilo.bisagra) RoundedCornerShape(it.d(1), it.d(1), it.d(r * 1.4f), it.d(1)) else RoundedCornerShape(it.d(r)) }
+private fun formaTecla(r: Float): androidx.compose.ui.graphics.Shape = LocalEscala.current.let { if (Estilo.bisagra) RoundedCornerShape(it.d(1), it.d(1), it.d(r * 1.4f), it.d(1)) else RoundedCornerShape(it.d(r)) }
 
 /** La franja de arriba: palabras sugeridas como en Gboard, o las herramientas de edición. */
 @Composable
